@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>A. Adoquín y flamboyán</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffffff}a:hover{color:#ffd9cf}
+.ttl{transition:font-variation-settings .7s cubic-bezier(.2,.8,.2,1)}
+.stp{transition:background .35s,border-color .35s}
+@media (prefers-reduced-motion: reduce){.ttl,.stp{transition:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; position: relative; overflow: hidden; background: #1f3b73; font-family: 'Instrument Sans', system-ui, sans-serif; color: #ffffff">
+  <svg aria-hidden="true" width="1280" height="800" style="position: absolute; inset: 0">
+    <defs>
+      <pattern id="adoq" width="120" height="60" patternUnits="userSpaceOnUse">
+        <rect x="1.5" y="1.5" width="57" height="27" rx="4" fill="#223f7a" stroke="#172f60" stroke-width="3"></rect>
+        <rect x="61.5" y="1.5" width="57" height="27" rx="4" fill="#1d3870" stroke="#172f60" stroke-width="3"></rect>
+        <rect x="-28.5" y="31.5" width="57" height="27" rx="4" fill="#1e3a74" stroke="#172f60" stroke-width="3"></rect>
+        <rect x="31.5" y="31.5" width="57" height="27" rx="4" fill="#244582" stroke="#172f60" stroke-width="3"></rect>
+        <rect x="91.5" y="31.5" width="57" height="27" rx="4" fill="#1e3a74" stroke="#172f60" stroke-width="3"></rect>
+      </pattern>
+    </defs>
+    <rect width="1280" height="800" fill="url(#adoq)"></rect>
+  </svg>
+  <div style="position: absolute; inset: 0; background: rgba(18, 36, 74, 0.8)"></div>
+
+  <div style="position: relative; height: 100%; box-sizing: border-box; padding: 40px 72px 56px; display: flex; flex-direction: column; gap: 56px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-family: Anybody, sans-serif; font-weight: 800; font-stretch: 110%; font-size: 18px">Taller IA para emprendedores</span>
+      <a href="#inscripcion" style="font-weight: 600; text-decoration: none; border-bottom: 2px solid #f0532d; padding-bottom: 2px">Aparta tu lugar</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; align-items: center; flex-grow: 1">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <h1 class="ttl" style="margin: 0; font-family: Anybody, sans-serif; font-size: 60px; line-height: 1; font-variation-settings: {{titleFvs}}">Una idea vale lo que alguien pagaría por ella.</h1>
+        <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #d6e0f3; max-width: 520px">Antes de gastar en una web, un programador o un local, comprueba si alguien quiere lo que vas a vender. En esta clase gratis revisas tu idea con IA, con datos y no con corazonadas.</p>
+        <p style="margin: 0; font-weight: 600">Clase gratis de 90 minutos, el jueves 28 de enero de 2027 a las 7:00 p.m., en vivo por Zoom.</p>
+        <div><a href="#inscripcion" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #f0532d; color: #ffffff; font-weight: 600; text-decoration: none">Quiero mi lugar gratis</a></div>
+      </div>
+
+      <div style="background: rgba(9, 20, 44, 0.6); border: 1px solid rgba(159, 182, 224, 0.3); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-weight: 600">¿Cuánta evidencia tiene tu idea? Marca hasta dónde llegaste.</p>
+        <div style="display: flex; flex-direction: column-reverse; gap: 8px">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+            <button type="button" class="stp" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="margin-left: {{s.ml}}; min-height: 52px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 16px; border-radius: 10px; border: 2px solid {{s.border}}; background: {{s.bg}}; color: #ffffff; font: 600 15px/1.25 'Instrument Sans', system-ui, sans-serif; cursor: pointer">
+              <span style="flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.2); font-family: Anybody, sans-serif; font-weight: 800; font-size: 14px">{{s.n}}</span>
+              <span>{{s.label}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="border-top: 1px solid rgba(159, 182, 224, 0.3); padding-top: 14px; min-height: 76px">
+          <p style="margin: 0 0 4px; font-family: Anybody, sans-serif; font-weight: 800; font-stretch: 110%; font-size: 19px">{{vTitle}}</p>
+          <p style="margin: 0; color: #d6e0f3; font-size: 15px">{{vText}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { level: 3 }; }
+  renderVals() {
+    const data = [
+      ['Tengo una idea', 'Es una corazonada', 'Así empieza todo, pero todavía no es evidencia.'],
+      ['Lo hablé con 5 personas que no son familia', 'Escuchaste a posibles clientes', 'Falta que te den algo, aunque sea su contacto.'],
+      ['Alguien me dejó su contacto para saber más', 'Hay interés real', 'Falta la señal que más pesa: que alguien ponga dinero.'],
+      ['Alguien apartó o pagó por adelantado', 'Alguien pagó antes de que existiera', 'Esa es la evidencia que más vale.'],
+      ['Alguien me compró otra vez', 'Tienes clientes que repiten', 'Ya no es una idea: es un negocio.']
+    ];
+    const level = this.state.level;
+    const steps = data.map((d, i) => ({
+      n: i + 1, label: d[0], on: String(i < level), ml: (i * 8) + '%',
+      bg: i < level ? '#f0532d' : '#21417f', border: i < level ? '#ff9a7f' : '#3a5ea6',
+      pick: () => this.setState({ level: level === i + 1 ? i : i + 1 })
+    }));
+    const w = 62 + level * 11, g = 320 + level * 110;
+    return {
+      steps,
+      titleFvs: "'wdth' " + w + ", 'wght' " + g,
+      vTitle: level ? 'Escalón ' + level + ' de 5: ' + data[level - 1][1] : 'Todavía no marcas nada',
+      vText: level ? data[level - 1][2] : 'Toca el escalón más alto que hayas comprobado.'
+    };
+  }
+}
+</script>
+</body>
+</html>

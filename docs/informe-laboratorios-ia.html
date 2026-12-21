@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorios de IA y las ideas de sus clientes</title>
+<meta name="claude:search" content="Informe en español, con referencias, sobre las acusaciones de que OpenAI y Anthropic compiten con sus clientes, absorben ideas de investigadores o compiten con sus socios. Clasifica cada afirmación como confirmada, disputada o sin confirmar, corrige errores del texto de partida, resume las políticas de datos y termina con cómo protegerse. Diseño sobrio de boletín: blanco, tinta oscura y verde azulado, con tablas y lista de fuentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--soft:light-dark(#50565e,#a7b3b4);--teal:light-dark(#0b5d63,#5cc0c6);--rule:light-dark(#dcdfe3,#26353a);--wash:light-dark(#f2f6f6,#132024);
+--ok:light-dark(#0b5d63,#5cc0c6);--disp:light-dark(#8a4f00,#f0b45e);--unk:light-dark(#5b6270,#a9b1bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:clamp(32px,5vw,64px) max(5vw,16px) 64px}
+h1,h2{font-family:'Libre Caslon Text',Georgia,serif;font-weight:400;line-height:1.12;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(25px,3vw,33px);margin-top:1.6em;padding-top:.8em;border-top:2px solid var(--ink)}
+h3{font-size:18px;margin:1.4em 0 .4em}
+p,li{max-width:70ch}
+a{color:var(--teal)}
+.lead{font-size:clamp(18px,1.8vw,20px);color:var(--ink);max-width:62ch}
+.meta{color:var(--soft);font-size:14px;margin:0 0 28px}
+.disclose{background:var(--wash);border-left:3px solid var(--teal);padding:14px 18px;font-size:15px;max-width:none;margin:24px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 0;border-block:1px solid var(--rule);margin:28px 0 8px;font-size:14px}
+.toc a{text-decoration:none;font-weight:500}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0}
+.summary div{border-top:1px solid var(--rule);padding-top:12px}
+.summary b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-weight:400;font-size:21px;margin-bottom:4px}
+.summary p{margin:0;color:var(--soft);font-size:15px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok)}.disp{color:var(--disp)}.disp::before{border-radius:2px;transform:rotate(45deg)}.unk{color:var(--unk)}.unk::before{background:transparent;border:2px solid currentColor;width:7px;height:7px}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-size:12.5px;font-weight:600;color:var(--soft);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:12px 10px 12px 0;vertical-align:top}
+td:first-child{font-weight:600}
+sup a{text-decoration:none;font-size:11px;font-weight:600;padding:0 1px}
+.fix li{margin-bottom:8px}
+.fix b{color:var(--disp)}
+ol.src{font-size:14px;padding-left:22px}
+ol.src li{margin-bottom:6px}
+ol.src span{color:var(--soft)}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--rule);margin-top:48px;padding-top:16px}
+@media(max-width:700px){.summary{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--soft);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>¿Compiten los laboratorios de IA con sus clientes y absorben sus ideas?</h1>
+<p class="meta">Revisión de fuentes al 20 de diciembre de 2026</p>
+<p class="lead">Sí compiten con sus clientes y con sus socios: eso está bien documentado. Las acusaciones de que usaron investigación no publicada de usuarios existen y son serias, pero ninguna está probada; las empresas las niegan y no hay una investigación independiente que las resuelva.</p>
+
+<p class="disclose">Esta página la escribió Claude, un modelo de Anthropic, una de las dos empresas analizadas. Para compensar, cada afirmación lleva su fuente y su estado, y las críticas a Anthropic se tratan igual que las críticas a OpenAI. Las páginas citadas no se pudieron abrir desde la sesión donde se hizo esta revisión: los datos vienen de los resúmenes de búsqueda de esas páginas. Verifica las fuentes antes de publicar o citar este material.</p>
+
+<nav class="toc" aria-label="Secciones">
+  <a href="#resumen">Resumen</a><a href="#ecosistema">Competir con el ecosistema</a><a href="#investigacion">Investigación no publicada</a><a href="#socios">Socios que compiten</a><a href="#datos">Qué pasa con tus datos</a><a href="#correcciones">Correcciones al texto original</a><a href="#proteccion">Cómo protegerse</a><a href="#fuentes">Fuentes</a>
+</nav>
+
+<section id="resumen">
+<div class="summary">
+  <div><span class="tag ok">Confirmado</span><b>Compiten con su ecosistema</b><p>Lanzan productos que reemplazan lo que construyen sus propios clientes de API.</p></div>
+  <div><span class="tag disp">Disputado</span><b>Investigación no publicada</b><p>Matemáticos y un biólogo sospechan que sus ideas privadas influyeron en resultados de los laboratorios. Las empresas lo niegan.</p></div>
+  <div><span class="tag ok">Confirmado</span><b>Socios que también compiten</b><p>Microsoft con OpenAI, y Amazon y Google con Anthropic, son a la vez inversores, canales y rivales.</p></div>
+</div>
+<p style="font-size:14px;color:var(--soft)">Estados: <span class="tag ok">Confirmado</span> varias fuentes coinciden · <span class="tag disp">Disputado</span> hay acusación y respuesta, sin resolución · <span class="tag unk">Sin confirmar</span> no se encontró fuente.</p>
+</section>
+
+<section id="ecosistema">
+<h2>1. Competir con su propio ecosistema</h2>
+<p>El término viene de Apple: lanzar una función que vuelve irrelevante una herramienta de terceros. Aplicado a la IA, el laboratorio ve qué construyen sus clientes sobre su API y luego ofrece algo parecido dentro de su propio producto.<sup><a href="#s1">1</a></sup> Brookings resume que estas empresas empiezan a competir con sus clientes más valiosos, los desarrolladores de aplicaciones.<sup><a href="#s2">2</a></sup></p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Caso</th><th>Qué pasó</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>Herramientas de código</td><td>Cursor usa modelos de Anthropic y a la vez compite con Claude Code como asistente de programación. Foundation Capital describe el patrón: trato preferente al principio y competencia o adquisición después, como en el caso de Windsurf.<sup><a href="#s1">1</a></sup><sup><a href="#s3">3</a></sup></td><td><span class="tag ok">Confirmado</span></td></tr>
+<tr><td>Diseño</td><td>El director de producto de Anthropic dejó el consejo de Figma el mismo día en que se informó que Anthropic preparaba herramientas de diseño que podían competir con Figma.<sup><a href="#s1">1</a></sup></td><td><span class="tag ok">Confirmado</span></td></tr>
+<tr><td>Documentos y búsqueda</td><td>Las empresas que vendían "chatea con tu PDF" perdieron terreno cuando los asistentes incorporaron la subida de archivos y contextos largos. Es un ejemplo citado a menudo, pero no se encontró una fuente que lo documente con datos.</td><td><span class="tag unk">Sin confirmar</span></td></tr>
+</tbody></table></div>
+<p>La otra lectura: varios analistas recuerdan que una empresa tiene derecho a competir en el mercado que elija, y que Apple no siempre mantiene las funciones con las que reemplaza a terceros.<sup><a href="#s1">1</a></sup></p>
+</section>
+
+<section id="investigacion">
+<h2>2. Investigación no publicada y conversaciones privadas</h2>
+<p>En la segunda mitad de 2026, varios investigadores dijeron públicamente que resultados anunciados por OpenAI y Anthropic se parecían a trabajo suyo sin publicar, que habían discutido con ChatGPT, Codex o Claude. Ninguno ha presentado una prueba y las empresas niegan haber usado esas conversaciones.<sup><a href="#s4">4</a></sup></p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Caso</th><th>La acusación</th><th>La respuesta</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>Tristan Buckmaster (Navier-Stokes) y OpenAI</td><td>OpenAI anunció el 8 de septiembre de 2026 una prueba de explosión en tiempo finito para Navier-Stokes en 3D <em>con fuerza externa</em>.<sup><a href="#s5">5</a></sup> Buckmaster, que trabajaba con Levent Alpöge en el caso sin fuerza usando Codex y Claude, cuestionó si sus sesiones en Codex pudieron influir.<sup><a href="#s6">6</a></sup></td><td>OpenAI dijo que nada de su uso de Codex y ChatGPT posterior al 3 de julio de 2026 pudo influir, y que sus investigadores no vieron su trabajo hasta que se publicó.<sup><a href="#s6">6</a></sup></td><td><span class="tag disp">Disputado</span></td></tr>
+<tr><td>Andreas Thom y Gábor Kun (grupos no sóficos) y OpenAI</td><td>Thom, de la TU Dresden, dice que el paso clave de una prueba de OpenAI Astra sobre el primer grupo no sófico conocido sigue el enfoque que él y Kun desarrollan hace años, y que discutieron extensiones no publicadas con ChatGPT durante meses.<sup><a href="#s7">7</a></sup><sup><a href="#s8">8</a></sup></td><td>Según Thom, un investigador de OpenAI le respondió en una línea que eso no ocurrió. Thom pide que OpenAI explique en qué se basa la negativa y no afirma tener pruebas.<sup><a href="#s7">7</a></sup><sup><a href="#s8">8</a></sup></td><td><span class="tag disp">Disputado</span></td></tr>
+<tr><td>Descubrimiento tipo CRISPR de Anthropic</td><td>Anthropic anunció en septiembre de 2026 que Claude había descubierto "de forma autónoma" un sistema enzimático parecido a CRISPR. La crítica principal no es de robo de ideas sino de novedad: expertos lo llaman búsqueda genómica rutinaria y señalan que no demuestra edición genética.<sup><a href="#s9">9</a></sup><sup><a href="#s10">10</a></sup></td><td>Es un preprint sin revisión por pares. Anthropic mantiene su afirmación.<sup><a href="#s9">9</a></sup></td><td><span class="tag disp">Disputado</span></td></tr>
+<tr><td>Investigador Mestre y Anthropic</td><td>Según un solo medio, un investigador de apellido Mestre dijo que Claude se entrenó con su trabajo no publicado, sin poder demostrarlo.<sup><a href="#s11">11</a></sup></td><td>Anthropic lo negó, según el mismo medio.<sup><a href="#s11">11</a></sup></td><td><span class="tag unk">Sin confirmar</span></td></tr>
+</tbody></table></div>
+<h3>Por qué el riesgo es real aunque no esté probado</h3>
+<p>En los planes de consumo, las conversaciones pueden usarse para entrenar si el usuario no lo desactiva (ver la sección 4). Una idea muy original y rara puede destacar en los datos de entrenamiento. Además, investigadores ya demostraron que es posible extraer textos memorizados de ChatGPT con ciertos ataques.<sup><a href="#s12">12</a></sup> Nada de eso prueba los casos de arriba, pero explica por qué los investigadores desconfían.</p>
+</section>
+
+<section id="socios">
+<h2>3. Socios que también compiten</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Relación</th><th>Qué se sabe</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>OpenAI y Microsoft</td><td>Gartner los describe como socios con enfoques empresariales cada vez más competitivos.<sup><a href="#s13">13</a></sup> Microsoft publica una comparación de Copilot contra ChatGPT Enterprise, y OpenAI ofrece descuentos en ChatGPT Enterprise a clientes que compran más de sus productos.<sup><a href="#s14">14</a></sup><sup><a href="#s15">15</a></sup> A la vez cooperan: GPT-5.6 llega como modelo preferido a Microsoft 365 Copilot.<sup><a href="#s16">16</a></sup></td><td><span class="tag ok">Confirmado</span></td></tr>
+<tr><td>Anthropic con Amazon y Google</td><td>Según la solicitud de salida a bolsa de Anthropic, los proveedores de nube son a la vez "inversores, clientes, socios de distribución y competidores".<sup><a href="#s17">17</a></sup> Claude se vende en Amazon Bedrock y Google Cloud, y un análisis estima que el 47% de las ventas de Anthropic en 2025 pasaron por esos mercados.<sup><a href="#s17">17</a></sup><sup><a href="#s18">18</a></sup> Anthropic también vende Claude for Enterprise directamente.<sup><a href="#s19">19</a></sup></td><td><span class="tag ok">Confirmado</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="datos">
+<h2>4. Qué pasa con tus datos</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Uso</th><th>OpenAI</th><th>Anthropic</th></tr></thead>
+<tbody>
+<tr><td>API y planes empresariales</td><td>No entrena con los datos de clientes por defecto. Los registros de abuso se guardan unos 30 días; hay retención cero (ZDR) por acuerdo.<sup><a href="#s20">20</a></sup><sup><a href="#s21">21</a></sup></td><td>No entrena con datos de la API salvo acuerdo en contrario. Retención de 30 días, con excepciones como los acuerdos ZDR.<sup><a href="#s21">21</a></sup></td></tr>
+<tr><td>Planes de consumo (gratis y de pago individual)</td><td>Puede entrenar con las conversaciones salvo que el usuario lo desactive.<sup><a href="#s21">21</a></sup></td><td>Desde 2025 entrena con las conversaciones salvo que el usuario lo desactive.<sup><a href="#s22">22</a></sup><sup><a href="#s23">23</a></sup></td></tr>
+<tr><td>Cambios de 2026</td><td>En agosto presentó un sistema de seguridad con retención cero que funciona junto a ZDR.<sup><a href="#s24">24</a></sup></td><td>Un medio informa que exige 30 días de retención en sus modelos más capaces desde junio de 2026. <span class="tag unk">Sin confirmar</span><sup><a href="#s24">24</a></sup></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="correcciones">
+<h2>5. Correcciones al texto de partida</h2>
+<ul class="fix">
+  <li><b>Etzioni.</b> No se encontró ninguna fuente donde Oren Etzioni diga que las ideas raras "destacan" en los datos de entrenamiento, ni la metáfora de "una sola voz en un cuarto vacío". Se retiró la cita.</li>
+  <li><b>Buckmaster y Thom no son el mismo caso.</b> Buckmaster se refiere al resultado de Navier-Stokes; Thom, a un problema de teoría de grupos (grupos no sóficos) resuelto por OpenAI Astra.</li>
+  <li><b>"Búsqueda paralela de agentes internos".</b> No se encontró que OpenAI atribuyera la coincidencia a eso. Su respuesta documentada a Buckmaster es que su uso posterior al 3 de julio no pudo influir y que no vieron su trabajo antes de publicarse.</li>
+  <li><b>El caso CRISPR de Anthropic</b> se critica sobre todo por exagerar la novedad, no por robar ideas. La acusación de uso de trabajo no publicado (Mestre) tiene una sola fuente.</li>
+  <li><b>"Ambas prohíben entrenar con datos de clientes por defecto"</b> es cierto para la API y los planes empresariales, no para los planes de consumo.</li>
+</ul>
+</section>
+
+<section id="proteccion">
+<h2>6. Cómo protegerse</h2>
+<h3>Si te preocupan tus datos y tus ideas</h3>
+<ol>
+  <li>No pongas ideas propietarias ni investigación sin publicar en planes de consumo, o desactiva el uso para entrenamiento.</li>
+  <li>Para trabajo sensible, usa la API o planes empresariales, idealmente con un acuerdo de retención cero.</li>
+  <li>Para máxima confidencialidad, usa modelos abiertos en tu propia infraestructura.</li>
+</ol>
+<h3>Si te preocupa que el laboratorio compita con tu producto</h3>
+<ol>
+  <li>No construyas tu negocio sobre algo que el proveedor puede añadir en una actualización: interfaces simples sobre el modelo o búsqueda genérica en documentos.</li>
+  <li>Construye ventajas que el proveedor no tiene: datos propios, flujos de trabajo de un sector regulado, distribución y confianza con tus clientes.<sup><a href="#s3">3</a></sup></li>
+  <li>Diseña tu producto para poder cambiar de modelo sin reescribirlo.</li>
+</ol>
+</section>
+
+<section id="fuentes">
+<h2>Fuentes</h2>
+<p style="font-size:14px;color:var(--soft)">Encontradas por búsqueda web el 20 de diciembre de 2026. No se pudieron abrir desde la sesión de trabajo; varias son secundarias o de agregadores.</p>
+<ol class="src">
+  <li id="s1"><a href="https://www.forbes.com.au/news/innovation/anthropic-silicon-valley/">Inside Silicon Valley's love-hate relationship with Anthropic</a> <span>Forbes Australia</span></li>
+  <li id="s2"><a href="https://www.brookings.edu/articles/what-happens-when-ai-companies-compete-with-their-customers">What happens when AI companies compete with their customers</a> <span>Brookings</span></li>
+  <li id="s3"><a href="https://foundationcapital.com/when-model-providers-eat-everything-a-survival-guide-for-service-as-software-startups/">When model providers eat everything</a> <span>Foundation Capital</span></li>
+  <li id="s4"><a href="https://www.trendingtopics.eu/openai-anthropic-researchers-idea-theft/">Researchers Suspect OpenAI and Anthropic of Stealing Their Discoveries</a> <span>Trending Topics</span></li>
+  <li id="s5"><a href="https://www.cnbc.com/2026/09/09/openai-navier-stokes-math-problem-solved.html">OpenAI claims to have solved the Navier-Stokes math problem</a> <span>CNBC, 9 de septiembre de 2026</span></li>
+  <li id="s6"><a href="https://wccftech.com/a-mathematician-working-on-the-navier-stokes-millennium-prize-problem-now-wonders-if-openai-stole-his-notes-that-he-stored-in-codex/amp/">A mathematician working on Navier-Stokes wonders if OpenAI stole his notes</a> <span>Wccftech</span></li>
+  <li id="s7"><a href="https://www.heise.de/en/news/Dispute-over-AI-evidence-Another-mathematician-accuses-OpenAI-11449463.html">Dispute over AI evidence: Another mathematician accuses OpenAI</a> <span>heise online</span></li>
+  <li id="s8"><a href="https://www.notebookcheck.net/Plainly-dishonest-mathematician-says-OpenAI-lied-to-him-about-training-on-his-private-chats.1395716.0.html">"Plainly dishonest": mathematician says OpenAI lied to him</a> <span>Notebookcheck</span></li>
+  <li id="s9"><a href="https://www.scrippsnews.com/science-and-tech/artificial-intelligence/anthropics-claude-led-crispr-like-discovery-is-sparking-controversy">Anthropic's "Claude-led" CRISPR-like discovery is sparking controversy</a> <span>Scripps News</span></li>
+  <li id="s10"><a href="https://www.bloomberg.com/news/articles/2026-09-24/anthropic-biology-discovery-draws-cautious-notes-from-scientists">Anthropic biology lab enzyme discovery draws caution from scientists</a> <span>Bloomberg, 24 de septiembre de 2026</span></li>
+  <li id="s11"><a href="https://www.nacionale.com/en/articles/why-was-anthropic-claude-crispr-like-discovery-controversial-conjectures-skeptics">Why was Anthropic's Claude-led CRISPR-like discovery controversial?</a> <span>Nacionale, fuente única para el caso Mestre</span></li>
+  <li id="s12"><a href="https://ar5iv.labs.arxiv.org/html/2311.17035">Scalable extraction of training data from (production) language models</a> <span>arXiv</span></li>
+  <li id="s13"><a href="https://www.gartner.com/en/documents/8447014">Gartner Insights</a> <span>Gartner (resumen)</span></li>
+  <li id="s14"><a href="https://www.microsoft.com/en-us/copilot/resources/compete-copilot-vs-chatgpt-enterprise">Copilot vs. ChatGPT Enterprise</a> <span>Microsoft (material de venta)</span></li>
+  <li id="s15"><a href="https://www.emarketer.com/content/openai-s-discount-war-with-microsoft-partners-become-rivals">OpenAI's discount war with Microsoft</a> <span>eMarketer, citando a The Information</span></li>
+  <li id="s16"><a href="https://www.ciol.com/generative-ai/openai-brings-gpt-56-to-microsoft-365-copilot-launches-chatgpt-work-12152515">OpenAI brings GPT-5.6 to Microsoft 365 Copilot</a> <span>CIOL</span></li>
+  <li id="s17"><a href="https://news.bgov.com/capital-markets/anthropic-ipo-filing-cites-reliance-on-google-amazon-microsoft">Anthropic IPO filing cites reliance on Google, Amazon, Microsoft</a> <span>Bloomberg Government</span></li>
+  <li id="s18"><a href="https://www.business-standard.com/world-news/anthropic-relies-on-rival-google-amazon-microsoft-for-48-of-revenue-126102700125_1.html">Anthropic relies on rival Google, Amazon, Microsoft for revenue</a> <span>Business Standard, 27 de octubre de 2026</span></li>
+  <li id="s19"><a href="https://aws.amazon.com/blogs/awsmarketplace/anthropics-claude-for-enterprise-now-available-in-aws-marketplace">Claude for Enterprise in AWS Marketplace</a> <span>AWS</span></li>
+  <li id="s20"><a href="https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/">How your data is used to improve model performance</a> <span>OpenAI</span></li>
+  <li id="s21"><a href="https://www.deeplearning.ai/the-batch/comparing-openai-and-anthropics-data-retention-policies">Comparing OpenAI and Anthropic's data retention policies</a> <span>The Batch</span></li>
+  <li id="s22"><a href="https://www.techcrunch.com/2025/08/28/anthropic-users-face-a-new-choice-opt-out-or-share-your-data-for-ai-training/">Anthropic users face a new choice: opt out or share your data</a> <span>TechCrunch, 28 de agosto de 2025</span></li>
+  <li id="s23"><a href="https://hai.stanford.edu/news/be-careful-what-you-tell-your-ai-chatbot">Be careful what you tell your AI chatbot</a> <span>Stanford HAI</span></li>
+  <li id="s24"><a href="https://axios.com/2026/08/19/openai-previews-zero-retention-safety-system-as-anthropic-requires-data-logs">OpenAI previews zero-retention safety system as Anthropic requires data logs</a> <span>Axios, 19 de agosto de 2026</span></li>
+</ol>
+</section>
+
+<footer>Revisión hecha a partir de un texto de partida sin fuentes. Este material no es asesoría legal.</footer>
+</main>
+</body>
+</html>

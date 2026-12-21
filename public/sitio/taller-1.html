@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller 1: Fundamentos y validación</title>
+<meta name="claude:search" content="Página de venta en español del Taller 1, Fundamentos y validación: 10 horas por Zoom en dos sábados con una semana de experimento en medio, donde emprendedores sin experiencia técnica publican la página de su negocio y validan su idea con clientes reales. Incluye un calendario visual de 8 días, entregables, agenda de cada sábado, requisitos, precio con garantía, formulario de reserva y preguntas frecuentes, en azul adoquín y naranja flamboyán.">
+<meta name="description" content="Taller 1 por Zoom: publica la página de tu negocio y valida tu idea con clientes reales en 8 días, sin saber programar. 15 lugares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.phead{padding-top:clamp(20px,3vw,36px)}
+.phead h1{font-size:clamp(42px,6vw,82px);font-weight:850;font-stretch:92%;max-width:14ch;margin:.15em 0 .3em}
+.crumb{font-weight:700;color:var(--flam);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px;padding:0;list-style:none}
+.chips li{background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:clamp(36px,5vw,56px)}
+.cal .d{font-size:13px;font-weight:700;color:var(--soft);text-align:center;padding-bottom:4px}
+.cal .d b{display:block;font-family:Anybody,sans-serif;font-size:26px;font-stretch:110%;color:var(--ink);line-height:1}
+.blk{border-radius:12px;padding:14px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.blk strong{font-family:Anybody,sans-serif;font-weight:800;font-stretch:105%;font-size:19px;line-height:1.1}
+.blk span{font-size:14px}
+.blk.sat{background:var(--adoquin);color:#fff}
+.blk.sat span{color:#d6e0f3}
+.blk.exp{grid-column:2 / 8;background:var(--panel);position:relative;padding-top:14px}
+.blk.exp .pin{position:absolute;left:calc(3.5 / 6 * 100%);top:-10px;transform:translateX(-50%);background:var(--flam);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.track{display:flex;gap:4px;margin-top:auto}
+.track i{flex:1;height:8px;border-radius:3px;background:var(--cielo)}
+.track i.c{background:var(--flam)}
+.gets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:36px}
+.gets div{border-top:4px solid var(--flam);padding-top:14px}
+.gets b{display:block;font-family:Anybody,sans-serif;font-weight:800;font-stretch:100%;font-size:21px;line-height:1.15;margin-bottom:6px}
+.gets span{color:var(--soft);font-size:15px}
+.days2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:36px}
+.day2 h3{font-size:26px;margin:0 0 4px}
+.day2 .when2{color:var(--soft);font-weight:600;margin:0 0 14px}
+.day2 ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.day2 li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.day2 li b{display:block}
+.day2 li span{color:var(--soft);font-size:15px}
+.day2 li.out{border-color:var(--flam)}
+.day2 li em{display:inline-block;margin-top:6px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--flam);border-radius:999px;padding:3px 10px}
+.price{background:var(--adoquin);color:#fff;border-radius:18px;padding:clamp(22px,3vw,34px);display:grid;gap:14px}
+.price .big{font-family:Anybody,sans-serif;font-weight:900;font-stretch:115%;font-size:clamp(54px,7vw,84px);line-height:.9;margin:0}
+.price s{color:#c8d4ec;font-size:18px}
+.price p{margin:0;color:#d6e0f3}
+.price ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.price li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--flam);margin-right:9px;vertical-align:2px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--flam)}
+.cals{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:920px){
+  .cal{grid-template-columns:minmax(0,1fr)}
+  .cal .d{display:none}
+  .blk.exp{grid-column:auto}
+  .blk{min-height:0}
+  .blk.exp .pin{position:static;transform:none;align-self:flex-start}
+  .gets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .days2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){.gets{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="index.html">Taller IA para emprendedores</a>
+    <div class="navlinks"><a href="index.html">Clase gratis</a><a href="taller-1.html" aria-current="page">Taller 1</a><a href="taller-2.html">Taller 2</a></div>
+  </div>
+</nav>
+
+<header class="band phead" id="inicio">
+  <div class="wrap">
+    <p class="crumb">Taller 1: Fundamentos y validación</p>
+    <h1>En 8 días, de idea a evidencia.</h1>
+    <p class="lead">El primer sábado publicas la página de tu negocio. Durante una semana la pones a prueba con clientes reales. El segundo sábado decides con datos si seguir, ajustar o soltar. Sin saber programar y sin pagar herramientas.</p>
+    <ul class="chips">
+      <li>Sábados 20 y 27 de febrero de 2027</li>
+      <li>10 horas en vivo por Zoom</li>
+      <li>15 lugares</li>
+    </ul>
+    <a class="btn" href="#reserva">Reserva tu lugar</a>
+
+    <div class="cal" role="img" aria-label="Calendario: sábado 20 de febrero, día 1 del taller; del domingo 21 al viernes 26, semana del experimento con una consulta el miércoles 24; sábado 27, día 2 del taller.">
+      <div class="d">Sáb<b>20</b></div><div class="d">Dom<b>21</b></div><div class="d">Lun<b>22</b></div><div class="d">Mar<b>23</b></div><div class="d">Mié<b>24</b></div><div class="d">Jue<b>25</b></div><div class="d">Vie<b>26</b></div><div class="d">Sáb<b>27</b></div>
+      <div class="blk sat"><strong>Día 1</strong><span>9:00 a.m.–2:00 p.m.</span><span>Construyes y publicas tu página</span></div>
+      <div class="blk exp">
+        <span class="pin">Mié 24, 7:00 p.m.: consulta</span>
+        <strong>Semana del experimento</strong>
+        <span>Compartes tu página, hablas con 5 posibles clientes y anotas cada mensaje.</span>
+        <div class="track" aria-hidden="true"><i></i><i></i><i></i><i class="c"></i><i></i><i></i></div>
+      </div>
+      <div class="blk sat"><strong>Día 2</strong><span>9:00 a.m.–1:00 p.m.</span><span>Lees tus datos y presentas</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="g-t" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 id="g-t">Con qué sales</h2>
+    <p class="lead">Cuatro cosas tuyas, hechas en el taller y no de tarea.</p>
+    <div class="gets">
+      <div><b>Tu página en internet</b><span>Publicada con tu propio enlace, con formulario y botón de WhatsApp.</span></div>
+      <div><b>Tu oferta en una página</b><span>Cliente ideal, competencia, precio y propuesta de valor, investigados con IA.</span></div>
+      <div><b>Una semana de datos</b><span>Visitas, mensajes y apartados reales para saber si hay demanda.</span></div>
+      <div><b>Tu plan de 30 días</b><span>Qué hacer después, según lo que dijeron tus datos.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="a-t">
+  <div class="wrap">
+    <h2 id="a-t">Qué pasa cada sábado</h2>
+    <p class="lead">Horas en hora de Puerto Rico, con una pausa de 5 a 10 minutos cada hora.</p>
+    <div class="days2">
+      <div class="day2">
+        <h3>Día 1: de la idea a la página</h3>
+        <p class="when2">Sábado 20 de febrero, 9:00 a.m.–2:00 p.m.</p>
+        <ol>
+          <li><b>Demo en vivo y tu idea en una frase</b><span>Ves construir una página en 5 minutos.</span></li>
+          <li><b>Cómo "piensa" la IA</b><span>En qué es buena, en qué falla y cómo atraparla inventando datos.</span></li>
+          <li><b>Instrucciones que funcionan</b><span>Escribes 5 prompts para tu negocio.</span></li>
+          <li class="out"><b>Valida tu idea con IA</b><span>Cliente ideal, competencia y precios, verificando fuentes.</span><em>Te llevas: tu oferta</em></li>
+          <li><b>Construye tu página con el agente</b><span>Primer borrador, diseño, textos y versiones guardadas.</span></li>
+          <li class="out"><b>Publícala</b><span>60 minutos para subirla a internet con tu enlace.</span><em>Te llevas: tu página publicada</em></li>
+        </ol>
+      </div>
+      <div class="day2">
+        <h3>Día 2: de los datos a la decisión</h3>
+        <p class="when2">Sábado 27 de febrero, 9:00 a.m.–1:00 p.m.</p>
+        <ol>
+          <li><b>Lee tus resultados</b><span>Qué dicen tus visitas, mensajes y conversaciones.</span></li>
+          <li><b>Consigue clientes</b><span>WhatsApp, ATH Móvil Business, contenido y seguimiento.</span></li>
+          <li><b>Qué pasa con tus datos</b><span>Privacidad sin jerga: qué compartir con la IA y qué no.</span></li>
+          <li><b>Herramientas y costos reales</b><span>Cuándo vale la pena pagar y trámites básicos en Puerto Rico.</span></li>
+          <li class="out"><b>Demo day con datos</b><span>Presentas tu negocio y tu semana de evidencia.</span><em>Te llevas: tu decisión con datos</em></li>
+          <li class="out"><b>Plan de 30 días</b><span>Los siguientes pasos, por escrito.</span><em>Te llevas: tu plan</em></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band signup" id="reserva" aria-labelledby="r-t" style="background:var(--panel)">
+  <div class="wrap">
+    <div>
+      <h2 id="r-t">Reserva tu lugar</h2>
+      <div class="price">
+        <p class="big">$97</p>
+        <p><s>$147</s> en Puerto Rico. En EE. UU., $127 en lugar de $197.</p>
+        <p>Precio especial para quienes asistieron a la clase gratis, hasta el domingo 31 de enero de 2027.</p>
+        <ul>
+          <li>Pago con ATH Móvil Business, tarjeta o PayPal</li>
+          <li>Devolución completa si la pides antes de terminar el día 1</li>
+          <li>Si también quieres el Taller 2, el paquete de los dos cuesta $447</li>
+        </ul>
+      </div>
+      <ul class="facts" style="margin-top:24px">
+        <li><b>Necesitas</b><span>Computadora con Chrome, un Gmail personal y una cuenta de GitHub. Te ayudamos a crearlas el miércoles 10 de febrero a las 7:00 p.m.</span></li>
+        <li><b>Edad</b><span>18 años o más, por los términos de Google AI Studio</span></li>
+        <li><b>Tarjeta</b><span>Solo para pagar el taller; ninguna herramienta la pide</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <form id="inscripcion" novalidate aria-labelledby="f-titulo">
+        <h3 id="f-titulo">Aparta tu lugar en el Taller 1</h3>
+        <div class="row">
+          <label for="nombre">Nombre
+            <input id="nombre" name="nombre" autocomplete="given-name" required>
+          </label>
+          <label for="email">Email
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </label>
+        </div>
+        <label for="lugar">¿Desde dónde te conectas?
+          <select id="lugar" name="lugar" required>
+            <option value="">Elige una opción</option>
+            <option>Puerto Rico</option>
+            <option>EE. UU., hora del Este</option>
+            <option>EE. UU., hora del Centro</option>
+            <option>EE. UU., hora de la Montaña</option>
+            <option>EE. UU., hora del Pacífico</option>
+          </select>
+        </label>
+        <label for="pago">¿Cómo prefieres pagar?
+          <select id="pago" name="pago" required>
+            <option value="">Elige una opción</option>
+            <option>ATH Móvil Business</option>
+            <option>Tarjeta</option>
+            <option>PayPal</option>
+          </select>
+        </label>
+        <label class="check" for="asisti"><input type="checkbox" id="asisti" name="asisti"> Asistí a la clase gratis</label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit">Apartar mi lugar</button>
+        <p class="fine">Te enviamos por email el enlace de pago. El lugar queda confirmado al pagar.</p>
+      </form>
+
+      <div class="ok" id="ok" tabindex="-1" aria-live="polite">
+        <h3 id="ok-t">Tu lugar está apartado</h3>
+        <p style="margin:0">Te enviamos el enlace de pago por email. Guarda las fechas:</p>
+        <div class="cals"><a class="btn" id="cal1" target="_blank" rel="noopener">Día 1 en Google Calendar</a><a class="btn" id="cal2" target="_blank" rel="noopener">Día 2 en Google Calendar</a></div>
+        <p class="warn" id="demo" hidden>Modo de prueba: este formulario todavía no está conectado, así que no se guardó ningún dato.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band faq" aria-labelledby="q-t">
+  <div class="wrap">
+    <div>
+      <h2 id="q-t">Preguntas frecuentes</h2>
+      <p class="fine">¿Otra duda? Escríbenos a hola@ejemplo.com.</p>
+    </div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band cta" aria-labelledby="c-t">
+  <div class="wrap">
+    <p class="disp" aria-hidden="true">15</p>
+    <h2 id="c-t">lugares por edición</h2>
+    <p>Un grupo pequeño para ayudarte cada vez que te atasques. Cuando se llenen, abrimos lista de espera para la próxima edición.</p>
+    <a class="btn" href="#reserva">Reserva tu lugar</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Taller IA para emprendedores · En vivo por Zoom desde Puerto Rico</p>
+    <p>Fechas, precios y email de contacto de ejemplo.</p>
+  </div>
+</footer>
+
+<script>
+{
+  // Pega aquí la URL "formResponse" de tu Google Form y los IDs de sus preguntas (entry.xxxx).
+  const FORM_URL = '';
+  const ENTRY = { nombre: 'entry.0000000001', email: 'entry.0000000002', lugar: 'entry.0000000003', pago: 'entry.0000000004', asisti: 'entry.0000000005' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const $ = id => document.getElementById(id);
+
+  const faq = [
+    ['¿Necesito haber ido a la clase gratis?', 'No. La clase te da el precio especial, pero el taller empieza desde cero.'],
+    ['¿Y si no puedo el segundo sábado?', 'Todas las sesiones quedan grabadas. Igual conviene llegar en vivo al demo day para recibir comentarios sobre tus datos.'],
+    ['¿Qué pasa si mi idea no se valida?', 'Es un buen resultado: lo sabes en una semana y no después de meses de trabajo. En el día 2 decides si ajustar la oferta o probar otra idea.'],
+    ['¿Las herramientas cuestan algo?', 'No. Usamos los planes gratis de Google AI Studio y GitHub, que no piden tarjeta.'],
+    ['¿Puedo pedir mi dinero de vuelta?', 'Sí, completo, si lo pides antes de terminar el día 1.'],
+    ['Vivo en EE. UU., ¿a qué hora es?', 'El día 1 va de 9:00 a.m. a 2:00 p.m. hora de Puerto Rico, que en febrero son las 8:00 a.m. a 1:00 p.m. en la hora del Este.']
+  ];
+  $('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+  // Google Calendar, hora de Puerto Rico (UTC−4)
+  const cal = (text, dates) => { const u = new URL('https://calendar.google.com/calendar/render'); u.search = new URLSearchParams({ action: 'TEMPLATE', text, dates, details: 'Taller 1 en vivo por Zoom. El enlace llega por email.' }).toString(); return u.toString(); };
+  $('cal1').href = cal('Taller 1, día 1 (Zoom)', '20270220T130000Z/20270220T180000Z');
+  $('cal2').href = cal('Taller 1, día 2 (Zoom)', '20270227T130000Z/20270227T170000Z');
+
+  const form = $('inscripcion'), err = $('err');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = { nombre: form.nombre.value.trim(), email: form.email.value.trim(), lugar: form.lugar.value, pago: form.pago.value, asisti: form.asisti.checked ? 'Sí' : 'No' };
+    const bad = [];
+    form.nombre.setAttribute('aria-invalid', !f.nombre); if (!f.nombre) bad.push('tu nombre');
+    const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+    form.email.setAttribute('aria-invalid', !okMail); if (!okMail) bad.push('un email válido');
+    if (!f.lugar) bad.push('desde dónde te conectas');
+    if (!f.pago) bad.push('cómo prefieres pagar');
+    if (bad.length) { err.textContent = 'Falta ' + bad.join(', ') + '.'; return; }
+    err.textContent = '';
+    if (FORM_URL) {
+      const body = new URLSearchParams();
+      for (const k in ENTRY) body.append(ENTRY[k], f[k]);
+      try { await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body }); }
+      catch { err.textContent = 'No pudimos enviar tu reserva. Revisa tu conexión e inténtalo otra vez.'; return; }
+    } else $('demo').hidden = false;
+    $('ok-t').textContent = `${f.nombre}, tu lugar está apartado`;
+    form.reset(); form.hidden = true;
+    const ok = $('ok'); ok.classList.add('show'); ok.focus();
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

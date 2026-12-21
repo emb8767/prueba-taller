@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller 2: Tu MVP</title>
+<meta name="claude:search" content="Página de solicitud en español del Taller 2, Tu MVP: cinco sábados por Zoom y cuatro consultas en los que emprendedores con una idea validada construyen la primera versión de su producto con un agente de IA. Su gráfico central es un muro de adoquines que crece sesión por sesión. Incluye para quién es, el stack que se usa, cuentas necesarias, reglas para el agente, precio, formulario de solicitud y preguntas frecuentes, en azul adoquín y naranja flamboyán.">
+<meta name="description" content="Taller 2 por Zoom: construye la primera versión de tu producto con un agente de IA en cinco sábados. Para ideas ya validadas. 15 lugares.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.phead{padding-top:clamp(20px,3vw,36px)}
+.phead .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.phead h1{font-size:clamp(42px,6vw,82px);font-weight:850;font-stretch:92%;margin:.15em 0 .3em}
+.crumb{font-weight:700;color:var(--flam);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px;padding:0;list-style:none}
+.chips li{background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:600;font-size:15px}
+.wall{display:flex;flex-direction:column-reverse;gap:8px;margin:0;padding:0;list-style:none}
+.wall li{margin-left:calc(var(--o) * 7%);margin-right:calc((1 - var(--o)) * 7%);background:var(--adoquin2);color:#fff;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:12px;align-items:center;border-bottom:4px solid rgba(0,0,0,.22)}
+.wall li:nth-child(odd){background:var(--adoquin)}
+.wall li.top{background:var(--flam)}
+.wall time{font-family:Anybody,sans-serif;font-weight:800;font-stretch:105%;font-size:17px;line-height:1.05}
+.wall b{display:block;font-size:16px}
+.wall span{font-size:14px;color:#dbe5f6}
+.wall li.top span{color:#fff}
+.wall .c{font-size:12.5px;font-weight:600;color:#ffd9cf}
+.wallcap{margin:12px 0 0;color:var(--soft);font-size:14px}
+.stack2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:32px}
+.stack2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack2 small{display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.stack2 b{display:block;font-family:Anybody,sans-serif;font-weight:800;font-size:20px;margin:2px 0 6px}
+.stack2 span{font-size:14.5px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rules li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.rules svg{color:var(--flam);margin-top:3px}
+.honest{background:var(--panel);border-radius:14px;padding:18px 20px}
+.price{background:var(--adoquin);color:#fff;border-radius:18px;padding:clamp(22px,3vw,34px);display:grid;gap:14px}
+.price .big{font-family:Anybody,sans-serif;font-weight:900;font-stretch:115%;font-size:clamp(54px,7vw,84px);line-height:.9;margin:0}
+.price s{color:#c8d4ec;font-size:18px}
+.price p{margin:0;color:#d6e0f3}
+.price ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.price li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--flam);margin-right:9px;vertical-align:2px}
+textarea{font:16px 'Instrument Sans',system-ui,sans-serif;min-height:96px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+textarea:focus{outline:3px solid var(--flam);outline-offset:1px;border-color:transparent}
+@media(max-width:920px){.phead .wrap,.two{grid-template-columns:minmax(0,1fr)}.wall li{margin-left:0;margin-right:0}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="index.html">Taller IA para emprendedores</a>
+    <div class="navlinks"><a href="index.html">Clase gratis</a><a href="taller-1.html">Taller 1</a><a href="taller-2.html" aria-current="page">Taller 2</a></div>
+  </div>
+</nav>
+
+<header class="band phead" id="inicio">
+  <div class="wrap">
+    <div>
+      <p class="crumb">Taller 2: Tu MVP</p>
+      <h1>Tu idea ya tiene clientes. Ahora, tu producto.</h1>
+      <p class="lead">En cinco sábados construyes la primera versión de tu producto con un agente de IA: tus clientes se registran, usan la función principal y pagan. Sin saber programar, con ayuda en vivo cada semana.</p>
+      <ul class="chips">
+        <li>Del 13 de marzo al 17 de abril de 2027</li>
+        <li>19 horas en vivo por Zoom</li>
+        <li>15 lugares</li>
+      </ul>
+      <a class="btn" href="#solicitud">Solicita tu lugar</a>
+    </div>
+
+    <div>
+      <ol class="wall" aria-label="Las cinco sesiones, de abajo hacia arriba">
+        <li style="--o:0"><time>Sáb 13 mar</time><div><b>Plan, repo y primer despliegue</b><span>Te llevas: la app vacía en línea</span><span class="c"> · consulta mié 17</span></div></li>
+        <li style="--o:1"><time>Sáb 20 mar</time><div><b>Usuarios y datos</b><span>Te llevas: registro e inicio de sesión</span><span class="c"> · consulta mié 31</span></div></li>
+        <li style="--o:0"><time>Sáb 3 abr</time><div><b>La función principal</b><span>Te llevas: tu producto guardando datos</span><span class="c"> · consulta mié 7</span></div></li>
+        <li style="--o:1"><time>Sáb 10 abr</time><div><b>Pagos y email</b><span>Te llevas: un pago de prueba con su confirmación</span><span class="c"> · consulta mié 14</span></div></li>
+        <li style="--o:0" class="top"><time>Sáb 17 abr</time><div><b>Medir y lanzar</b><span>Te llevas: tu MVP en línea y el demo day</span></div></li>
+      </ol>
+      <p class="wallcap">Cada sábado de 9:00 a.m. a 12:00 p.m. hora de Puerto Rico; consultas de 7:00 a 8:00 p.m. No hay sesión el 27 de marzo, Sábado de Gloria.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="p-t" style="background:var(--panel)">
+  <div class="wrap two">
+    <div>
+      <h2 id="p-t">Para quién es</h2>
+      <p class="lead">Para quien ya comprobó que su idea tiene demanda. Construir sin esa evidencia es la forma más cara de equivocarse.</p>
+      <ul class="facts">
+        <li><b>Puedes entrar si</b><span>Terminaste el Taller 1, o traes evidencia: por ejemplo, una página con contactos o apartados reales</span></li>
+        <li><b>No necesitas</b><span>Saber programar. Un agente de IA escribe el código y tú decides qué construir</span></li>
+        <li><b>Entre sesiones</b><span>De 2 a 3 horas de trabajo propio por semana</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Reglas para el agente</h2>
+      <p class="lead">Lo mismo que usan los equipos profesionales, para que el agente ayude sin romper nada.</p>
+      <ul class="rules">
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Trabaja en ramas y propone cambios; nunca toca tu versión en línea directamente.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>No recibe las claves de producción de tus servicios.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Tú revisas cada cambio en pagos, inicio de sesión y base de datos antes de aceptarlo.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="s-t">
+  <div class="wrap">
+    <h2 id="s-t">Con qué lo construyes</h2>
+    <p class="lead">Un solo camino, con planes gratis y estándares abiertos, para que tu producto pueda cambiar de proveedor sin reescribirse.</p>
+    <div class="stack2" id="stack"></div>
+    <div class="honest" style="margin-top:24px">
+      <p style="margin:0"><b>Sobre la tarjeta:</b> los planes gratis alcanzan para el MVP, pero algunos servicios pueden pedir tarjeta cuando pases a producción. Te lo decimos antes de empezar, y creamos todas las cuentas juntos en una sesión de 30 minutos el miércoles 10 de marzo a las 7:00 p.m.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band signup" id="solicitud" aria-labelledby="r-t" style="background:var(--panel)">
+  <div class="wrap">
+    <div>
+      <h2 id="r-t">Solicita tu lugar</h2>
+      <div class="price">
+        <p class="big">$297</p>
+        <p><s>$497</s> Precio para quienes terminan el Taller 1, hasta el domingo 7 de marzo de 2027.</p>
+        <ul>
+          <li>Paquete de los dos talleres: $447 si lo compras antes del Taller 1</li>
+          <li>Pago con ATH Móvil Business, tarjeta o PayPal</li>
+          <li>Devolución completa si la pides antes de terminar la primera sesión</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <form id="inscripcion" novalidate aria-labelledby="f-titulo">
+        <h3 id="f-titulo">Tu solicitud para el Taller 2</h3>
+        <div class="row">
+          <label for="nombre">Nombre
+            <input id="nombre" name="nombre" autocomplete="given-name" required>
+          </label>
+          <label for="email">Email
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </label>
+        </div>
+        <label for="t1">¿Hiciste el Taller 1?
+          <select id="t1" name="t1" required>
+            <option value="">Elige una opción</option>
+            <option>Sí</option>
+            <option>No, pero tengo evidencia de mi idea</option>
+          </select>
+        </label>
+        <label for="evidencia">Tu evidencia en una o dos frases
+          <textarea id="evidencia" name="evidencia" placeholder="Por ejemplo: 14 mensajes y 4 apartados en una semana"></textarea>
+        </label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit">Enviar mi solicitud</button>
+        <p class="fine">Te respondemos en 2 días con el enlace de pago. Si no hiciste el Taller 1, te contamos si tu evidencia basta.</p>
+      </form>
+
+      <div class="ok" id="ok" tabindex="-1" aria-live="polite">
+        <h3 id="ok-t">Recibimos tu solicitud</h3>
+        <p style="margin:0">Te escribimos en 2 días. Guarda la primera sesión:</p>
+        <a class="btn" id="cal" target="_blank" rel="noopener">Sesión 1 en Google Calendar</a>
+        <p class="warn" id="demo" hidden>Modo de prueba: este formulario todavía no está conectado, así que no se guardó ningún dato.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band faq" aria-labelledby="q-t">
+  <div class="wrap">
+    <div>
+      <h2 id="q-t">Preguntas frecuentes</h2>
+      <p class="fine">¿Otra duda? Escríbenos a hola@ejemplo.com.</p>
+    </div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band cta" aria-labelledby="c-t">
+  <div class="wrap">
+    <p class="disp" aria-hidden="true">5</p>
+    <h2 id="c-t">sábados para tu producto</h2>
+    <p>Empieza donde terminó tu experimento: con clientes que ya dijeron que sí.</p>
+    <a class="btn" href="#solicitud">Solicita tu lugar</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Taller IA para emprendedores · En vivo por Zoom desde Puerto Rico</p>
+    <p>Fechas, precios y email de contacto de ejemplo.</p>
+  </div>
+</footer>
+
+<script>
+{
+  // Pega aquí la URL "formResponse" de tu Google Form y los IDs de sus preguntas (entry.xxxx).
+  const FORM_URL = '';
+  const ENTRY = { nombre: 'entry.0000000001', email: 'entry.0000000002', t1: 'entry.0000000003', evidencia: 'entry.0000000004' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const $ = id => document.getElementById(id);
+
+  const stack = [
+    ['Agente de código', 'Google AI Studio o Antigravity', 'Gratis y ya usados en el Taller 1. Si pagas Claude Code o Codex, también sirven.'],
+    ['Código y versiones', 'GitHub', 'Tu código guardado, con cada cambio revisable.'],
+    ['Hosting', 'Cloudflare Pages o Netlify', 'Tu producto en internet, con una vista previa de cada cambio.'],
+    ['Base de datos y usuarios', 'Supabase', 'Postgres estándar, con registro e inicio de sesión incluidos.'],
+    ['Pagos', 'Stripe en modo de prueba', 'Aprendes a cobrar sin mover dinero real.'],
+    ['Email', 'Resend', 'Confirmaciones automáticas a tus clientes.'],
+    ['Errores y analítica', 'Sentry y PostHog', 'Sabes qué falla y qué usan tus clientes.']
+  ];
+  $('stack').innerHTML = stack.map(([c, h, p]) => `<div><small>${esc(c)}</small><b>${esc(h)}</b><span>${esc(p)}</span></div>`).join('');
+
+  const faq = [
+    ['¿De verdad no necesito programar?', 'No. El agente de IA escribe el código; tú explicas qué quieres, revisas el resultado y decides. Aprendes a leer lo justo para revisar cambios importantes.'],
+    ['¿Qué pasa si falto a un sábado?', 'Cada sesión queda grabada, y la consulta de esa semana sirve para ponerte al día.'],
+    ['¿Me van a pedir tarjeta?', 'Para el MVP, no: usamos planes gratis y pagos en modo de prueba. Algunos servicios pueden pedirla cuando pases a producción, y te avisamos cuáles.'],
+    ['¿El producto es mío?', 'Sí. Todo queda en tus propias cuentas: el código, la base de datos y el dominio si lo compras.'],
+    ['¿Y si mi idea no está validada?', 'Te recomendamos empezar por el Taller 1. Construir sin evidencia es la forma más cara de equivocarse.'],
+    ['¿Por qué no hay sesión el 27 de marzo?', 'Es el Sábado de Gloria. El taller sigue el 3 de abril.']
+  ];
+  $('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+  const u = new URL('https://calendar.google.com/calendar/render');
+  u.search = new URLSearchParams({ action: 'TEMPLATE', text: 'Taller 2, sesión 1 (Zoom)', dates: '20270313T130000Z/20270313T160000Z', details: 'Taller 2 en vivo por Zoom. El enlace llega por email.' }).toString();
+  $('cal').href = u.toString();
+
+  const form = $('inscripcion'), err = $('err');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = { nombre: form.nombre.value.trim(), email: form.email.value.trim(), t1: form.t1.value, evidencia: form.evidencia.value.trim() };
+    const bad = [];
+    form.nombre.setAttribute('aria-invalid', !f.nombre); if (!f.nombre) bad.push('tu nombre');
+    const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+    form.email.setAttribute('aria-invalid', !okMail); if (!okMail) bad.push('un email válido');
+    if (!f.t1) bad.push('si hiciste el Taller 1');
+    if (f.t1.startsWith('No') && !f.evidencia) bad.push('tu evidencia');
+    if (bad.length) { err.textContent = 'Falta ' + bad.join(', ') + '.'; return; }
+    err.textContent = '';
+    if (FORM_URL) {
+      const body = new URLSearchParams();
+      for (const k in ENTRY) body.append(ENTRY[k], f[k]);
+      try { await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body }); }
+      catch { err.textContent = 'No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo otra vez.'; return; }
+    } else $('demo').hidden = false;
+    $('ok-t').textContent = `${f.nombre}, recibimos tu solicitud`;
+    form.reset(); form.hidden = true;
+    const ok = $('ok'); ok.classList.add('show'); ok.focus();
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
