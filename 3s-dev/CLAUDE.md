@@ -24,8 +24,8 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Agarrar y lanzar cubos, celular y Quest | Confirmado por el usuario en los dos |
 | Ronda de 60 s con puntos, récord, sonido y Salir en VR | Confirmado por el usuario en el Quest |
 | Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
-| Criaturas, etapa 2: movimientos con sonido | Hecha y probada en el simulador. **Falta que el usuario la vea** en el celular y el Quest |
-| Criaturas, etapa 3 | Sin empezar (abajo) |
+| Criaturas, etapa 2: movimientos con sonido | Publicada y confirmada por el usuario |
+| Criaturas, etapa 3: saludo al tocarlas y mirada | Hecha y probada en el simulador. **Falta que el usuario la vea** en el celular y el Quest |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Código en `3s-dev/video/`. Falta la opinión del usuario |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar |
@@ -70,15 +70,16 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Cada parte tiene su pivote y se puede animar: `criatura.userData.partes.cola.rotation.y = .3`.
   Verde: `cuerpo, brazo_i, brazo_d, cola, cabeza (oreja_*, cuerno_*, ojo_*, nariz), bellota (capucha)`. Rosada: `cuerpo, brazo_*, pata_*, colita, brote, ojo_*`.
 - `actuar.js` tiene los movimientos: `Actuar.pose(criatura, T, u, calma)` depende solo de los relojes, así que cualquier instante se puede dibujar y revisar. La actuación empieza al entrar, al cambiar y con «Actuar».
+- `buscar()` calcula hacia dónde está quien mira y `pose` gira la cabeza de la verde o el cuerpo de la rosada. No busca si está detrás, si la tienen agarrada o si gira sola.
 - La cara cambia con `userData.cara`: `feliz` (ojos cerrados de contento) y `boca` (solo la verde). Se pinta en `esculpir.py`.
 - Sonido: `actuar()` programa los cortes; en VR pasan por `pan` (`PannerNode`). «Silenciar» se guarda en `localStorage.ventana.snd`, igual que en el juego.
 - En pantalla, la ventana gira alrededor de la criatura (`orb`), y se ocultan las paredes que quedan del lado de la cámara. En VR el jugador se mueve con `dolly`.
-- En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Confirmado por el usuario en el Quest. En la etapa 3, un toque corto queda libre para el saludo.
+- En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Confirmado por el usuario en el Quest. Si dura menos de 0.35 s y casi no se mueve, la saluda (`saluda()`); en el celular, igual con un toque.
 
 ## Errores ya resueltos (no los repitas)
 
 - **`@mediapipe/face_mesh` en GPU** daba `NaN` en el teléfono del usuario. Se usa `tasks-vision` con `delegate: 'CPU'`. Valida cada medida con `Number.isFinite`.
-- **Cubos dormidos** en cannon-es no notan que les quitaron el apoyo: al mover uno se despiertan todos (`wake()`).
+- **Cubos dormidos** en cannon-es no notan que les quitaron el apoyo: al agarrar uno se despiertan todos (`wake()`), y siguen despiertos mientras se mueve (`stir()`). Sin `stir`, si lo dejabas quieto medio segundo antes de sacarlo, el de arriba se quedaba flotando en su sitio. Que ruede y acabe encima del de al lado es normal.
 - **Puntos dobles** al rebotar en el arco: cada cubo cuenta una vez por lanzamiento (`c.done`).
 - **Manos sin control** en el Quest también reportan un `gamepad` con botones: distínguelas con `inputSource.hand` (`bare(h)`).
 - **La cámara** exige HTTPS o `localhost`.

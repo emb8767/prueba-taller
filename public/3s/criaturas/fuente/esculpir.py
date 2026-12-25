@@ -126,8 +126,8 @@ P = {
     ('capucha', v_cap, [0, .27, .262], "vec2 u=vec2(atan(p.x,p.z-.262)*.06,p.y);vec2 g=abs(fract(vec2(u.x+u.y,u.x-u.y)*42.)-.5);return mix(C_CAPU,C_CAPUO,aa((min(g.x,g.y)-.12)*.05));", .0075, .8)]),
  'rosada': dict(borde='#662a3e', partes=[
     ('cuerpo', r_body, [0, 0, 0], """vec2 q=vec2(abs(p.x),p.y);vec3 c=C_ROSA;c=mix(c,C_ROSAC,aa(max(min(oval(rota(p.xy-vec2(-.135,.785),-.55),vec2(.060,.026)),oval(p.xy-vec2(-.215,.715),vec2(.014,.018))),(.0-p.z)*9.)));
-c=mix(c,C_PANZA,aa(max(oval(p.xy-vec2(0.,.290),vec2(.258,.195)),(.05-p.z)*9.)));if(p.z>.0){c=mix(c,C_MEJ,aa(oval(q-vec2(.212,.597),vec2(.045,.030))));
-float o=max(oval(p.xy-vec2(0.,.612),vec2(.052,.068)),p.y-.632+min(q.x,.026)*.62);vec3 b=mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,.560),vec2(.035,.027))));float ar=min(trazo(q,vec2(0.,.632),vec2(.026,.616)),min(trazo(q,vec2(.026,.616),vec2(.055,.616)),trazo(q,vec2(.055,.616),vec2(.069,.632))));c=mix(c,C_BORDER,aa(min(ar-.006,o-.008)));c=mix(c,b,aa(o));}return c;""", .026, 1),
+c=mix(c,C_PANZA,aa(max(oval(p.xy-vec2(0.,.290),vec2(.258,.195)),(.05-p.z)*9.)));vec3 k=c;{c=mix(c,C_MEJ,aa(oval(q-vec2(.212,.597),vec2(.045,.030))));
+float o=max(oval(p.xy-vec2(0.,.612),vec2(.052,.068)),p.y-.632+min(q.x,.026)*.62);vec3 b=mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,.560),vec2(.035,.027))));float ar=min(trazo(q,vec2(0.,.632),vec2(.026,.616)),min(trazo(q,vec2(.026,.616),vec2(.055,.616)),trazo(q,vec2(.055,.616),vec2(.069,.632))));c=mix(c,C_BORDER,aa(min(ar-.006,o-.008)));c=mix(c,b,aa(o));}return p.z>.0?c:k;""", .026, 1),
     *pair('brazo', r_arm, [.29, .475, .03], "return C_ROSA;", .019), *pair('pata', r_foot, [.15, .14, .02], "return mix(C_ROSA,C_ROSAO,aa(oval(p.xz*vec2(sign(p.x),1.)-vec2(.155,.12),vec2(.045,.05))+max(0.,p.y-.02)*40.));", .019),
     ('colita', r_tail, [0, .235, -.33], "return C_ROSA;", .017, 1),
     ('brote', r_sprout, [0, .835, 0], "float n=min(trazo(p.xy,vec2(-.03,.945),vec2(-.105,.99)),trazo(p.xy,vec2(.035,.93),vec2(.115,.956)));vec3 c=mix(C_TALLO,C_HOJA,aa(.022-abs(p.x)));return mix(c,C_HOJAO,aa(max(n-.0045,.024-abs(p.x))));", .0075, .9, '#3c6b42'),

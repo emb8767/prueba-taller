@@ -5,7 +5,7 @@ estado = {}
 
 async def prueba(g, c, PORT, VW=412, VH=892):
     TAG = f"cel_criaturas_{VW}"
-    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({orb,eye,goal,C,R,S,crew,walls,now,stage,spin,mode,T:THREE,parar,acto,chispas,sonando,sale,ac,opt});",1)
+    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({orb,eye,goal,C,R,S,crew,walls,now,stage,spin,mode,T:THREE,parar,acto,chispas,sonando,sale,ac,opt,mira,blanco});",1)
     await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(1500); await g.screenshot(path=foto(f'x{TAG}_0.png'))
     J=g.evaluate; res=[]
@@ -21,8 +21,22 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     await J("document.getElementById('swap').click()"); r=await J(MIRA); ok('la rosada baila, da la vuelta y salta',r['f'] and r['y']>.2 and r['e'] and r['g']>6 and abs(r['fin'])<.02,r)
     await J("document.getElementById('act').click()"); await g.wait_for_timeout(600); ok('Actuar la repite',await J("dbg().acto.t0!=null")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('Silenciar quita el sonido y se recuerda',await J("dbg().sale.gain.value==0&&JSON.parse(localStorage.ventana).snd===false")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('y vuelve',await J("dbg().sale.gain.value>0"))
     await J("document.getElementById('swap').click()"); await J("dbg().parar()"); ok('al parar no queda nada sonando',await J("dbg().sonando.length==0")); await g.wait_for_timeout(600)
+    # tocar para saludar, y que siga con la mirada
+    cdp=await c.new_cdp_session(g)
+    async def toca(x,y,ms=80,dx=0):
+      T=lambda k,X,ts:cdp.send('Input.dispatchTouchEvent',{'type':k,'timestamp':ts,'touchPoints':[] if k=='touchEnd' else [{'x':X,'y':y}]}); t0=time.time(); await T('touchStart',x,t0)
+      if dx: await T('touchMove',x+dx/2,t0+ms/2000); await T('touchMove',x+dx,t0+ms/1000)
+      else: await g.wait_for_timeout(ms)
+      await T('touchEnd',0,t0+ms/1000); await g.wait_for_timeout(200)
+    HOLA="dbg().acto.t0!=null&&dbg().acto.hola>0"; EN="(()=>{const D=dbg(),p=new D.T.Vector3(0,.24+.45,0).project(D.C);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]})()"
+    x,y=await J(EN); await toca(x,y); ok('tocarla la hace saludar, con sonido',await J(HOLA) and await J("dbg().sonando.length==3")); await g.wait_for_timeout(350); await g.screenshot(path=foto(f'x{TAG}_h.png')); t0=await J("dbg().acto.t0"); await toca(x,y); ok('otro toque no corta el saludo',await J("dbg().acto.t0")==t0)
+    await g.wait_for_timeout(2200); await toca(x,y); ok('a media actuación vuelve a saludar',await J("dbg().acto.t0")>t0); r=await J(MIRA); ok('después del saludo actúa',r['f'] and r['y']>.2 and r['e'],r)
+    await toca(VW*.04,VH*.08); ok('tocar el fondo no la hace saludar',not await J(HOLA)); await toca(x,y,90,60); ok('arrastrar sobre ella no la hace saludar',not await J(HOLA)); await toca(x,y,700); ok('dejar el dedo quieto tampoco',not await J(HOLA))
+    async def ve(yaw): await J(f"Object.assign(dbg().orb,{{yaw:{yaw},pitch:.1,vy:0,vp:0}})"); await g.wait_for_timeout(1300); return await J("(()=>{const D=dbg(),c=D.crew[D.now];return D.now=='verde'?c.userData.partes.cabeza.rotation.y:c.rotation.y})()")
+    for quien in range(2):
+      n=await J("dbg().now"); a,b_,d_=await ve(.8),await ve(-.8),await ve(3.1); ok(f'la {n} te sigue con la mirada',a>.3 and b_<-.3 and abs(d_)<.15,[round(v,2) for v in (a,b_,d_)]); await J("document.getElementById('swap').click();dbg().parar()"); await g.wait_for_timeout(500)
+    await J("Object.assign(dbg().orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0})")
     # drag all the way round; creature must stay on screen and nothing block it
-    cdp=await c.new_cdp_session(g); import time
     async def drag(dx,dy,n=8,ms=30):
       x,y=VW/2,VH*.35; t0=time.time(); T=lambda k,X,Y,ts:cdp.send('Input.dispatchTouchEvent',{'type':k,'timestamp':ts,'touchPoints':[] if k=='touchEnd' else [{'x':X,'y':Y}]})
       await T('touchStart',x,y,t0)

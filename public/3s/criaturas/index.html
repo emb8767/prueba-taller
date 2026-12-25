@@ -115,8 +115,8 @@ const ready=Criaturas.cargar(document.baseURI).then(k=>{for(const n of names){co
 const giro={h:null,v:0};                               // VR: qué mano tiene agarrada a la criatura y con qué impulso gira
 
 /* ---------- actuación y sonido ---------- */
-const acto={t0:null,id:0},chispas=Actuar.estrellas();stage.add(chispas);
-const SONIDOS=['verde','rosada','fanfarria'],bajados=Promise.all(SONIDOS.map(n=>fetch(new URL(n+'.mp3',document.baseURI).href).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}))).catch(e=>{console.warn(e);return null});
+const acto={t0:null,id:0,hola:0,de:null,t1:0},mira={yaw:0,pit:0,k:0},chispas=Actuar.estrellas();stage.add(chispas);
+const SONIDOS=['verde','rosada','fanfarria','saludo'],bajados=Promise.all(SONIDOS.map(n=>fetch(new URL(n+'.mp3',document.baseURI).href).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}))).catch(e=>{console.warn(e);return null});
 let ac=null,sale=null,pan=null,oidos=null,sonando=[];
 function sonido(){                                                   // se llama desde un toque: el navegador no deja sonar antes
  try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();sale=ac.createGain();pan=ac.createPanner();Object.assign(pan,{panningModel:'HRTF',distanceModel:'inverse',refDistance:1.6,rolloffFactor:1});
@@ -129,10 +129,16 @@ function callar(){for(const s of sonando)try{s.stop()}catch{}sonando=[]}
 function escucha(){if(!ac)return;const l=ac.listener;if(l.positionX){l.positionX.value=head.x;l.positionY.value=head.y;l.positionZ.value=head.z;l.forwardX.value=fwd.x;l.forwardY.value=0;l.forwardZ.value=fwd.z;l.upX.value=0;l.upY.value=1;l.upZ.value=0}
  else{l.setPosition(head.x,head.y,head.z);l.setOrientation(fwd.x,0,fwd.z,0,1,0)}}
 function parar(){acto.t0=null;acto.id++;callar()}
-async function actuar(espera=0){parar();if(!crew[now])return;const id=acto.id,yo=now,t0=acto.t0=performance.now()/1000+espera;if(!ac)return;salida();const o=await oidos;if(!o||id!==acto.id)return;
- for(const[n,a]of[[yo,.1],['fanfarria',Actuar.TIEMPOS[yo].fanfarria]]){const falta=t0+a-performance.now()/1000;if(falta<-1)continue;const s=ac.createBufferSource();s.buffer=o[n];s.connect(sale);s.start(ac.currentTime+Math.max(0,falta),Math.max(0,-falta));sonando.push(s)}}
+async function actuar(espera=0,hola=false){const c=crew[now];parar();acto.hola=hola?Actuar.HOLA:0;if(!c)return;acto.de=Actuar.foto(c);acto.quien=now;acto.t1=performance.now()/1000;const id=acto.id,yo=now,H=acto.hola,t0=acto.t0=acto.t1+espera;if(!ac)return;salida();const o=await oidos;if(!o||id!==acto.id)return;
+ for(const[n,a]of[...(hola?[['saludo',0]]:[]),[yo,H+.1],['fanfarria',H+Actuar.TIEMPOS[yo].fanfarria]]){const falta=t0+a-performance.now()/1000;if(falta<-1)continue;const s=ac.createBufferSource();s.buffer=o[n];s.connect(sale);s.start(ac.currentTime+Math.max(0,falta),Math.max(0,-falta));sonando.push(s)}}
+// un toque corto la saluda; si ya está saludando, no la interrumpe
+function saluda(){if(acto.t0!=null&&acto.hola&&performance.now()/1000-acto.t0<acto.hola)return;sonido();actuar(0,true)}
+// hacia dónde está quien mira, visto desde la criatura; si está detrás de ella, deja de buscarlo
+function buscar(dt){const o=VR?head:C.position,ojos=BASE+(now==='verde'?.68:.66),a=Math.atan2(o.x,o.z)-turn,yaw=Math.atan2(Math.sin(a),Math.cos(a)),pit=Math.atan2(o.y-ojos,Math.hypot(o.x,o.z)||1),d=Math.abs(yaw),tope=now==='verde'?.95:.75,k=1-Math.exp(-dt*5);
+ const caso=giro.h||spin?0:1-Actuar.ir(1.7,2.3,d),actua=acto.t0!=null&&performance.now()/1000-acto.t0>acto.hola?(now==='verde'?.5:0):1;
+ if(!Number.isFinite(yaw+pit))return;mira.yaw+=(Math.max(-tope,Math.min(tope,yaw))-mira.yaw)*k;mira.pit+=(Math.max(-.5,Math.min(.5,pit))-mira.pit)*k;mira.k+=(caso*actua-mira.k)*k}
 function mudo(){opt.snd=opt.snd===false;keepOpt();sonido()}
-function vive(t){const c=crew[now];if(!c)return;let u=acto.t0==null?null:t-acto.t0;if(u!=null&&u>=Actuar.TIEMPOS[now].fin)u=acto.t0=null;Actuar.pose(c,t,u,calm);chispas.pon(u==null||calm?null:u-Actuar.TIEMPOS[now].salto)}
+function vive(t,dt){const c=crew[now];if(!c)return;buscar(dt);let u=acto.t0==null?null:t-acto.t0-acto.hola;const s=u!=null&&acto.hola&&u<0&&u>=-acto.hola?u+acto.hola:null;if(u!=null&&u>=Actuar.TIEMPOS[now].fin)u=acto.t0=null;Actuar.pose(c,t,u,calm,s,mira);if(acto.de){const k=(t-acto.t1)/.2;if(k>=1||acto.quien!==now)acto.de=null;else Actuar.mezcla(c,acto.de,Actuar.ir(0,1,k))}chispas.pon(u==null||calm?null:u-Actuar.TIEMPOS[now].salto)}
 function swap(){if(!crew.verde)return;now=names[(names.indexOf(now)+1)%names.length];for(const n of names)crew[n].visible=n===now;pop=calm?1:0;turn=giro.v=0;stage.rotation.y=0;paint.forEach((m,i)=>m.to.set(TONO[now][i]));if(VR||mode==='touch'||mode==='cam')actuar(.35)}
 function setSpin(v){spin=v;$('spin').setAttribute('aria-pressed',v);$('spin').textContent=v?'Parar':'Girar'}
 
@@ -152,7 +158,7 @@ function project(){const s=Math.max(1.34/W,1.95/H)*orb.zoom,x=eye.x*opt.gain*s,y
 let last=0;
 function frame(ms){const t=ms/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;
  if(pop<1){pop=Math.min(1,pop+dt/.4);const a=1-(1-pop)**3;stage.scale.setScalar(.6+.4*a+.12*Math.sin(a*Math.PI))}else stage.scale.setScalar(1);
- if(spin&&!giro.h)turn+=dt*.6;stage.rotation.y=turn;vive(t);for(const m of paint)m.color.lerp(m.to,1-Math.exp(-dt*6));
+ if(spin&&!giro.h)turn+=dt*.6;stage.rotation.y=turn;vive(t,dt);for(const m of paint)m.color.lerp(m.to,1-Math.exp(-dt*6));
  if(VR){vrTick(dt);R.render(S,C);return}
  if(mode==='check')return;
  if(mode==='demo'&&!calm)orb.yaw+=dt*.35;
@@ -246,7 +252,7 @@ function home(){stopCam();parar();mode='demo';goal.z=restZ;$('bar').hidden=$('se
 
 /* ---------- controles ---------- */
 function status(){const ok=performance.now()/1000-seen<1.2;
- $('stat').textContent=mode==='cam'?(ok?`Mueve la cabeza, o arrastra para dar la vuelta · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Arrastra para dar la vuelta. Pellizca para acercarte';
+ $('stat').textContent=mode==='cam'?(ok?`Mueve la cabeza o arrastra. Tócala para saludarla · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Tócala para saludarla. Arrastra para rodearla, pellizca para acercarte';
  $('again').hidden=mode!=='cam'||ok;$('center').hidden=mode!=='cam';if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
 function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');status();show();sonido();actuar(.6)}
@@ -261,12 +267,14 @@ if(!document.fullscreenEnabled)$('full').hidden=true;
 const label=()=>{$('gainv').textContent=opt.gain.toFixed(1)+'×';$('inchv').textContent=opt.inch.toFixed(1)+' pulgadas'};
 for(const k of['gain','inch']){$(k).value=opt[k];$(k).oninput=e=>{opt[k]=+e.target.value;label();if(k==='inch')size();keepOpt();show()}}label();
 const cv=$('c'),ptr=new Map(),clampZ=z=>Math.max(.42,Math.min(1.25,z));
-cv.onpointerdown=e=>{if(mode==='demo'||mode==='check')return;show();ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});orb.vy=orb.vp=0;try{cv.setPointerCapture(e.pointerId)}catch{}};
+cv.onpointerdown=e=>{if(mode==='demo'||mode==='check')return;show();ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp,toque:true});if(ptr.size>1)for(const p of ptr.values())p.toque=false;orb.vy=orb.vp=0;try{cv.setPointerCapture(e.pointerId)}catch{}};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const k=5.2/Math.min(innerWidth,innerHeight),dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(ptr.size>1){const o=[...ptr].find(([i])=>i!==e.pointerId)[1],d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)||1;orb.zoom=clampZ(orb.zoom*d(p,o)/d({x:e.clientX,y:e.clientY},o));orb.vy=orb.vp=0}
  else{orb.yaw-=dx*k;orb.pitch+=dy*k*.7;const dt=Math.max(.008,(e.timeStamp-p.t)/1000);orb.vy=.6*orb.vy+.4*(-dx*k/dt);orb.vp=.6*orb.vp+.4*(dy*k*.7/dt)}
- p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp};
-cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);if(p&&e.timeStamp-p.t>80)orb.vy=orb.vp=0;ptr.delete(e.pointerId)};
+ if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>12)p.toque=false;p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp};
+// ¿el dedo cayó sobre la criatura?
+function sobre(x,y){const nx=x/innerWidth*2-1,ny=1-y/innerHeight*2;v1.set(nx,ny,-1).applyMatrix4(C.projectionMatrixInverse).applyMatrix4(C.matrixWorld);v2.set(nx,ny,1).applyMatrix4(C.projectionMatrixInverse).applyMatrix4(C.matrixWorld);ray.set(v1,v2.sub(v1).normalize());return ray.intersectObject(blanco,false).length>0}
+cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);if(p&&e.timeStamp-p.t>80)orb.vy=orb.vp=0;ptr.delete(e.pointerId);if(p&&p.toque&&e.type==='pointerup'&&e.timeStamp-p.t0<350&&sobre(e.clientX,e.clientY)){orb.vy=orb.vp=0;navigator.vibrate?.(12);saluda()}};
 cv.addEventListener('wheel',e=>{if(mode==='touch'||mode==='cam'){e.preventDefault();orb.zoom=clampZ(orb.zoom*Math.exp(e.deltaY*.001))}},{passive:false});
 addEventListener('keydown',e=>{if((mode!=='touch'&&mode!=='cam')||e.target.type==='range')return;const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(d){orb.yaw+=d[0];orb.pitch+=d[1]}if(e.key==='+')orb.zoom=clampZ(orb.zoom*.9);if(e.key==='-')orb.zoom=clampZ(orb.zoom*1.1)});
 addEventListener('pagehide',stopCam);document.addEventListener('visibilitychange',()=>{if(document.hidden)parar()});
@@ -275,14 +283,14 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size()
 /* ---------- VR: caminar alrededor ---------- */
 let hands=[],panel=null,btns=[],snap=false;const ray=new T.Raycaster(),rm=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),head=new T.Vector3(),fwd=new T.Vector3(),q1=new T.Quaternion(),Y=new T.Vector3(0,1,0);
 if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='El navegador del visor no ofrece VR ahora. Actualízalo y vuelve a abrir esta página.'}return}$('vr').hidden=false;$('touch').className='';
- if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent='Camina alrededor de la criatura. La palanca izquierda te mueve y la derecha te gira. Para girarla a ella, apúntale, mantén el gatillo o junta los dedos, y mueve la mano.'}}).catch(()=>{});
+ if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent='Camina alrededor de la criatura. La palanca izquierda te mueve y la derecha te gira. Apúntale y aprieta un instante para saludarla, o mantén apretado y mueve la mano para girarla.'}}).catch(()=>{});
 else if(quest)$('lead').textContent='Este navegador no permite entrar en VR. Abre la página en el navegador de Meta.';
 const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null,mira:false};
  const body=new T.Mesh(new T.CapsuleGeometry(.018,.09,6,14),mat('#0b3440'));body.rotation.x=-Math.PI/3;body.position.z=.02;const ring=new T.Mesh(new T.TorusGeometry(.032,.007,10,24),mat('#fff6e6'));ring.position.set(0,.01,-.045);grip.add(body,ring);
  h.line=new T.Mesh(new T.CylinderGeometry(.0018,.0018,1,6).translate(0,.5,0).rotateX(-Math.PI/2),flat('#ffffff'));aim.add(h.line);h.dot=new T.Mesh(new T.SphereGeometry(.014,14,10),flat('#ffffff'));h.dot.visible=false;S.add(h.dot);
  aim.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;h.line.visible=true;ring.material.color.set(h.side==='left'?'#ffc531':'#d9573f')});
- aim.addEventListener('disconnected',()=>{soltar(h);h.src=h.side=h.over=null;h.line.visible=h.dot.visible=false});
+ aim.addEventListener('disconnected',()=>{soltar(h,true);h.src=h.side=h.over=null;h.line.visible=h.dot.visible=false});
  aim.addEventListener('selectstart',()=>{if(h.over){buzz(h,.7,60);h.over.userData.act()}else tomar(h)});
  aim.addEventListener('squeezestart',()=>tomar(h));for(const k of['selectend','squeezeend'])aim.addEventListener(k,()=>soltar(h));dolly.add(aim,grip);return h}
 function makePanel(){const p=new T.Group();S.add(p);const mk=(y,txt,bg,fg,act)=>{const c=document.createElement('canvas');c.width=460;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
@@ -295,10 +303,10 @@ function headAt(){const f=R.xr.getFrame?.(),p=f?.getViewerPose(R.xr.getReference
 const blanco=new T.Mesh(new T.CylinderGeometry(.5,.6,1.35,20),new T.MeshBasicMaterial({side:T.DoubleSide}));blanco.position.y=BASE+.67;blanco.visible=false;S.add(blanco);blanco.updateMatrixWorld(true);
 const aro=new T.Mesh(new T.TorusGeometry(.71,.014,8,64).rotateX(Math.PI/2),flat('#ffffff'));aro.position.y=BASE;aro.visible=false;S.add(aro);
 const punto=(h,v)=>v.set(0,0,-giro.d).applyQuaternion(h.aim.quaternion).addScaledVector(h.aim.position,2.5);   // hacia dónde apunta, más el movimiento de la mano
-function tomar(h){if(giro.h||h.over||!h.mira)return;giro.h=h;giro.v=0;giro.d=h.dist;giro.lado??=new T.Vector3();q1.copy(dolly.quaternion).invert();
+function tomar(h){if(giro.h||h.over||!h.mira)return;giro.h=h;giro.v=0;giro.t=performance.now();giro.suma=0;giro.d=h.dist;giro.lado??=new T.Vector3();q1.copy(dolly.quaternion).invert();
  v1.set(-head.x,0,-head.z).applyQuaternion(q1).normalize();giro.lado.crossVectors(v1,Y);giro.x=punto(h,v2).dot(giro.lado);buzz(h,.5,40)}
-function soltar(h){if(giro.h!==h)return;giro.h=null;if(calm)giro.v=0;buzz(h,.25,25)}
-function girar(dt){const h=giro.h;if(h){const x=punto(h,v2).dot(giro.lado),d=Math.max(-.4,Math.min(.4,(x-giro.x)/.45));giro.x=x;if(Number.isFinite(d)){turn+=d;if(dt>.001)giro.v+=(d/dt-giro.v)*(1-Math.exp(-dt*18))}}
+function soltar(h,perdida){if(giro.h!==h)return;giro.h=null;if(calm)giro.v=0;buzz(h,.25,25);if(!perdida&&performance.now()-giro.t<350&&giro.suma<.2){giro.v=0;saluda()}}   // toque corto: saluda
+function girar(dt){const h=giro.h;if(h){const x=punto(h,v2).dot(giro.lado),d=Math.max(-.4,Math.min(.4,(x-giro.x)/.45));giro.x=x;if(Number.isFinite(d)){turn+=d;giro.suma+=Math.abs(d);if(dt>.001)giro.v+=(d/dt-giro.v)*(1-Math.exp(-dt*18))}}
  else if(giro.v){turn+=giro.v*dt;giro.v*=Math.exp(-dt*3);if(Math.abs(giro.v)<.02)giro.v=0}
  giro.v=Math.max(-7,Math.min(7,giro.v));stage.rotation.y=turn}
 const CERCA=1.02,LEJOS=M-.35,dead=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85;

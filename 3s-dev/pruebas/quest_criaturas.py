@@ -4,7 +4,7 @@ from comun import correr, foto, leer
 estado = {}
 
 async def prueba(g, c, PORT, VW=412, VH=892):
-    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,now,spin,stage,R,crew,S,T:THREE,fwd,giro,aro,turn,parar,acto,chispas,sonando,sale,ac,pan});",1)
+    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,now,spin,stage,R,crew,S,T:THREE,fwd,giro,aro,turn,parar,acto,chispas,sonando,sale,ac,pan,mira});",1)
     await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(800); await g.screenshot(path=foto('y0.png'))
     J=g.evaluate; res=[]
@@ -59,6 +59,11 @@ async def prueba(g, c, PORT, VW=412, VH=892):
       m=await apunta('controller'); ok(f'{b}: la criatura se marca al apuntarle',m and await J("dbg().aro.visible"))
       r=await gesto('controller',lambda:btn(b,1),lambda:btn(b,0),.25); ok(f'{b}: mover a la derecha la gira hacia la derecha',.8<r<2.5,round(r,2))
       await apunta('controller'); l=await gesto('controller',lambda:btn(b,1),lambda:btn(b,0),-.25); ok(f'{b}: y a la izquierda, al revés',-2.5<l<-.8,round(l,2))
+    HOLA="dbg().acto.t0!=null&&dbg().acto.hola>0"; await J("dbg().parar()"); ok('mantener apretado no la hace saludar',not await J(HOLA))
+    await apunta('controller'); await btn('trigger',1,100); await btn('trigger',0,250); ok('apretar un instante la hace saludar',await J(HOLA) and await J("dbg().sonando.length==3")); await g.wait_for_timeout(250); await g.screenshot(path=foto('y7.png')); await J("dbg().parar()"); await g.wait_for_timeout(300)
+    v=[]
+    for d in (.8,-.8,3.1): await J(f"()=>{{const D=dbg(),a=D.turn+{d};D.dolly.position.set(1.9*Math.sin(a),0,1.9*Math.cos(a))}}"); await g.wait_for_timeout(1300); v.append(await J("dbg().crew.verde.userData.partes.cabeza.rotation.y"))
+    ok('te sigue con la mirada al caminar',v[0]>.3 and v[1]<-.3 and abs(v[2])<.15,[round(x,2) for x in v]); await J("()=>{dbg().dolly.position.set(0,0,1.95)}"); await g.wait_for_timeout(500); await apunta('controller')
     a=await J(TU); await mueve('controller',.2); ok('sin apretar no gira',await J(TU)==a and await J("!dbg().giro.h"))
     m=await apunta('controller',1.6,1.5); a=await J(TU); await btn('trigger',1); await mueve('controller',.05); await btn('trigger',0); ok('apretar fuera de ella no la gira',not m and await J(TU)==a)
     await apunta('controller'); await btn('trigger',1); a=await J(TU); await J("()=>xrd.controllers.left.updateAxes('thumbstick',1,0)"); await g.wait_for_timeout(500); await J("()=>xrd.controllers.left.updateAxes('thumbstick',0,0)"); await g.wait_for_timeout(200); ok('caminar con ella agarrada no la gira',abs(await J(TU)-a)<.02); await btn('trigger',0)
@@ -70,6 +75,7 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     await J("()=>{const D=dbg();D.dolly.position.set(0,0,1.95);D.dolly.quaternion.identity();D.panel.fresh=true}"); await g.wait_for_timeout(1500)
     print('triangulos',await J("dbg().R.info.render.triangles"),'dibujos',await J("dbg().R.info.render.calls"))
     await J("()=>{xrd.primaryInputMode='hand'}"); await g.wait_for_timeout(1500); m=await apunta('hand'); r=await gesto('hand',lambda:J("()=>xrd.hands.right.updatePinchValue(1)"),lambda:J("()=>xrd.hands.right.updatePinchValue(0)"),.25); ok('mano: pellizcar y mover la gira',m and .8<r<2.5,round(r,2)); await g.wait_for_timeout(1500); ok('mano: apuntar a Cambiar',await aim('hand','swap')); await J("()=>xrd.hands.right.updatePinchValue(1)"); await g.wait_for_timeout(500); await J("()=>xrd.hands.right.updatePinchValue(0)"); await g.wait_for_timeout(500); ok('mano: cambia',await J("dbg().now")=='rosada')
+    await apunta('hand'); await J("()=>xrd.hands.right.updatePinchValue(1)"); await g.wait_for_timeout(120); await J("()=>xrd.hands.right.updatePinchValue(0)"); await g.wait_for_timeout(250); ok('mano: un pellizco corto la hace saludar',await J(HOLA)); await J("dbg().parar()")
     ok('mano: apuntar a Salir',await aim('hand','out')); await J("()=>xrd.hands.right.updatePinchValue(1)"); await g.wait_for_timeout(1800); ok('mano: Salir cierra VR',not await J("!!xrd.activeSession")); ok('vuelve la portada',not await J("document.getElementById('card').hidden")); await J("()=>{xrd.hands.right.updatePinchValue(0);xrd.primaryInputMode='controller'}")
     m=[]
     for _ in range(4): await J("document.getElementById('vr').click()"); await g.wait_for_timeout(2200); m.append(await J("[dbg().R.info.memory.geometries,dbg().R.info.memory.textures,dbg().S.children.length]")); await J("()=>xrd.activeSession.end()"); await g.wait_for_timeout(1000)
