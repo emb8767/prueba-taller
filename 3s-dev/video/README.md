@@ -13,4 +13,4 @@ ffmpeg -framerate 24 -i salida/final/%03d.jpg -vf "scale=in_range=pc:out_range=t
 
 **Corregido el 25 de diciembre de 2026:** la cámara se queda un poco más lejos al final y apunta más alto, así que la cabeza, las orejas y los cuernos caben en los 120 cuadros. El brillo de la nariz es un óvalo.
 
-**Como guía para un modelo de video:** este video ya define cámara y movimiento. Se puede dar a un modelo que acepte video de referencia, junto con `referencias/criaturas.jpg`.
+**Hecho solo con código:** cada cuadro lo dibuja Three.js y ffmpeg los une. No se usó ninguna IA de video.

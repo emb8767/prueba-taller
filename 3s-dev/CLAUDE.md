@@ -25,33 +25,32 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Ronda de 60 s con puntos, récord, sonido y Salir en VR | Confirmado por el usuario en el Quest |
 | Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
 | Criaturas, etapa 2: movimientos con sonido | Publicada y confirmada por el usuario |
-| Criaturas, etapa 3: saludo al tocarlas y mirada | Hecha y probada en el simulador. **Falta que el usuario la vea** en el celular y el Quest |
-| Video de 5 s de la criatura gigante en el bosque | Hecho y aprobado por el usuario; no pide rehacerlo. Código en `3s-dev/video/` |
+| Girar a la criatura con la mano en VR | Publicado y confirmado por el usuario en el Quest y el celular |
+| Criaturas, etapa 3: saludo al tocarlas y mirada | Publicada y probada en el simulador. **Falta que el usuario la confirme**, sobre todo si en el Quest se distingue saludar de girar |
+| Brillo ovalado en la nariz de la verde | Publicado. Mismo aspecto en celular y Quest simulado |
+| Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
+| **Bosque en el Quest**, para caminar alrededor de la criatura gigante | **Elegido por el usuario como lo siguiente. Sin empezar** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
-| Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar |
+| Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
 ## Lo que sigue
 
-### Criaturas, etapa 2: movimientos con sonido
-Referencias en `referencias/criaturas.jpg` (diseño elegido) y `criaturas.mp4` (movimientos). El diseño bueno es **el de la imagen**, no el del video: cuernos con hojas y brote sin flor.
+### Bosque en el Quest (lo siguiente)
+Llevar el bosque del video a VR, con la criatura gigante en el claro, para caminar a su alrededor.
 
-- Siempre: respirar, parpadear, mover cola y orejas.
-- Verde: se inclina y sonríe, alza la bellota, salta. Sonido `verde.mp3`.
-- Rosada: brinca de un pie a otro, mueve los brazos, da una vuelta completa. Sonido `rosada.mp3`.
-- Final: salto con estrellitas de colores. Sonido `fanfarria.mp3`.
-- Los cuatro cortes están en `referencias/audio/`; salen del audio del video del usuario. No tiene voz. Cópialos a `public/3s/criaturas/` al usarlos, con opción de silencio.
-- En VR el sonido debe salir desde la criatura (`PannerNode`).
-- Respeta `prefers-reduced-motion`.
-- Con el celular acostado, la tarjeta de inicio va a la derecha y la criatura a la izquierda.
+- Punto de partida: `video/escena.js` (bosque, luz y colores) y `public/3s/criaturas/` (criatura, movimientos, sonido, controles de VR).
+- El video no corre en tiempo real tal cual: dibuja varias muestras por cuadro y suma brillo, rayos y desenfoque. En VR hay que quitar eso y aligerar árboles, sombras y contornos.
+- Debe verse homogéneo en el Quest y el celular; el usuario lo pidió para todo.
+- La fluidez real solo la puede confirmar el usuario en su Quest.
 
-### Criaturas, etapa 3: reacciones
-Al tocarlas (celular) o apuntarles y apretar (Quest, o pellizco con la mano): `saludo.mp3` y luego su movimiento. Que sigan al jugador con la mirada.
+### Otras ideas con código (sin empezar)
+Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
 
 ### Dos jugadores (solo cuando lo pida)
 Opción elegida: competencia. El Quest muestra un código, el celular lo escribe, la ronda empieza a la vez, cada uno en su cuarto, y se ven los puntos del otro en vivo. Idea técnica: PeerJS con su servidor gratuito para encontrarse y datos directos entre aparatos. Falla en algunas redes sin TURN. Hay que equilibrar la dificultad entre dedo y brazo.
 
-### Escenas 3D como guía para modelos de video
-Idea que trajo el usuario: renderizar una escena sencilla de Three.js como guía de cámara y movimiento, y dársela a un modelo de video junto con una imagen de referencia. Las criaturas y su cuarto ya sirven de guía. Sirve para hacer videos, no para el juego en vivo.
+### Sin IA de imagen ni de video
+Todo se hace con código: modelos, escenas, cámara, animación y videos. El usuario preguntó si hacían falta modelos de imagen o video y se le confirmó que no; no propongas Replicate para esto salvo que lo pida. El video del bosque salió directo de Three.js, sin ninguna IA de video. La referencia que dio el usuario, una escena gris de prueba, sirvió solo como idea (figura en un claro, árboles, niebla, respiración); no se copió código.
 
 ## Cómo está hecho
 
@@ -66,6 +65,7 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 ### Criaturas (`public/3s/criaturas/`)
 - `fuente/esculpir.py` modela cada parte con campos de distancia y escribe `criaturas.bin` y `criaturas.json`. Tarda unos segundos:
   `python public/3s/criaturas/fuente/esculpir.py public/3s/criaturas`
+- Referencias: `referencias/criaturas.jpg` (diseño elegido) y `criaturas.mp4` (movimientos). El diseño bueno es **el de la imagen**: cuernos con hojas y brote sin flor. Los sonidos salen del audio de ese video.
 - `criaturas.js` las carga y las arma. Los colores se pintan en el sombreador (bloques GLSL dentro de `esculpir.py`), por eso los bordes quedan nítidos de cerca.
 - Cada parte tiene su pivote y se puede animar: `criatura.userData.partes.cola.rotation.y = .3`.
   Verde: `cuerpo, brazo_i, brazo_d, cola, cabeza (oreja_*, cuerno_*, ojo_*, nariz), bellota (capucha)`. Rosada: `cuerpo, brazo_*, pata_*, colita, brote, ojo_*`.
@@ -82,6 +82,7 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Cubos dormidos** en cannon-es no notan que les quitaron el apoyo: al agarrar uno se despiertan todos (`wake()`), y siguen despiertos mientras se mueve (`stir()`). Sin `stir`, si lo dejabas quieto medio segundo antes de sacarlo, el de arriba se quedaba flotando en su sitio. Que ruede y acabe encima del de al lado es normal.
 - **Puntos dobles** al rebotar en el arco: cada cubo cuenta una vez por lanzamiento (`c.done`).
 - **Manos sin control** en el Quest también reportan un `gamepad` con botones: distínguelas con `inputSource.hand` (`bare(h)`).
+- **Brillo cuadrado en la nariz:** se pinta en `esculpir.py`. Al regenerar solo por pintura, comprueba que `criaturas.bin` no cambie.
 - **La cámara** exige HTTPS o `localhost`.
 - El botón de VR **no aparece en celulares** a propósito.
 
@@ -112,6 +113,8 @@ python pruebas/cel_criaturas.py 360 640
 - Las capturas quedan en `3s-dev/salida/`. **Míralas**; hay fallos que solo se ven.
 - Las pruebas se escribieron en una máquina sin gráfica, a 5-10 cuadros por segundo. En una rápida, si alguna falla, revisa primero si es la prueba y no la página.
 - Los gestos de las pruebas (deslizar, lanzar) se miden por **tiempo**, nunca por número de cuadros: contando cuadros, en una PC rápida el gesto queda tan corto que el cubo no llega y la prueba falla sin que la página tenga nada malo.
+- `quest_criaturas.py` tarda unos 2 minutos: dale un límite de 200 s o más.
+- Última corrida completa: 13 de 13, antes de cambiar la nariz. Después de ese cambio se repitieron solo las 5 de criaturas, y pasaron.
 - El Quest se simula con IWER. No comprueba vibración, fluidez real ni comodidad: eso solo lo dice el usuario.
 
 ### Ver la versión local en el Quest o el celular, sin publicar
