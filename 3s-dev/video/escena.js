@@ -86,9 +86,9 @@ const vel=u=>ss(-.06,.24,u)*(1-ss(.46,.97,u)),INT=(()=>{const a=[0];for(let i=0;
 const avance=u=>{const x=cl(u)*2000,i=Math.min(1999,Math.floor(x));return mix(INT[i],INT[i+1],x-i)};
 const CARA=new T.Vector3(),OBJ=new T.Vector3();
 function camAt(f,o={}){const u=cl(f/(N-1)),a=avance(u),az=(AZ0+(AZ1-AZ0)*a)*RAD,k=s5(.08,1,a)*.35+.65*ss(.42,.985,u);
- const r=mix(24.6,9.9,k),y=mix(4.1,5.62,ss(.35,.96,u))+1.5*Math.sin(Math.PI*ss(.05,.9,u));
+ const r=mix(24.6,12.6,k),y=mix(4.1,5.62,ss(.35,.96,u))+1.5*Math.sin(Math.PI*ss(.05,.9,u));
  o.p=new T.Vector3(Math.sin(az)*r,y,Math.cos(az)*r);o.az=az;o.k=k;o.a=a;
- const c=ss(.5,.985,u);o.t=new T.Vector3(mix(-.45*Math.cos(az),Math.sin(az)*1.2,c),mix(5.55,5.42,c),mix(.45*Math.sin(az),Math.cos(az)*1.2,c));return o}
+ const c=ss(.5,.985,u);o.t=new T.Vector3(mix(-.45*Math.cos(az),Math.sin(az)*1.2,c),mix(5.55,7.48,ss(.34,.72,u)),mix(.45*Math.sin(az),Math.cos(az)*1.2,c));return o}
 function ponCam(f){const o=camAt(f);C.position.copy(o.p);C.up.set(0,1,0);C.lookAt(o.t);C.updateMatrixWorld(true);return o}
 
 /* ---------- terreno ---------- */

@@ -8,9 +8,9 @@
 ```bash
 python video/render.py 640 360 1 salida/prueba 0 30 60 90 119      # vistazo rápido
 python video/render.py 1920 1080 4 salida/final 0-119              # final; el tercer número suaviza el movimiento
-ffmpeg -framerate 24 -i salida/final/%03d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart salida/video.mp4
+ffmpeg -framerate 24 -i salida/final/%03d.jpg -vf "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 20 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart salida/video.mp4
 ```
 
-**Por mejorar:** en el primer plano se cortan las puntas de las orejas y los cuernos. El brillo cuadrado de la nariz ya está corregido en `esculpir.py`: saldrá bien si se vuelve a dibujar el video; el `.mp4` guardado es anterior.
+**Corregido el 25 de diciembre de 2026:** la cámara se queda un poco más lejos al final y apunta más alto, así que la cabeza, las orejas y los cuernos caben en los 120 cuadros. El brillo de la nariz es un óvalo.
 
 **Como guía para un modelo de video:** este video ya define cámara y movimiento. Se puede dar a un modelo que acepte video de referencia, junto con `referencias/criaturas.jpg`.
