@@ -1,0 +1,6 @@
+{
+  "name": "3s-dev",
+  "private": true,
+  "description": "Herramientas de prueba de public/3s",
+  "dependencies": { "iwer": "2.10.0" }
+}
