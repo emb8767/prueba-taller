@@ -29,19 +29,14 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Criaturas, etapa 3: saludo al tocarlas y mirada | Publicada y probada en el simulador. **Falta que el usuario la confirme**, sobre todo si en el Quest se distingue saludar de girar |
 | Brillo ovalado en la nariz de la verde | Publicado. Mismo aspecto en celular y Quest simulado |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
-| **Bosque en el Quest**, para caminar alrededor de la criatura gigante | **Elegido por el usuario como lo siguiente. Sin empezar** |
+| **Bosque de la criatura gigante** (`/3s/criaturas/?bosque`), celular y Quest | Publicado y probado en el simulador. **Falta que el usuario lo vea**, sobre todo si va fluido en el Quest |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
 ## Lo que sigue
 
-### Bosque en el Quest (lo siguiente)
-Llevar el bosque del video a VR, con la criatura gigante en el claro, para caminar a su alrededor.
-
-- Punto de partida: `video/escena.js` (bosque, luz y colores) y `public/3s/criaturas/` (criatura, movimientos, sonido, controles de VR).
-- El video no corre en tiempo real tal cual: dibuja varias muestras por cuadro y suma brillo, rayos y desenfoque. En VR hay que quitar eso y aligerar árboles, sombras y contornos.
-- Debe verse homogéneo en el Quest y el celular; el usuario lo pidió para todo.
-- La fluidez real solo la puede confirmar el usuario en su Quest.
+### Bosque: lo que falta
+Que el usuario confirme en su Quest la fluidez, la comodidad al caminar y si el tamaño impresiona. Si va lento, quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<1700`), haces de luz y sombras de los árboles.
 
 ### Otras ideas con código (sin empezar)
 Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
@@ -76,6 +71,13 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - En pantalla, la ventana gira alrededor de la criatura (`orb`), y se ocultan las paredes que quedan del lado de la cámara. En VR el jugador se mueve con `dolly`.
 - En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Confirmado por el usuario en el Quest. Si dura menos de 0.35 s y casi no se mueve, la saluda (`saluda()`); en el celular, igual con un toque.
 
+### Bosque (`criaturas/bosque.js`, misma página con `?bosque`)
+- Es otro lugar de la página de criaturas, no una página aparte: comparte controles, saludo, mirada, sonido y pruebas. `K` (9) agranda a la criatura a unos 10 m y `LENTO` (.72) baja la velocidad de sus movimientos y el tono de su voz.
+- Es el bosque del video aligerado: sin brillo, rayos ni desenfoque en pantalla, con menos plantas y la niebla calculada por vértice. Unos 370 000 triángulos por vista en el celular y menos de 750 000 entre los dos ojos en el Quest simulado. Celular y Quest dibujan lo mismo.
+- Entre `CLARO` (5 m) y `BORDE` (18.8 m) solo hay arbolitos bajos, para rodearla sin que nada la tape. `libre()` detiene al jugador y `alt()` da la altura del suelo.
+- En pantalla usa su propia cámara (`enBosque`), baja y dentro del claro; no la ventana del cuarto.
+- En VR la sombra se rehace un cuadro sí y otro no.
+
 ## Errores ya resueltos (no los repitas)
 
 - **`@mediapipe/face_mesh` en GPU** daba `NaN` en el teléfono del usuario. Se usa `tasks-vision` con `delegate: 'CPU'`. Valida cada medida con `Number.isFinite`.
@@ -103,7 +105,7 @@ Correr:
 
 ```bash
 python pruebas/todo.py             # todo
-python pruebas/todo.py juego       # o: criaturas
+python pruebas/todo.py juego       # o: criaturas, bosque
 python pruebas/cel_criaturas.py 360 640
 ```
 
@@ -114,7 +116,7 @@ python pruebas/cel_criaturas.py 360 640
 - Las pruebas se escribieron en una máquina sin gráfica, a 5-10 cuadros por segundo. En una rápida, si alguna falla, revisa primero si es la prueba y no la página.
 - Los gestos de las pruebas (deslizar, lanzar) se miden por **tiempo**, nunca por número de cuadros: contando cuadros, en una PC rápida el gesto queda tan corto que el cubo no llega y la prueba falla sin que la página tenga nada malo.
 - `quest_criaturas.py` tarda unos 2 minutos: dale un límite de 200 s o más.
-- Última corrida completa: 13 de 13, antes de cambiar la nariz. Después de ese cambio se repitieron solo las 5 de criaturas, y pasaron.
+- Última corrida completa: 18 de 18, con el bosque incluido (25 de diciembre).
 - El Quest se simula con IWER. No comprueba vibración, fluidez real ni comodidad: eso solo lo dice el usuario.
 
 ### Ver la versión local en el Quest o el celular, sin publicar
