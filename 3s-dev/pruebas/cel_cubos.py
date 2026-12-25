@@ -30,6 +30,12 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     await J("dbg().tidy()"); await g.wait_for_timeout(400)
     await swipe(5,120,0,250,900); await g.wait_for_timeout(2500); q=await J(P); ok('mover despacio y soltar no lo lanza',abs(q[5][2]-home[5][2])<.25,[round(a,2) for a in q[5]])
     await J("dbg().tidy()"); await g.wait_for_timeout(400)
+    if VW==412:   # lo mismo con el dedo
+      cae=[]
+      for n in range(4):
+        x,y=await J(SCR,0); await J("""([x,y])=>new Promise(ok=>{const c=document.getElementById('c'),ev=(k,X)=>c.dispatchEvent(new PointerEvent(k,{pointerId:1,clientX:X,clientY:y,bubbles:true,pointerType:'touch'}));c.setPointerCapture=()=>{};ev('pointerdown',x);setTimeout(()=>{let t0=0;requestAnimationFrame(function f(t){t0||=t;const k=Math.min(1,(t-t0)/1000);ev('pointermove',x-innerWidth*.22*k);if(k<1)requestAnimationFrame(f);else setTimeout(()=>{window.y3=dbg().cubes[3].body.position.y;ev('pointerup',x-innerWidth*.22);ok()},1500)})},700)})""",[x,y])
+        cae.append(round(await J("window.y3"),2)); await J("dbg().tidy()"); await g.wait_for_timeout(600)
+      ok('sacar uno de abajo con el dedo siempre tira el de arriba',all(v<home[3][1]-.05 for v in cae),cae)
     # drag on background moves the view, not the cubes
     a=await J("dbg().goal.x"); await J("()=>{const c=document.getElementById('c');c.setPointerCapture=()=>{};const ev=(k,X,Y)=>c.dispatchEvent(new PointerEvent(k,{pointerId:3,clientX:X,clientY:Y,bubbles:true}));ev('pointerdown',innerWidth*.5,innerHeight*.12);ev('pointermove',innerWidth*.8,innerHeight*.12);ev('pointerup',innerWidth*.8,innerHeight*.12)}"); await g.wait_for_timeout(900); ok('arrastrar el fondo mueve la vista',abs(await J("dbg().goal.x")-a)>2 and not await J("!!dbg().finger.held")); await g.screenshot(path=foto('m4.png'))
     ok('desde un lado también se puede tocar',await swipe(4,0,-10,3,200)); await J("dbg().goal.x=0;dbg().tidy()"); await g.wait_for_timeout(900)

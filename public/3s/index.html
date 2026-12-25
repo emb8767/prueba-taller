@@ -360,6 +360,7 @@ function place(c,at=c.home){const b=c.body;if(c.by){c.by.held=null;c.by=null;c.m
 const freeSpot=c=>cubes.map(k=>k.home).find(h=>cubes.every(o=>o===c||Math.hypot(o.body.position.x-h[0],o.body.position.y-h[1],o.body.position.z-h[2])>SZ*.99))||[c.home[0],c.home[1]+SZ*3,c.home[2]];
 // un cubo dormido no nota que le quitaron el apoyo: al mover uno se despiertan todos
 const wake=()=>cubes.forEach(c=>c.body.wakeUp());
+const stir=b=>{if(b.velocity.lengthSquared()>.0025)wake()};   // al mover el cubo agarrado, los demás siguen despiertos y notan si pierden el apoyo
 const tidy=()=>cubes.forEach(c=>place(c)),buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 function near(h){let best=null,bd=.15;for(const c of cubes){const d=c.m.position.distanceTo(h.grip.position);if(d<bd){bd=d;best=c}}return best||h.over?.userData.cube||null}
 function take(h){if(!world||h.held)return;const c=near(h);if(!c)return;if(c.by)c.by.held=null;c.by=h;h.held=c;c.out=0;c.done=false;h.path=[];
@@ -373,10 +374,10 @@ function drop(h){const c=h.held;if(!c)return;h.held=null;h.last=c;c.by=null;c.li
   if(sn>.001){const f=Math.min(20,an/dt)/sn;b.angularVelocity.set(q1.x*f,q1.y*f,q1.z*f)}else b.angularVelocity.setZero()}
  else{b.velocity.setZero();b.angularVelocity.setZero()}}
 function playTick(t){if(!world||!play.visible)return;const dt2=Math.min(.25,Math.max(0,t-tp)),dt=Math.min(.05,Math.max(.001,t-tp));tp=t;   // dt2: reloj de la ronda; se detiene si la página se oculta
- if(!VR){const c=finger.held;if(c){touchAim(c);const b=c.body;b.velocity.set((v1.x-b.position.x)/dt,(v1.y-b.position.y)/dt,(v1.z-b.position.z)/dt);b.position.set(v1.x,v1.y,v1.z);q1.set(0,0,0,1);c.m.quaternion.slerp(q1,1-Math.exp(-dt*10));const q=c.m.quaternion;b.quaternion.set(q.x,q.y,q.z,q.w);}}
+ if(!VR){const c=finger.held;if(c){touchAim(c);const b=c.body;b.velocity.set((v1.x-b.position.x)/dt,(v1.y-b.position.y)/dt,(v1.z-b.position.z)/dt);b.position.set(v1.x,v1.y,v1.z);q1.set(0,0,0,1);c.m.quaternion.slerp(q1,1-Math.exp(-dt*10));const q=c.m.quaternion;b.quaternion.set(q.x,q.y,q.z,q.w);stir(b)}}
  else for(const h of hands){const re=!bare(h)&&h.src?.gamepad?.buttons?.[4]?.pressed;if(re&&!h.re){tidy();buzz(h,.4,50)}h.re=re;
   const c=h.held;if(!c)continue;c.off.lerp(c.hold,1-Math.exp(-dt*16));v1.copy(c.off).applyQuaternion(h.grip.quaternion).add(h.grip.position);q1.copy(h.grip.quaternion).multiply(c.rot);
-  const b=c.body;b.velocity.set((v1.x-b.position.x)/dt,(v1.y-b.position.y)/dt,(v1.z-b.position.z)/dt);b.position.set(v1.x,v1.y,v1.z);b.quaternion.set(q1.x,q1.y,q1.z,q1.w);
+  const b=c.body;b.velocity.set((v1.x-b.position.x)/dt,(v1.y-b.position.y)/dt,(v1.z-b.position.z)/dt);b.position.set(v1.x,v1.y,v1.z);b.quaternion.set(q1.x,q1.y,q1.z,q1.w);stir(b);
   h.path.push({t,p:v1.clone(),q:q1.clone()});while(h.path.length>2&&t-h.path[1].t>.07)h.path.shift()}
  const keep=cubes.filter(c=>c.by).map(c=>[c.body,c.body.position.clone()]);world.step(1/90,dt,5);for(const[b,p]of keep)b.position.copy(p);
  for(const c of cubes){const b=c.body,w=c.by?b.position:b.interpolatedPosition,q=c.by?b.quaternion:b.interpolatedQuaternion;c.m.position.set(w.x,w.y,w.z);c.m.quaternion.set(q.x,q.y,q.z,q.w);

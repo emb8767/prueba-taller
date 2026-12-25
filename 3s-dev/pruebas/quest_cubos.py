@@ -23,6 +23,13 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     m=await J("()=>{const{world:w,cubes}=dbg();for(let i=0;i<900;i++){cubes.forEach(c=>c.body.wakeUp());w.step(1/90)}return cubes.map(c=>c.body.position.toArray())}"); ok('la pila aguanta 10 s despierta',max(dist(a,b) for a,b in zip(m,home))<.03,round(max(dist(a,b) for a,b in zip(m,home)),3)); await tidy()
     # 1c take a bottom cube: the ones above must fall
     await at('left',5); await btn('left','squeeze',1); await J("()=>xrd.controllers.left.position.set(-.6,1.6,-.2)"); await g.wait_for_timeout(500); await at('right',0,0); await btn('right','squeeze',1); await J("()=>xrd.controllers.right.position.set(.6,1.5,-.2)"); await g.wait_for_timeout(2500); q=await J(P); ok('al sacar uno de abajo caen los de arriba',q[3][1]<home[3][1]-.05,[round(x[1],2) for x in q]); await btn('left','squeeze',0,200); await btn('right','squeeze',0,1500); await tidy()
+    # sacar despacio un cubo de abajo tras dejarlo quieto: el de arriba puede caer o rodar y quedar encima del de al lado, pero no quedarse quieto en su sitio, con el centro fuera del que lo sostiene (6.5 cm)
+    cae=[]
+    for n in range(4):
+      await at('left',5); await btn('left','squeeze',1); await J("()=>xrd.controllers.left.position.set(-.6,1.6,-.2)"); await g.wait_for_timeout(500); await at('right',0,0); await btn('right','squeeze',1,700)
+      await J("()=>new Promise(ok=>{const o=xrd.controllers.right.position,x=o.x,y=o.y,z=o.z;let t0=0;xrd.activeSession.requestAnimationFrame(function f(t){t0||=t;const k=Math.min(1,(t-t0)/1200);o.set(x-.2*Math.min(1,k/.6),y+.6*Math.max(0,k-.6)/.4,z);k<1?xrd.activeSession.requestAnimationFrame(f):ok()})})"); await g.wait_for_timeout(1800)
+      q=await J(P); cae.append([round(q[3][1],2),round(abs(q[3][0]-q[1][0]),3),round(abs(q[3][0]-home[3][0]),3)]); await btn('left','squeeze',0,200); await btn('right','squeeze',0,900); await tidy()
+    ok('sacar uno de abajo despacio no deja al de arriba en el aire',all(y<home[3][1]-.05 or dx<.066 or mov>.01 for y,dx,mov in cae),cae)
     # 2 swap hands
     await at('right',5); await btn('right','squeeze',1); a=await J(HELD); await at('left',5); await btn('left','squeeze',1); b1=await J(HELD); ok('pasar un cubo de una mano a otra',5 in a and b1.count(5)==1 and a!=b1,f'{a}->{b1}')
     await btn('right','squeeze',0); ok('soltar con la primera mano no lo tira',(await J(HELD)).count(5)==1)
