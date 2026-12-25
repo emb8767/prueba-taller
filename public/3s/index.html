@@ -10,6 +10,7 @@ body{background:#d9573f;color:var(--ink);font:16px/1.45 "Outfit",system-ui,sans-
 [hidden]{display:none!important}
 #card,#check,#bar,#hud{z-index:2}
 button{font:inherit;font-weight:600;line-height:1.2;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 button.go{background:var(--hot)}button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -28,6 +29,7 @@ h1{font-size:32px;line-height:1.05;margin:0}p{margin:0}
 <button class="go" id="vr" hidden>Entrar en VR</button>
 <button class="go" id="cam">Usar la cámara</button>
 <button id="touch">Mover con el dedo</button>
+<a class="btn" href="criaturas/">Ver criaturas</a>
 <p id="msg" role="status" hidden></p>
 </section>
 <style>

@@ -1,0 +1,335 @@
+{
+ "verde": {
+  "borde": "#1d3a45",
+  "partes": [
+   {
+    "nombre": "cuerpo",
+    "pivote": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);float zz=.012*abs(fract(p.x*17.+.5)*2.-1.);float f=min(oval(p.xy-vec2(0.,.165),vec2(.118,.155)),oval(p.xy-vec2(0.,.415+zz),vec2(.10,.085))); vec3 c=mix(C_VERDE,C_CREMA,aa(max(f,(.03-p.z)*8.)));float pie=max(p.y-.066-.010*sin(p.x*90.),(.075-p.z));c=mix(c,C_PATA,aa(pie));float d=min(abs(q.x-.095),abs(q.x-.137));if(p.z>.17&&p.y<.055)c=mix(c,C_PATAO,aa(d-.0045));if(p.z<-.05){float e=min(min(trazo(q,vec2(.035,.40),vec2(.03,.365)),trazo(q,vec2(.05,.33),vec2(.045,.29))),trazo(q,vec2(.035,.25),vec2(.03,.215)));c=mix(c,C_MARCA,aa(e-.010));}return c;",
+    "grosor": 1,
+    "v": 0,
+    "nv": 2480,
+    "i": 29760,
+    "ni": 14868
+   },
+   {
+    "nombre": "brazo_i",
+    "pivote": [
+     -0.155,
+     0.385,
+     0.05
+    ],
+    "pintura": "float l=length(p.xy*vec2(sign(p.x),1.)-vec2(.085,.262));vec3 c=mix(C_VERDE,C_PATA,aa(l+(.17-p.z)*.5-.062-.006*sin(p.y*160.)));return c;",
+    "grosor": 1,
+    "v": 59496,
+    "nv": 918,
+    "i": 70512,
+    "ni": 5496
+   },
+   {
+    "nombre": "brazo_d",
+    "pivote": [
+     0.155,
+     0.385,
+     0.05
+    ],
+    "pintura": "float l=length(p.xy*vec2(sign(p.x),1.)-vec2(.085,.262));vec3 c=mix(C_VERDE,C_PATA,aa(l+(.17-p.z)*.5-.062-.006*sin(p.y*160.)));return c;",
+    "grosor": 1,
+    "v": 81504,
+    "nv": 906,
+    "i": 92376,
+    "ni": 5424
+   },
+   {
+    "nombre": "cola",
+    "pivote": [
+     0.0,
+     0.13,
+     -0.12
+    ],
+    "pintura": "float a=atan(p.z+.19,p.x+.40);float z=abs(fract(a*1.2732+.2)*2.-1.);vec3 c=mix(C_VERDE,C_CREMA,aa(.375+.095*z-p.y));return c;",
+    "grosor": 1,
+    "v": 103224,
+    "nv": 2938,
+    "i": 138480,
+    "ni": 17613
+   },
+   {
+    "nombre": "cabeza",
+    "pivote": [
+     0.0,
+     0.52,
+     0.0
+    ],
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);float f=min(oval(q-vec2(.135,.700),vec2(.108,.108)),oval(p.xy-vec2(0.,.555),vec2(.335,.118))); f=min(f,oval(p.xy-vec2(0.,.60),vec2(.135,.075)));float cr=aa(max(f,(.02-p.z)*6.));vec3 c=mix(C_VERDE,C_CREMA,cr); float cop=min(min(trazo(p.xy,vec2(-.02,.905),vec2(.005,.872)),trazo(p.xy,vec2(.055,.89),vec2(.04,.862))),trazo(p.xy,vec2(.005,.872),vec2(.03,.868)));c=mix(c,C_VOSC,aa((cop-.005)*step(0.,p.z)+step(p.z,0.))*step(.05,p.z)); float m=min(min(trazo(p.xy,vec2(-.075,.835),vec2(-.055,.805)),trazo(p.xy,vec2(.0,.835),vec2(.002,.795))),min(trazo(p.xy,vec2(.075,.838),vec2(.058,.81)),trazo(p.xy,vec2(-.028,.80),vec2(-.02,.782))));if(p.z>.05)c=mix(c,C_MARCA,aa(m-.0095));if(p.z<-.05){float e=min(trazo(q,vec2(.04,.86),vec2(.038,.82)),trazo(q,vec2(.06,.78),vec2(.056,.73)));c=mix(c,C_MARCA,aa(e-.011));} if(p.z>.05){float b=trazo(p.xy,vec2(0.,.635),vec2(0.,.606));vec2 s=vec2(abs(p.x)-.038,(p.y-.606)*1.35);float r=abs(length(s)-.038);r=s.y>0.?min(length(s-vec2(.038,0.)),length(s+vec2(.038,0.))):r;c=mix(c,C_BOCA,aa(min(b,r)-.0045));}return c;",
+    "grosor": 1,
+    "v": 173708,
+    "nv": 4944,
+    "i": 233036,
+    "ni": 29649
+   },
+   {
+    "nombre": "oreja_i",
+    "pivote": [
+     -0.205,
+     0.815,
+     -0.01
+    ],
+    "pintura": "vec3 e=vec3(p.x*sign(p.x),p.yz)-vec3(.205,.815,-.01);vec2 b=vec2(dot(e,vec3(0.50262,-0.86451,-0.00000)),dot(e,vec3(0.86294,0.50171,-0.06021)));float z=dot(e,vec3(0.05205,0.03026,0.99819));float f=oval(b-vec2(0.,.122),vec2(.060,.112));float t=.05*abs(fract(b.y*16.)*2.-1.);vec3 i=mix(C_CREMA,C_OREJA,aa(b.y*.55+b.x*.8-.045+t*.4));return mix(C_VERDE,i,aa(max(f,-z*9.)));",
+    "grosor": 1,
+    "v": 292336,
+    "nv": 960,
+    "i": 303856,
+    "ni": 5748
+   },
+   {
+    "nombre": "oreja_d",
+    "pivote": [
+     0.205,
+     0.815,
+     -0.01
+    ],
+    "pintura": "vec3 e=vec3(p.x*sign(p.x),p.yz)-vec3(.205,.815,-.01);vec2 b=vec2(dot(e,vec3(0.50262,-0.86451,-0.00000)),dot(e,vec3(0.86294,0.50171,-0.06021)));float z=dot(e,vec3(0.05205,0.03026,0.99819));float f=oval(b-vec2(0.,.122),vec2(.060,.112));float t=.05*abs(fract(b.y*16.)*2.-1.);vec3 i=mix(C_CREMA,C_OREJA,aa(b.y*.55+b.x*.8-.045+t*.4));return mix(C_VERDE,i,aa(max(f,-z*9.)));",
+    "grosor": 1,
+    "v": 315352,
+    "nv": 958,
+    "i": 326848,
+    "ni": 5727
+   },
+   {
+    "nombre": "cuerno_i",
+    "pivote": [
+     -0.105,
+     0.885,
+     0.0
+    ],
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);float l=min(oval(q-vec2(.195,1.188),vec2(.045,.066)),oval(rota(q-vec2(.316,1.105),-.61),vec2(.066,.042)));float n=min(trazo(q,vec2(.203,1.145),vec2(.188,1.215)),trazo(q,vec2(.28,1.08),vec2(.342,1.123)));vec3 c=mix(C_CUERNO,C_HOJA,aa(l));c=mix(c,C_HOJAO,aa(max(l,n-.0045)));c=mix(c,C_CUERNOO,aa(max(-l,trazo(q,vec2(.125,.915),vec2(.175,.99))-.004)));return c;",
+    "grosor": 1,
+    "v": 338304,
+    "nv": 1340,
+    "i": 354384,
+    "ni": 8025
+   },
+   {
+    "nombre": "cuerno_d",
+    "pivote": [
+     0.105,
+     0.885,
+     0.0
+    ],
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);float l=min(oval(q-vec2(.195,1.188),vec2(.045,.066)),oval(rota(q-vec2(.316,1.105),-.61),vec2(.066,.042)));float n=min(trazo(q,vec2(.203,1.145),vec2(.188,1.215)),trazo(q,vec2(.28,1.08),vec2(.342,1.123)));vec3 c=mix(C_CUERNO,C_HOJA,aa(l));c=mix(c,C_HOJAO,aa(max(l,n-.0045)));c=mix(c,C_CUERNOO,aa(max(-l,trazo(q,vec2(.125,.915),vec2(.175,.99))-.004)));return c;",
+    "grosor": 1,
+    "v": 370436,
+    "nv": 1344,
+    "i": 386564,
+    "ni": 8052
+   },
+   {
+    "nombre": "ojo_i",
+    "pivote": [
+     -0.12645,
+     0.68058,
+     0.22036
+    ],
+    "pintura": "vec3 q=p-vec3(-0.12645,0.68058,0.22036);vec2 b=vec2(dot(q,vec3(0.96397,-0.00000,0.26600))/0.0550,dot(q,vec3(0.06302,0.97153,-0.22840))/0.0720);vec3 c=C_OJO;c=mix(c,C_OJOB,aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2(.24,.24))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));return c;",
+    "grosor": 0,
+    "v": 402668,
+    "nv": 512,
+    "i": 408812,
+    "ni": 3057
+   },
+   {
+    "nombre": "ojo_d",
+    "pivote": [
+     0.12645,
+     0.68058,
+     0.22036
+    ],
+    "pintura": "vec3 q=p-vec3(0.12645,0.68058,0.22036);vec2 b=vec2(dot(q,vec3(0.96397,0.00000,-0.26600))/0.0550,dot(q,vec3(-0.06302,0.97153,-0.22840))/0.0720);vec3 c=C_OJO;c=mix(c,C_OJOB,aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2(.24,.24))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));return c;",
+    "grosor": 0,
+    "v": 414928,
+    "nv": 510,
+    "i": 421048,
+    "ni": 3048
+   },
+   {
+    "nombre": "nariz",
+    "pivote": [
+     0.0,
+     0.65116,
+     0.27536
+    ],
+    "pintura": "return p.y>.660&&p.x>.004&&p.x<.018?C_OJOB:C_OJO;",
+    "grosor": 0,
+    "v": 427144,
+    "nv": 308,
+    "i": 430840,
+    "ni": 1836
+   },
+   {
+    "nombre": "bellota",
+    "pivote": [
+     0.0,
+     0.27,
+     0.262
+    ],
+    "pintura": "vec3 c=mix(C_NUEZ,C_NUEZC,aa(oval(p.xy-vec2(-.012,.225),vec2(.024,.034))));return c;",
+    "grosor": 0.8,
+    "v": 434512,
+    "nv": 1138,
+    "i": 448168,
+    "ni": 6816
+   },
+   {
+    "nombre": "capucha",
+    "pivote": [
+     0.0,
+     0.27,
+     0.262
+    ],
+    "pintura": "vec2 u=vec2(atan(p.x,p.z-.262)*.06,p.y);vec2 g=abs(fract(vec2(u.x+u.y,u.x-u.y)*42.)-.5);return mix(C_CAPU,C_CAPUO,aa((min(g.x,g.y)-.12)*.05));",
+    "grosor": 0.8,
+    "v": 461800,
+    "nv": 976,
+    "i": 473512,
+    "ni": 5844
+   }
+  ]
+ },
+ "rosada": {
+  "borde": "#662a3e",
+  "partes": [
+   {
+    "nombre": "cuerpo",
+    "pivote": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);vec3 c=C_ROSA;c=mix(c,C_ROSAC,aa(max(min(oval(rota(p.xy-vec2(-.135,.785),-.55),vec2(.060,.026)),oval(p.xy-vec2(-.215,.715),vec2(.014,.018))),(.0-p.z)*9.))); c=mix(c,C_PANZA,aa(max(oval(p.xy-vec2(0.,.290),vec2(.258,.195)),(.05-p.z)*9.)));if(p.z>.0){c=mix(c,C_MEJ,aa(oval(q-vec2(.212,.597),vec2(.045,.030)))); float o=max(oval(p.xy-vec2(0.,.612),vec2(.052,.068)),p.y-.632+min(q.x,.026)*.62);vec3 b=mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,.560),vec2(.035,.027))));float ar=min(trazo(q,vec2(0.,.632),vec2(.026,.616)),min(trazo(q,vec2(.026,.616),vec2(.055,.616)),trazo(q,vec2(.055,.616),vec2(.069,.632))));c=mix(c,C_BORDER,aa(min(ar-.006,o-.008)));c=mix(c,b,aa(o));}return c;",
+    "grosor": 1,
+    "v": 485200,
+    "nv": 4058,
+    "i": 533896,
+    "ni": 24330
+   },
+   {
+    "nombre": "brazo_i",
+    "pivote": [
+     -0.29,
+     0.475,
+     0.03
+    ],
+    "pintura": "return C_ROSA;",
+    "grosor": 1,
+    "v": 582556,
+    "nv": 666,
+    "i": 590548,
+    "ni": 3981
+   },
+   {
+    "nombre": "brazo_d",
+    "pivote": [
+     0.29,
+     0.475,
+     0.03
+    ],
+    "pintura": "return C_ROSA;",
+    "grosor": 1,
+    "v": 598512,
+    "nv": 672,
+    "i": 606576,
+    "ni": 4020
+   },
+   {
+    "nombre": "pata_i",
+    "pivote": [
+     -0.15,
+     0.14,
+     0.02
+    ],
+    "pintura": "return mix(C_ROSA,C_ROSAO,aa(oval(p.xz*vec2(sign(p.x),1.)-vec2(.155,.12),vec2(.045,.05))+max(0.,p.y-.02)*40.));",
+    "grosor": 1,
+    "v": 614616,
+    "nv": 680,
+    "i": 622776,
+    "ni": 4068
+   },
+   {
+    "nombre": "pata_d",
+    "pivote": [
+     0.15,
+     0.14,
+     0.02
+    ],
+    "pintura": "return mix(C_ROSA,C_ROSAO,aa(oval(p.xz*vec2(sign(p.x),1.)-vec2(.155,.12),vec2(.045,.05))+max(0.,p.y-.02)*40.));",
+    "grosor": 1,
+    "v": 630912,
+    "nv": 686,
+    "i": 639144,
+    "ni": 4104
+   },
+   {
+    "nombre": "colita",
+    "pivote": [
+     0.0,
+     0.235,
+     -0.33
+    ],
+    "pintura": "return C_ROSA;",
+    "grosor": 1,
+    "v": 647352,
+    "nv": 352,
+    "i": 651576,
+    "ni": 2100
+   },
+   {
+    "nombre": "brote",
+    "pivote": [
+     0.0,
+     0.835,
+     0.0
+    ],
+    "pintura": "float n=min(trazo(p.xy,vec2(-.03,.945),vec2(-.105,.99)),trazo(p.xy,vec2(.035,.93),vec2(.115,.956)));vec3 c=mix(C_TALLO,C_HOJA,aa(.022-abs(p.x)));return mix(c,C_HOJAO,aa(max(n-.0045,.024-abs(p.x))));",
+    "grosor": 0.9,
+    "v": 655776,
+    "nv": 1846,
+    "borde": "#3c6b42",
+    "i": 677928,
+    "ni": 11058
+   },
+   {
+    "nombre": "ojo_i",
+    "pivote": [
+     -0.1361,
+     0.66587,
+     0.24002
+    ],
+    "pintura": "vec3 q=p-vec3(-0.13610,0.66587,0.24002);vec2 b=vec2(dot(q,vec3(0.90786,-0.00000,0.41927))/0.0440,dot(q,vec3(0.17901,0.90427,-0.38763))/0.0470);vec3 c=C_OJOR;c=mix(c,C_OJORB,aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2(.27,.27))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));return c;",
+    "grosor": 0,
+    "v": 700044,
+    "nv": 404,
+    "i": 704892,
+    "ni": 2412
+   },
+   {
+    "nombre": "ojo_d",
+    "pivote": [
+     0.1361,
+     0.66587,
+     0.24002
+    ],
+    "pintura": "vec3 q=p-vec3(0.13610,0.66587,0.24002);vec2 b=vec2(dot(q,vec3(0.90786,0.00000,-0.41927))/0.0440,dot(q,vec3(-0.17901,0.90427,-0.38763))/0.0470);vec3 c=C_OJOR;c=mix(c,C_OJORB,aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2(.27,.27))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));return c;",
+    "grosor": 0,
+    "v": 709716,
+    "nv": 406,
+    "i": 714588,
+    "ni": 2424
+   }
+  ]
+ }
+}
