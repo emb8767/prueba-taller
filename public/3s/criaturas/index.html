@@ -15,12 +15,14 @@ button.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,input:fo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #card{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;padding:16px;border-radius:18px;background:var(--paper);display:grid;gap:10px}
+@media (orientation:landscape) and (max-height:520px){#card{left:auto;top:12px;bottom:12px;width:44%;margin:0;align-content:center;overflow-y:auto;padding:12px 14px}}   /* celular acostado: la tarjeta a la derecha y la criatura a la izquierda */
 h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#msg{font-size:15px}
 #check{position:fixed;inset:0;background:var(--paper);overflow-y:auto;padding:16px;display:grid;align-content:center;justify-items:center;gap:12px}
 #check h2{font-size:26px;line-height:1.1;margin:0}#check>*{width:100%;max-width:440px}
 #pv{display:block;height:auto;max-height:56vh;object-fit:contain;transform:scaleX(-1);border-radius:16px;background:var(--ink);border:5px solid #d9573f}#pv.ok{border-color:#1f8f5f}
 #see{font-weight:600;min-height:3em}#tech{font-size:14px}#check button:disabled{opacity:.45;cursor:default}
 #bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;display:grid;gap:8px;transition:opacity .4s}
+@media (orientation:landscape) and (max-height:520px){#bar{max-width:720px;bottom:8px;gap:6px}#row{flex-wrap:nowrap}#row button{min-height:44px;padding:0 5px}}
 #bar.off{opacity:0;pointer-events:none}
 #stat{justify-self:center;text-align:center;background:var(--ink);color:#fff;padding:6px 14px;border-radius:18px;font-size:15px}
 #row{display:flex;gap:6px;flex-wrap:wrap}#row button{flex:1 1 auto;padding:0 7px;font-size:15px}
@@ -53,10 +55,11 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <label for="gain"><span>Intensidad: <b id="gainv"></b></span><input id="gain" type="range" min="0.5" max="3" step="0.1"></label>
 <label for="inch"><span>Tamaño real de la pantalla: <b id="inchv"></b></span><input id="inch" type="range" min="4" max="50" step="0.1"></label>
 </div>
-<div id="row"><button id="again" hidden>Revisar cámara</button><button class="go" id="swap">Cambiar</button><button id="spin" aria-pressed="false">Girar</button><button id="center">Centrar</button><button id="tune" aria-expanded="false">Ajustes</button><button id="full">Ampliar</button><button id="stop">Salir</button></div>
+<div id="row"><button id="again" hidden>Revisar cámara</button><button class="go" id="swap">Cambiar</button><button id="act">Actuar</button><button id="spin" aria-pressed="false">Girar</button><button id="snd" aria-pressed="true">Silenciar</button><button id="center">Centrar</button><button id="tune" aria-expanded="false">Ajustes</button><button id="full">Ampliar</button><button id="stop">Salir</button></div>
 </div>
 <script src="../three.min.js"></script>
 <script src="criaturas.js"></script>
+<script src="actuar.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -110,10 +113,31 @@ const names=['verde','rosada'],crew={},stage=new T.Group();stage.position.y=BASE
 paint.forEach((m,i)=>{m.color.set(TONO[now][i]);m.to=new T.Color(TONO[now][i])});
 const ready=Criaturas.cargar(document.baseURI).then(k=>{for(const n of names){const c=k.crear(n);c.traverse(o=>{if(o.isMesh)o.receiveShadow=false});c.visible=n===now;crew[n]=c;stage.add(c)}say('')}).catch(e=>{console.warn(e);say('No pude cargar las criaturas. Revisa tu conexión y recarga la página.')});
 const giro={h:null,v:0};                               // VR: qué mano tiene agarrada a la criatura y con qué impulso gira
-function swap(){if(!crew.verde)return;now=names[(names.indexOf(now)+1)%names.length];for(const n of names)crew[n].visible=n===now;pop=calm?1:0;turn=giro.v=0;stage.rotation.y=0;paint.forEach((m,i)=>m.to.set(TONO[now][i]))}
+
+/* ---------- actuación y sonido ---------- */
+const acto={t0:null,id:0},chispas=Actuar.estrellas();stage.add(chispas);
+const SONIDOS=['verde','rosada','fanfarria'],bajados=Promise.all(SONIDOS.map(n=>fetch(new URL(n+'.mp3',document.baseURI).href).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}))).catch(e=>{console.warn(e);return null});
+let ac=null,sale=null,pan=null,oidos=null,sonando=[];
+function sonido(){                                                   // se llama desde un toque: el navegador no deja sonar antes
+ try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();sale=ac.createGain();pan=ac.createPanner();Object.assign(pan,{panningModel:'HRTF',distanceModel:'inverse',refDistance:1.6,rolloffFactor:1});
+   if(pan.positionX){pan.positionY.value=BASE+.6}else pan.setPosition(0,BASE+.6,0);pan.connect(ac.destination);
+   oidos=bajados.then(l=>l&&Promise.all(l.map(b=>ac.decodeAudioData(b)))).then(l=>l&&Object.fromEntries(SONIDOS.map((n,i)=>[n,l[i]]))).catch(e=>{console.warn(e);return null})}
+  if(ac.state==='suspended')ac.resume().catch(()=>{});volumen()}catch(e){console.warn(e)}}
+function volumen(){const no=opt.snd===false;$('snd').textContent=no?'Con sonido':'Silenciar';if(sale)sale.gain.value=no?0:.9}
+function salida(){if(!sale)return;sale.disconnect();sale.connect(VR?pan:ac.destination)}   // en VR suena desde la criatura
+function callar(){for(const s of sonando)try{s.stop()}catch{}sonando=[]}
+function escucha(){if(!ac)return;const l=ac.listener;if(l.positionX){l.positionX.value=head.x;l.positionY.value=head.y;l.positionZ.value=head.z;l.forwardX.value=fwd.x;l.forwardY.value=0;l.forwardZ.value=fwd.z;l.upX.value=0;l.upY.value=1;l.upZ.value=0}
+ else{l.setPosition(head.x,head.y,head.z);l.setOrientation(fwd.x,0,fwd.z,0,1,0)}}
+function parar(){acto.t0=null;acto.id++;callar()}
+async function actuar(espera=0){parar();if(!crew[now])return;const id=acto.id,yo=now,t0=acto.t0=performance.now()/1000+espera;if(!ac)return;salida();const o=await oidos;if(!o||id!==acto.id)return;
+ for(const[n,a]of[[yo,.1],['fanfarria',Actuar.TIEMPOS[yo].fanfarria]]){const falta=t0+a-performance.now()/1000;if(falta<-1)continue;const s=ac.createBufferSource();s.buffer=o[n];s.connect(sale);s.start(ac.currentTime+Math.max(0,falta),Math.max(0,-falta));sonando.push(s)}}
+function mudo(){opt.snd=opt.snd===false;keepOpt();sonido()}
+function vive(t){const c=crew[now];if(!c)return;let u=acto.t0==null?null:t-acto.t0;if(u!=null&&u>=Actuar.TIEMPOS[now].fin)u=acto.t0=null;Actuar.pose(c,t,u,calm);chispas.pon(u==null||calm?null:u-Actuar.TIEMPOS[now].salto)}
+function swap(){if(!crew.verde)return;now=names[(names.indexOf(now)+1)%names.length];for(const n of names)crew[n].visible=n===now;pop=calm?1:0;turn=giro.v=0;stage.rotation.y=0;paint.forEach((m,i)=>m.to.set(TONO[now][i]));if(VR||mode==='touch'||mode==='cam')actuar(.35)}
 function setSpin(v){spin=v;$('spin').setAttribute('aria-pressed',v);$('spin').textContent=v?'Parar':'Girar'}
 
 /* ---------- pantalla: una ventana que da vueltas alrededor de la criatura ---------- */
+const acostado=matchMedia('(orientation:landscape) and (max-height:520px)');
 const orb={yaw:.35,pitch:.10,zoom:1,vy:0,vp:0},DW=.85,rx=new T.Vector3(),up=new T.Vector3(),bk=new T.Vector3(),wc=new T.Vector3(),bm=new T.Matrix4();
 function size(){if(VR)return;const w=innerWidth,h=innerHeight,cm=opt.inch*2.54/diagPx;if(!w||!h)return;R.setSize(w,h,false);W=w*cm;H=h*cm}
 function project(){const s=Math.max(1.34/W,1.95/H)*orb.zoom,x=eye.x*opt.gain*s,y=eye.y*opt.gain*s,z=Math.max(eye.z*s,1.3),w=W*s,h=H*s,cp=Math.cos(orb.pitch),sp=Math.sin(orb.pitch),cy=Math.cos(orb.yaw),sy=Math.sin(orb.yaw);
@@ -122,13 +146,13 @@ function project(){const s=Math.max(1.34/W,1.95/H)*orb.zoom,x=eye.x*opt.gain*s,y
  wc.set(0,ty,0).addScaledVector(bk,DW);C.position.copy(wc).addScaledVector(rx,x).addScaledVector(up,y).addScaledVector(bk,z);
  C.quaternion.setFromRotationMatrix(bm.makeBasis(rx,up,bk));C.scale.set(1,1,1);
  const n=Math.max(.05,z-.8),k=n/z;C.projectionMatrix.makePerspective((-w/2-x)*k,(w/2-x)*k,(h/2-y)*k,(-h/2-y)*k,n,z+40);
- {const e=C.projectionMatrix.elements,q=mode==='demo'?(h>w?.42:.1):h>w?.17:.24;for(let i=0;i<4;i++)e[i*4+1]+=q*e[i*4+3]}   // sube la imagen para que la tarjeta no la tape
+ {const e=C.projectionMatrix.elements,lado=mode==='demo'&&acostado.matches,q=lado?0:mode==='demo'?(h>w?.42:.1):h>w?.17:.24;for(let i=0;i<4;i++){e[i*4+1]+=q*e[i*4+3];if(lado)e[i*4]-=.46*e[i*4+3]}}   // sube la imagen para que la tarjeta no la tape
  C.projectionMatrixInverse.copy(C.projectionMatrix).invert();
  for(const q of walls)q.w.visible=C.position.dot(q.n)<M-.02}
 let last=0;
 function frame(ms){const t=ms/1000,dt=Math.min(.1,Math.max(0,t-last));last=t;
  if(pop<1){pop=Math.min(1,pop+dt/.4);const a=1-(1-pop)**3;stage.scale.setScalar(.6+.4*a+.12*Math.sin(a*Math.PI))}else stage.scale.setScalar(1);
- if(spin&&!giro.h)turn+=dt*.6;stage.rotation.y=turn;for(const m of paint)m.color.lerp(m.to,1-Math.exp(-dt*6));
+ if(spin&&!giro.h)turn+=dt*.6;stage.rotation.y=turn;vive(t);for(const m of paint)m.color.lerp(m.to,1-Math.exp(-dt*6));
  if(VR){vrTick(dt);R.render(S,C);return}
  if(mode==='check')return;
  if(mode==='demo'&&!calm)orb.yaw+=dt*.35;
@@ -217,7 +241,7 @@ async function track(id){let n=0,t0=performance.now(),tl=0,vt=-1,err=0;
   await new Promise(r=>setTimeout(r))}}
 function stopCam(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;good=0}
 function openCheck(){mode='check';goal.x=goal.y=0;goal.z=restZ;tried=0;good=0;since=performance.now();$('enter').disabled=true;$('card').hidden=$('bar').hidden=$('set').hidden=true;$('check').hidden=false}
-function home(){stopCam();mode='demo';goal.z=restZ;$('bar').hidden=$('set').hidden=$('check').hidden=true;$('card').hidden=false}
+function home(){stopCam();parar();mode='demo';goal.z=restZ;$('bar').hidden=$('set').hidden=$('check').hidden=true;$('card').hidden=false}
 
 
 /* ---------- controles ---------- */
@@ -225,11 +249,11 @@ function status(){const ok=performance.now()/1000-seen<1.2;
  $('stat').textContent=mode==='cam'?(ok?`Mueve la cabeza, o arrastra para dar la vuelta · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Arrastra para dar la vuelta. Pellizca para acercarte';
  $('again').hidden=mode!=='cam'||ok;$('center').hidden=mode!=='cam';if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
-function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');status();show()}
+function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');status();show();sonido();actuar(.6)}
 $('cam').onclick=startCam;$('touch').onclick=()=>enter('touch');
 $('stop').onclick=$('quit').onclick=home;$('again').onclick=openCheck;
 $('enter').onclick=()=>{bias=null;pool=[];$('check').hidden=true;enter('cam')};
-$('swap').onclick=()=>{swap();show()};$('spin').onclick=()=>{setSpin(!spin);show()};
+$('swap').onclick=()=>{swap();show()};$('act').onclick=()=>{sonido();actuar();show()};$('snd').onclick=()=>{mudo();show()};volumen();$('spin').onclick=()=>{setSpin(!spin);show()};
 $('center').onclick=()=>{bias=null;pool=[];goal.x=goal.y=0;turn=0;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});show()};
 $('tune').onclick=()=>{$('set').hidden=!$('set').hidden;$('tune').setAttribute('aria-expanded',!$('set').hidden);show()};
 $('full').onclick=()=>{const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?.())?.catch(()=>{$('stat').textContent='Pantalla completa no disponible aquí'})};
@@ -245,7 +269,7 @@ cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const k=5.2/Math.
 cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);if(p&&e.timeStamp-p.t>80)orb.vy=orb.vp=0;ptr.delete(e.pointerId)};
 cv.addEventListener('wheel',e=>{if(mode==='touch'||mode==='cam'){e.preventDefault();orb.zoom=clampZ(orb.zoom*Math.exp(e.deltaY*.001))}},{passive:false});
 addEventListener('keydown',e=>{if((mode!=='touch'&&mode!=='cam')||e.target.type==='range')return;const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(d){orb.yaw+=d[0];orb.pitch+=d[1]}if(e.key==='+')orb.zoom=clampZ(orb.zoom*.9);if(e.key==='-')orb.zoom=clampZ(orb.zoom*1.1)});
-addEventListener('pagehide',stopCam);
+addEventListener('pagehide',stopCam);document.addEventListener('visibilitychange',()=>{if(document.hidden)parar()});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size();if(mode==='cam')bias=null,pool=[]},120)});
 
 /* ---------- VR: caminar alrededor ---------- */
@@ -264,7 +288,7 @@ function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip
 function makePanel(){const p=new T.Group();S.add(p);const mk=(y,txt,bg,fg,act)=>{const c=document.createElement('canvas');c.width=460;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(.40,.13),mat('#fff',{map:t}));m.position.set(0,y,.021);const b=new T.Mesh(new T.BoxGeometry(.42,.15,.04),mat('#0b3440'));b.position.y=y;p.add(b,m);m.userData.act=act;
   m.label=s=>{if(m.was===s)return;m.was=s;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,460,150);g.fillStyle=fg;g.font='600 76px Outfit,sans-serif';g.textAlign='center';g.fillText(s,230,101);t.needsUpdate=true};m.label(txt);btns.push(m);return m};
- p.swap=mk(.17,'Cambiar','#ffc531','#0b3440',swap);p.spin=mk(0,'Girar','#fff6e6','#0b3440',()=>setSpin(!spin));p.out=mk(-.17,'Salir','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
+ p.swap=mk(.34,'Cambiar','#ffc531','#0b3440',swap);p.act=mk(.17,'Actuar','#fff6e6','#0b3440',()=>actuar());p.spin=mk(0,'Girar','#fff6e6','#0b3440',()=>setSpin(!spin));p.snd=mk(-.17,'Silenciar','#fff6e6','#0b3440',mudo);p.out=mk(-.34,'Salir','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
 function headAt(){const f=R.xr.getFrame?.(),p=f?.getViewerPose(R.xr.getReferenceSpace());if(!p)return false;const o=p.transform;dolly.updateMatrixWorld(true);head.set(o.position.x,o.position.y,o.position.z).applyMatrix4(dolly.matrixWorld);q1.set(o.orientation.x,o.orientation.y,o.orientation.z,o.orientation.w);fwd.set(0,0,-1).applyQuaternion(q1).applyQuaternion(dolly.quaternion).setY(0);if(fwd.lengthSq()<1e-6)fwd.set(0,0,-1);fwd.normalize();return true}
 /* girar la criatura con la mano: se apunta, se mantiene apretado y se mueve la mano a los lados.
    Se mide respecto a dolly, para que caminar o girar con las palancas no la mueva */
@@ -288,16 +312,16 @@ function vrTick(dt){girar(dt);if(headAt()){
   // el panel acompaña al jugador, a su izquierda
   const r=Math.hypot(head.x,head.z);v1.set(-head.x/r,0,-head.z/r);v2.crossVectors(v1,Y);wc.copy(head).addScaledVector(v1,Math.min(.62,r-.72)).addScaledVector(v2,-.72).setY(Math.max(.8,head.y-.45));
   if(panel.fresh){panel.position.copy(wc);panel.fresh=false}else panel.position.lerp(wc,1-Math.exp(-dt*3));panel.lookAt(head)}
- panel.spin.label(spin?'Parar':'Girar');panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set('#000000');
+ panel.spin.label(spin?'Parar':'Girar');panel.snd.label(opt.snd===false?'Con sonido':'Silenciar');escucha();panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set('#000000');
  for(const h of hands){h.over=null;h.mira=false;if(!h.src)continue;h.aim.updateMatrixWorld(true);rm.extractRotation(h.aim.matrixWorld);ray.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(rm);const q=ray.intersectObjects(btns,false)[0];h.line.scale.z=q?q.distance:1.6;h.dot.visible=!!q;if(q){h.dot.position.copy(q.point);h.over=q.object;q.object.material.emissive.set('#3a3020')}
   else{const c=ray.intersectObject(blanco,false)[0];if(c){h.mira=true;h.dist=Math.max(.6,c.distance);h.line.scale.z=c.distance;h.dot.visible=true;h.dot.position.copy(c.point)}}}
  aro.visible=!!giro.h||hands.some(h=>h.mira)}
-async function enterVR(){const b=$('vr');b.disabled=true;say('');
+async function enterVR(){const b=$('vr');sonido();b.disabled=true;say('');
  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});stopCam();VR=true;
   C.position.set(0,0,0);C.quaternion.identity();C.near=.05;C.far=80;dolly.position.set(0,0,1.95);dolly.quaternion.identity();for(const q of walls)q.w.visible=true;
   if(!hands.length){hands=[0,1].map(makeHand);panel=makePanel()}panel.fresh=true;panel.visible=true;panel.scale.setScalar(.82);for(const h of hands)h.aim.visible=h.grip.visible=true;
-  s.addEventListener('end',()=>{VR=false;giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();home()},50)});
-  R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s)
+  s.addEventListener('end',()=>{VR=false;parar();giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();home()},50)});
+  R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);actuar(1)
  }catch(e){console.warn(e);VR=false;dolly.position.set(0,0,0);size();say('No pude entrar en VR. Detalle: '+String(e.message||e).slice(0,140))}
  b.disabled=false}
 $('vr').onclick=enterVR;

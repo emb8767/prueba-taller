@@ -11,20 +11,20 @@ float trazo(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d
 vec2 rota(vec2 p,float a){float s=sin(a),c=cos(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
 `;
 let escala;const tonos=()=>{if(escala)return escala;const d=new Uint8Array([120,120,150,205,255,255,255,255]);escala=new T.DataTexture(d,8,1,T.RedFormat);escala.minFilter=escala.magFilter=T.LinearFilter;escala.needsUpdate=true;return escala};
-function piel(glsl){const m=new T.MeshToonMaterial({color:'#ffffff',gradientMap:tonos()});m.customProgramCacheKey=()=>glsl;
- m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMod=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMod;\n'+AYUDA+'vec3 pinta(vec3 p){'+glsl+'}').replace('#include <color_fragment>','diffuseColor.rgb*=pinta(vMod);')};return m}
+function piel(glsl,cara){const m=new T.MeshToonMaterial({color:'#ffffff',gradientMap:tonos()});m.customProgramCacheKey=()=>glsl;
+ m.onBeforeCompile=s=>{s.uniforms.uFeliz=cara.feliz;s.uniforms.uBoca=cara.boca;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vMod;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMod=position;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vMod;uniform float uFeliz,uBoca;\n'+AYUDA+'vec3 pinta(vec3 p){'+glsl+'}').replace('#include <color_fragment>','diffuseColor.rgb*=pinta(vMod);')};return m}
 function borde(color,g){const m=new T.MeshBasicMaterial({color,side:T.BackSide});m.customProgramCacheKey=()=>'borde'+g;
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position+normalize(normal)*${g.toFixed(5)};`)};return m}
 const PADRE={oreja_i:'cabeza',oreja_d:'cabeza',cuerno_i:'cabeza',cuerno_d:'cabeza',ojo_i:'cabeza',ojo_d:'cabeza',nariz:'cabeza',capucha:'bellota'};
 async function cargar(base){const at=f=>new URL(f,base).href,[meta,buf]=await Promise.all([fetch(at('criaturas.json')).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),fetch(at('criaturas.bin')).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})]);
- function crear(nombre,grosor=.0095){const M=meta[nombre],raiz=new T.Group(),partes={},piv={};
+ function crear(nombre,grosor=.0095){const M=meta[nombre],raiz=new T.Group(),partes={},piv={},cara={feliz:{value:0},boca:{value:0}};   // cara: ojos cerrados de contento (0 o 1) y boca abierta (0 a 1, solo la verde)
   for(const p of M.partes){const g=new T.BufferGeometry(),i16=new Int16Array(buf,p.v,p.nv*6),i8=new Int8Array(buf,p.v,p.nv*12),pos=new Float32Array(p.nv*3),nor=new Int8Array(p.nv*3);
    for(let i=0;i<p.nv;i++)for(let k=0;k<3;k++){pos[i*3+k]=i16[i*6+k]/20000;nor[i*3+k]=i8[i*12+8+k]}
    g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,p.i,p.ni),1));
-   const G=new T.Group(),m=new T.Mesh(g,piel(p.pintura)),L=[m];if(p.grosor)L.push(new T.Mesh(g,borde(p.borde||M.borde,grosor*p.grosor)));G.name=p.nombre;m.castShadow=m.receiveShadow=true;
+   const G=new T.Group(),m=new T.Mesh(g,piel(p.pintura,cara)),L=[m];if(p.grosor)L.push(new T.Mesh(g,borde(p.borde||M.borde,grosor*p.grosor)));G.name=p.nombre;m.castShadow=m.receiveShadow=true;
    for(const o of L){o.position.set(-p.pivote[0],-p.pivote[1],-p.pivote[2]);G.add(o)}partes[p.nombre]=G;piv[p.nombre]=p.pivote}
   for(const[n,G]of Object.entries(partes)){const P=nombre==='verde'&&PADRE[n],q=P?piv[P]:[0,0,0];G.position.set(...piv[n].map((v,i)=>v-q[i]));(P?partes[P]:raiz).add(G)}
-  raiz.userData={nombre,partes,piv};return raiz}
+  raiz.userData={nombre,partes,piv,cara};return raiz}
  return{crear,meta}}
 return{cargar}})();

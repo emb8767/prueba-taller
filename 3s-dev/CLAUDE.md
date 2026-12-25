@@ -24,7 +24,8 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Agarrar y lanzar cubos, celular y Quest | Confirmado por el usuario en los dos |
 | Ronda de 60 s con puntos, récord, sonido y Salir en VR | Confirmado por el usuario en el Quest |
 | Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
-| Criaturas, etapas 2 y 3 | Sin empezar (abajo) |
+| Criaturas, etapa 2: movimientos con sonido | Hecha y probada en el simulador. **Falta que el usuario la vea** en el celular y el Quest |
+| Criaturas, etapa 3 | Sin empezar (abajo) |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Código en `3s-dev/video/`. Falta la opinión del usuario |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar |
@@ -41,7 +42,7 @@ Referencias en `referencias/criaturas.jpg` (diseño elegido) y `criaturas.mp4` (
 - Los cuatro cortes están en `referencias/audio/`; salen del audio del video del usuario. No tiene voz. Cópialos a `public/3s/criaturas/` al usarlos, con opción de silencio.
 - En VR el sonido debe salir desde la criatura (`PannerNode`).
 - Respeta `prefers-reduced-motion`.
-- **Pendiente, al empezar esta etapa:** con el celular acostado, la tarjeta de inicio tapa a la criatura. La tarjeta debe ir a un lado y la criatura verse al otro.
+- Con el celular acostado, la tarjeta de inicio va a la derecha y la criatura a la izquierda.
 
 ### Criaturas, etapa 3: reacciones
 Al tocarlas (celular) o apuntarles y apretar (Quest, o pellizco con la mano): `saludo.mp3` y luego su movimiento. Que sigan al jugador con la mirada.
@@ -68,8 +69,11 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - `criaturas.js` las carga y las arma. Los colores se pintan en el sombreador (bloques GLSL dentro de `esculpir.py`), por eso los bordes quedan nítidos de cerca.
 - Cada parte tiene su pivote y se puede animar: `criatura.userData.partes.cola.rotation.y = .3`.
   Verde: `cuerpo, brazo_i, brazo_d, cola, cabeza (oreja_*, cuerno_*, ojo_*, nariz), bellota (capucha)`. Rosada: `cuerpo, brazo_*, pata_*, colita, brote, ojo_*`.
+- `actuar.js` tiene los movimientos: `Actuar.pose(criatura, T, u, calma)` depende solo de los relojes, así que cualquier instante se puede dibujar y revisar. La actuación empieza al entrar, al cambiar y con «Actuar».
+- La cara cambia con `userData.cara`: `feliz` (ojos cerrados de contento) y `boca` (solo la verde). Se pinta en `esculpir.py`.
+- Sonido: `actuar()` programa los cortes; en VR pasan por `pan` (`PannerNode`). «Silenciar» se guarda en `localStorage.ventana.snd`, igual que en el juego.
 - En pantalla, la ventana gira alrededor de la criatura (`orb`), y se ocultan las paredes que quedan del lado de la cámara. En VR el jugador se mueve con `dolly`.
-- En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Falta que el usuario lo confirme en el Quest. En la etapa 3, un toque corto queda libre para el saludo.
+- En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Confirmado por el usuario en el Quest. En la etapa 3, un toque corto queda libre para el saludo.
 
 ## Errores ya resueltos (no los repitas)
 

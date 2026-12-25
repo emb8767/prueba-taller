@@ -94,9 +94,9 @@ def button(f, x, y, rx, ry, rz, sink=.25):
     return (lambda p: ell(rot(p, c, X, Y, n), (0, 0, 0), (rx, ry, rz))), dict(c=c.tolist(), x=X.tolist(), y=Y.tolist(), n=n.tolist(), r=[rx, ry, rz])
 
 V3 = lambda v: 'vec3(' + ','.join('%.5f' % x for x in v) + ')'
-def eye_glsl(e, dark, low, big):                            # ojo con brillo arriba y luz abajo; b = (derecha, arriba) de -1 a 1
+def eye_glsl(e, dark, low, big, face):                      # ojo con brillo arriba y luz abajo; b = (derecha, arriba) de -1 a 1. uFeliz lo cambia por un arco cerrado sobre el color de la cara
     s = f"vec3 q=p-{V3(e['c'])};vec2 b=vec2(dot(q,{V3(e['x'])})/{e['r'][0]:.4f},dot(q,{V3(e['y'])})/{e['r'][1]:.4f});vec3 c={dark};"
-    return s + f"c=mix(c,{low},aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2({big},{big}))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));return c;"
+    return s + f"c=mix(c,{low},aa(oval(b-vec2(.02,-.52),vec2(.62,.40))));c=mix(c,C_BLANCO,aa(oval(b-vec2(.32,.40),vec2({big},{big}))));c=mix(c,C_BLANCO,aa(oval(b-vec2(-.34,-.30),vec2(.13,.12))));if(uFeliz>.5){{vec2 u=vec2(abs(b.x),b.y*{e['r'][1] / e['r'][0]:.3f}+.30);float a=u.y>0.?abs(length(u)-.66):length(u-vec2(.66,0.));c=mix({face},{dark},aa(a-.12));}}return c;"
 
 EV = [button(v_head, s * .128, .682, .055, .072, .024) for s in (-1, 1)]; NV = button(v_head, 0, .652, .033, .023, .024, .1)
 ER = [button(r_body, s * .138, .668, .044, .047, .020) for s in (-1, 1)]
@@ -109,7 +109,8 @@ HEAD_PAINT = """vec2 q=vec2(abs(p.x),p.y);float f=min(oval(q-vec2(.135,.700),vec
 f=min(f,oval(p.xy-vec2(0.,.60),vec2(.135,.075)));float cr=aa(max(f,(.02-p.z)*6.));vec3 c=mix(C_VERDE,C_CREMA,cr);
 float cop=min(min(trazo(p.xy,vec2(-.02,.905),vec2(.005,.872)),trazo(p.xy,vec2(.055,.89),vec2(.04,.862))),trazo(p.xy,vec2(.005,.872),vec2(.03,.868)));c=mix(c,C_VOSC,aa((cop-.005)*step(0.,p.z)+step(p.z,0.))*step(.05,p.z));
 float m=min(min(trazo(p.xy,vec2(-.075,.835),vec2(-.055,.805)),trazo(p.xy,vec2(.0,.835),vec2(.002,.795))),min(trazo(p.xy,vec2(.075,.838),vec2(.058,.81)),trazo(p.xy,vec2(-.028,.80),vec2(-.02,.782))));if(p.z>.05)c=mix(c,C_MARCA,aa(m-.0095));if(p.z<-.05){float e=min(trazo(q,vec2(.04,.86),vec2(.038,.82)),trazo(q,vec2(.06,.78),vec2(.056,.73)));c=mix(c,C_MARCA,aa(e-.011));}
-if(p.z>.05){float b=trazo(p.xy,vec2(0.,.635),vec2(0.,.606));vec2 s=vec2(abs(p.x)-.038,(p.y-.606)*1.35);float r=abs(length(s)-.038);r=s.y>0.?min(length(s-vec2(.038,0.)),length(s+vec2(.038,0.))):r;c=mix(c,C_BOCA,aa(min(b,r)-.0045));}return c;"""
+if(p.z>.05){float b=trazo(p.xy,vec2(0.,.635),vec2(0.,.606));vec2 s=vec2(abs(p.x)-.038,(p.y-.606)*1.35);float r=abs(length(s)-.038);r=s.y>0.?min(length(s-vec2(.038,0.)),length(s+vec2(.038,0.))):r;c=mix(c,C_BOCA,aa(min(b,r)-.0045));
+if(uBoca>.02){float o=max(oval(p.xy-vec2(0.,.600),vec2(.038,.050*uBoca)),p.y-.600);c=mix(c,C_BOCA,aa(o-.0055));c=mix(c,mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,.600-.050*uBoca),vec2(.028,.026)))),aa(o));}}return c;"""
 BODY_PAINT = """vec2 q=vec2(abs(p.x),p.y);float zz=.012*abs(fract(p.x*17.+.5)*2.-1.);float f=min(oval(p.xy-vec2(0.,.165),vec2(.118,.155)),oval(p.xy-vec2(0.,.415+zz),vec2(.10,.085)));
 vec3 c=mix(C_VERDE,C_CREMA,aa(max(f,(.03-p.z)*8.)));float pie=max(p.y-.066-.010*sin(p.x*90.),(.075-p.z));c=mix(c,C_PATA,aa(pie));float d=min(abs(q.x-.095),abs(q.x-.137));if(p.z>.17&&p.y<.055)c=mix(c,C_PATAO,aa(d-.0045));if(p.z<-.05){float e=min(min(trazo(q,vec2(.035,.40),vec2(.03,.365)),trazo(q,vec2(.05,.33),vec2(.045,.29))),trazo(q,vec2(.035,.25),vec2(.03,.215)));c=mix(c,C_MARCA,aa(e-.010));}return c;"""
 P = {
@@ -119,7 +120,7 @@ P = {
     ('cabeza', v_head, [0, .52, 0], HEAD_PAINT, .0165, 1),
     *pair('oreja', v_ear, [.205, .815, -.01], f"vec3 e=vec3(p.x*sign(p.x),p.yz)-vec3(.205,.815,-.01);vec2 b=vec2(dot(e,{V3(EAR[0])}),dot(e,{V3(EAR[1])}));float z=dot(e,{V3(EAR[2])});float f=oval(b-vec2(0.,.122),vec2(.060,.112));float t=.05*abs(fract(b.y*16.)*2.-1.);vec3 i=mix(C_CREMA,C_OREJA,aa(b.y*.55+b.x*.8-.045+t*.4));return mix(C_VERDE,i,aa(max(f,-z*9.)));", .0125),
     *pair('cuerno', v_antler, [.105, .885, 0], "vec2 q=vec2(abs(p.x),p.y);float l=min(oval(q-vec2(.195,1.188),vec2(.045,.066)),oval(rota(q-vec2(.316,1.105),-.61),vec2(.066,.042)));float n=min(trazo(q,vec2(.203,1.145),vec2(.188,1.215)),trazo(q,vec2(.28,1.08),vec2(.342,1.123)));vec3 c=mix(C_CUERNO,C_HOJA,aa(l));c=mix(c,C_HOJAO,aa(max(l,n-.0045)));c=mix(c,C_CUERNOO,aa(max(-l,trazo(q,vec2(.125,.915),vec2(.175,.99))-.004)));return c;", .0098),
-    ('ojo_i', EV[0][0], EV[0][1]['c'], eye_glsl(EV[0][1], 'C_OJO', 'C_OJOB', '.24'), .0095, 0), ('ojo_d', EV[1][0], EV[1][1]['c'], eye_glsl(EV[1][1], 'C_OJO', 'C_OJOB', '.24'), .0095, 0),
+    ('ojo_i', EV[0][0], EV[0][1]['c'], eye_glsl(EV[0][1], 'C_OJO', 'C_OJOB', '.24', 'C_CREMA'), .0095, 0), ('ojo_d', EV[1][0], EV[1][1]['c'], eye_glsl(EV[1][1], 'C_OJO', 'C_OJOB', '.24', 'C_CREMA'), .0095, 0),
     ('nariz', NV[0], NV[1]['c'], "return p.y>.660&&p.x>.004&&p.x<.018?C_OJOB:C_OJO;", .0065, 0),
     ('bellota', v_nut, [0, .27, .262], "vec3 c=mix(C_NUEZ,C_NUEZC,aa(oval(p.xy-vec2(-.012,.225),vec2(.024,.034))));return c;", .0075, .8),
     ('capucha', v_cap, [0, .27, .262], "vec2 u=vec2(atan(p.x,p.z-.262)*.06,p.y);vec2 g=abs(fract(vec2(u.x+u.y,u.x-u.y)*42.)-.5);return mix(C_CAPU,C_CAPUO,aa((min(g.x,g.y)-.12)*.05));", .0075, .8)]),
@@ -130,7 +131,7 @@ float o=max(oval(p.xy-vec2(0.,.612),vec2(.052,.068)),p.y-.632+min(q.x,.026)*.62)
     *pair('brazo', r_arm, [.29, .475, .03], "return C_ROSA;", .019), *pair('pata', r_foot, [.15, .14, .02], "return mix(C_ROSA,C_ROSAO,aa(oval(p.xz*vec2(sign(p.x),1.)-vec2(.155,.12),vec2(.045,.05))+max(0.,p.y-.02)*40.));", .019),
     ('colita', r_tail, [0, .235, -.33], "return C_ROSA;", .017, 1),
     ('brote', r_sprout, [0, .835, 0], "float n=min(trazo(p.xy,vec2(-.03,.945),vec2(-.105,.99)),trazo(p.xy,vec2(.035,.93),vec2(.115,.956)));vec3 c=mix(C_TALLO,C_HOJA,aa(.022-abs(p.x)));return mix(c,C_HOJAO,aa(max(n-.0045,.024-abs(p.x))));", .0075, .9, '#3c6b42'),
-    ('ojo_i', ER[0][0], ER[0][1]['c'], eye_glsl(ER[0][1], 'C_OJOR', 'C_OJORB', '.27'), .008, 0), ('ojo_d', ER[1][0], ER[1][1]['c'], eye_glsl(ER[1][1], 'C_OJOR', 'C_OJORB', '.27'), .008, 0)])}
+    ('ojo_i', ER[0][0], ER[0][1]['c'], eye_glsl(ER[0][1], 'C_OJOR', 'C_OJORB', '.27', 'C_ROSA'), .008, 0), ('ojo_d', ER[1][0], ER[1][1]['c'], eye_glsl(ER[1][1], 'C_OJOR', 'C_OJORB', '.27', 'C_ROSA'), .008, 0)])}
 
 def mesh(f, step):
     g = np.arange(-.62, .62, .02); X = np.stack(np.meshgrid(g, np.arange(-.04, 1.32, .02), g, indexing='ij'), -1)   # caja aproximada

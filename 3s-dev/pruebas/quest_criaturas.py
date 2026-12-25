@@ -4,7 +4,7 @@ from comun import correr, foto, leer
 estado = {}
 
 async def prueba(g, c, PORT, VW=412, VH=892):
-    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,now,spin,stage,R,crew,S,T:THREE,fwd,giro,aro,turn});",1)
+    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,now,spin,stage,R,crew,S,T:THREE,fwd,giro,aro,turn,parar,acto,chispas,sonando,sale,ac,pan});",1)
     await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(800); await g.screenshot(path=foto('y0.png'))
     J=g.evaluate; res=[]
@@ -39,6 +39,13 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     ok('apuntar a Cambiar',await aim('controller','swap')); await g.screenshot(path=foto('y3.png')); await btn('trigger',1); await btn('trigger',0,900); ok('cambia de criatura',await J("dbg().now")=='rosada'); await g.screenshot(path=foto('y4.png'))
     await btn('a-button',1); await btn('a-button',0,700); ok('el botón A también cambia',await J("dbg().now")=='verde')
     ok('apuntar a Girar',await aim('controller','spin')); await btn('trigger',1); await btn('trigger',0); a=await J("dbg().stage.rotation.y"); await g.wait_for_timeout(700); ok('gira sobre la base',await J("dbg().spin") and await J("dbg().stage.rotation.y")!=a); await btn('trigger',1); await btn('trigger',0)
+    # actuar y sonido con dirección
+    ok('apuntar a Actuar',await aim('controller','act')); await btn('trigger',1); await btn('trigger',0); ok('Actuar en VR, con sonido',await J("dbg().acto.t0!=null&&dbg().ac.state=='running'&&dbg().sonando.length==2")); await g.wait_for_timeout(1750); await g.screenshot(path=foto('y6.png'))
+    OIDO="(a)=>new Promise(ok=>{const D=dbg(),x=D.ac,q=new D.T.Quaternion().setFromAxisAngle(new D.T.Vector3(0,1,0),a);xrd.quaternion.set(q.x,q.y,q.z,q.w);const s=x.createChannelSplitter(2),A=[0,1].map(i=>{const n=x.createAnalyser();s.connect(n,i);return n});D.pan.connect(s);const E=[0,0],b=new Float32Array(2048),t0=performance.now();setTimeout(function m(){A.forEach((n,i)=>{n.getFloatTimeDomainData(b);for(const v of b)E[i]+=v*v});performance.now()-t0<1900?setTimeout(m,30):(D.pan.disconnect(s),ok(E))},400)})"
+    lado=[]
+    for a in (1.4,-1.4): await J("document.getElementById('act').click()"); lado.append(await J(OIDO,a))
+    ok('el sonido sale desde la criatura',lado[0][1]>lado[0][0]*1.5 and lado[1][0]>lado[1][1]*1.5,[[round(v,1) for v in l] for l in lado]); await J("()=>{xrd.quaternion.set(0,0,0,1);dbg().parar()}"); await g.wait_for_timeout(1500)
+    ok('apuntar a Silenciar',await aim('controller','snd')); await btn('trigger',1); await btn('trigger',0); m=await J("dbg().sale.gain.value"); await btn('trigger',1); await btn('trigger',0); ok('silencia y vuelve',m==0 and await J("dbg().sale.gain.value>0")); await J("dbg().parar()")
     # girar la criatura con la mano; los gestos van por tiempo
     async def apunta(src,x=0,y=.75):
       for n in range(6):
