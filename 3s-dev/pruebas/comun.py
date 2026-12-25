@@ -18,6 +18,7 @@ def correr(prueba, modo):
         sv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Sitio); threading.Thread(target=sv.serve_forever, daemon=True).start()
         args = ['--ignore-gpu-blocklist', '--enable-gpu', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']
         if os.environ.get('SIN_GPU'): args = args[2:] + ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        elif sys.platform == 'linux': args.append('--use-angle=vulkan')   # sin pantalla, Chrome solo llega a la gráfica por Vulkan
         rostro = SALIDA / 'rostro.y4m'
         if rostro.exists(): args.append(f'--use-file-for-fake-video-capture={rostro}')
         elif modo == 'cel': print('Aviso: falta salida/rostro.y4m; corre antes  python preparar.py')

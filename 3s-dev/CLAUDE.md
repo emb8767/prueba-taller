@@ -41,6 +41,7 @@ Referencias en `referencias/criaturas.jpg` (diseño elegido) y `criaturas.mp4` (
 - Los cuatro cortes están en `referencias/audio/`; salen del audio del video del usuario. No tiene voz. Cópialos a `public/3s/criaturas/` al usarlos, con opción de silencio.
 - En VR el sonido debe salir desde la criatura (`PannerNode`).
 - Respeta `prefers-reduced-motion`.
+- **Pendiente, al empezar esta etapa:** con el celular acostado, la tarjeta de inicio tapa a la criatura. La tarjeta debe ir a un lado y la criatura verse al otro.
 
 ### Criaturas, etapa 3: reacciones
 Al tocarlas (celular) o apuntarles y apretar (Quest, o pellizco con la mano): `saludo.mp3` y luego su movimiento. Que sigan al jugador con la mirada.
@@ -100,9 +101,11 @@ python pruebas/cel_criaturas.py 360 640
 ```
 
 - La primera línea dice qué gráfica usa Chrome. Si dice SwiftShader, no está usando la GPU.
+- En Linux, `comun.py` y `video/render.py` abren Chrome con `--use-angle=vulkan`. Sin eso, en una sesión sin pantalla (`DISPLAY` vacío) Chrome cae a SwiftShader aunque haya gráfica. Comprobado con una AMD Radeon 780M.
 - Sin gráfica: `SIN_GPU=1`. Chrome en otra ruta: `CHROME=/ruta/a/chrome`.
 - Las capturas quedan en `3s-dev/salida/`. **Míralas**; hay fallos que solo se ven.
 - Las pruebas se escribieron en una máquina sin gráfica, a 5-10 cuadros por segundo. En una rápida, si alguna falla, revisa primero si es la prueba y no la página.
+- Los gestos de las pruebas (deslizar, lanzar) se miden por **tiempo**, nunca por número de cuadros: contando cuadros, en una PC rápida el gesto queda tan corto que el cubo no llega y la prueba falla sin que la página tenga nada malo.
 - El Quest se simula con IWER. No comprueba vibración, fluidez real ni comodidad: eso solo lo dice el usuario.
 
 ### Ver la versión local en el Quest o el celular, sin publicar

@@ -28,10 +28,10 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     await J("()=>{xrd.position.set(0,1.65,.25);xrd.quaternion.set(-.12,0,0,.993)}"); await g.wait_for_timeout(700); await g.screenshot(path=foto('w1.png'))
     ok('apuntar a Jugar',await aim('controller','go')); await btn('right','trigger',1,300); await btn('right','trigger',0,300); a=await J(G); ok('el gatillo empieza la ronda',a['st']=='count',a['st']); await g.wait_for_timeout(3400); ok('arranca el tiempo',(await J(G))['st']=='run'); ok('audio en VR',await J("dbg().ac()?.state")=='running')
     await g.screenshot(path=foto('w2.png'))
-    # throw a real grabbed cube through the arch
+    # throw a real grabbed cube through the arch; suelta por tiempo, no por cuadros, para que valga igual en una PC lenta o rápida
     await J("()=>{const p=dbg().cubes[5].m.position,r=xrd.controllers.right;r.quaternion.set(0,0,0,1);r.position.set(p.x,p.y+.03,p.z+.05)}"); await g.wait_for_timeout(700); await btn('right','squeeze',1)
     await J("()=>xrd.controllers.right.position.set(.3,1.4,-.2)"); await g.wait_for_timeout(700)
-    await J("""()=>new Promise(ok=>{const r=xrd.controllers.right,se=xrd.activeSession;let t0=0,n=0;se.requestAnimationFrame(function f(tm){t0||=tm;const t=(tm-t0)/1000;n++;r.position.set(.3,1.4+1.9*t,-.2-6.5*t);if(n==4)r.updateButtonValue('squeeze',0);if(n>7)ok();else se.requestAnimationFrame(f)})})""")
+    await J("""()=>new Promise(ok=>{const r=xrd.controllers.right,se=xrd.activeSession;let t0=0,n=0;se.requestAnimationFrame(function f(tm){t0||=tm;const t=(tm-t0)/1000;n++;r.position.set(.3,1.4+1.9*t,-.2-6.5*t);if(!f.s&&t>=.18){f.s=n;r.updateButtonValue('squeeze',0)}if(f.s&&n>f.s+3)ok();else se.requestAnimationFrame(f)})})""")
     top=0
     for _ in range(14): await g.wait_for_timeout(250); top=max(top,(await J(G))['pts']); 
     ok('lanzar por el arco suma',top==1,top); await g.screenshot(path=foto('w3.png'))
