@@ -268,7 +268,7 @@ function drawBoard(){const{g,t}=board;g.fillStyle='#fff6e6';g.fillRect(0,0,1024,
  ['left','right'].forEach((side,i)=>{const x=44+i*490,h=hands.find(h=>h.side===side),gp=h?.src?.gamepad,b=gp?.buttons||[],ax=gp?.axes||[];
   g.fillStyle='#0b3440';g.font='600 38px Outfit,sans-serif';g.fillText(HAND[side],x,148);g.font='400 30px Outfit,sans-serif';
   if(!h?.src){g.fillText('Sin control. Enciéndelo',x,200);return}
-  if(!gp||ax.length<4){g.fillText('Mano sin control: junta',x,200);g.fillText('los dedos para elegir',x,240);return}
+  if(bare(h)||ax.length<4){g.fillText('Mano sin control: junta',x,200);g.fillText('los dedos para agarrar',x,240);return}
   [['Gatillo',0],['Agarre',1]].forEach(([n,k],r)=>{const y=200+r*62,v=b[k]?.value||0;g.fillStyle='#0b3440';g.fillText(n,x,y);g.fillStyle='#ecdcc0';g.fillRect(x+130,y-26,270,32);g.fillStyle=v>.95?'#1f8f5f':'#d9573f';g.fillRect(x+130,y-26,270*v,32)});
   // palanca
   g.fillStyle='#0b3440';g.fillText('Palanca',x,352);g.fillStyle=b[3]?.pressed?'#1f8f5f':'#ecdcc0';g.beginPath();g.arc(x+205,362,62,0,7);g.fill();g.fillStyle='#d9573f';g.beginPath();g.arc(x+205+ax[2]*42,362+ax[3]*42,22,0,7);g.fill();
@@ -276,6 +276,7 @@ function drawBoard(){const{g,t}=board;g.fillStyle='#fff6e6';g.fillRect(0,0,1024,
  });
  g.fillStyle='#0b3440';g.font='400 30px Outfit,sans-serif';g.fillText('Agarre: toma un cubo, de cerca o apuntándole. Suelta para lanzar.',44,596);g.fillText('Gatillo: cambia el color. A o X: ordena los cubos.',44,636);t.needsUpdate=true}
 
+const bare=h=>!!h.src&&(!!h.src.hand||!h.src.gamepad?.buttons?.[1]);      // mano sin control
 function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null};
  const body=new T.Mesh(new T.CapsuleGeometry(.018,.09,6,14),mat('#0b3440'));body.rotation.x=-Math.PI/3;body.position.z=.02;
  const ring=new T.Mesh(new T.TorusGeometry(.032,.007,10,24),mat('#fff6e6'));ring.position.set(0,.01,-.045);grip.add(body,ring);
@@ -283,9 +284,9 @@ function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip
  h.dot=new T.Mesh(new T.SphereGeometry(.018,14,10),new T.MeshBasicMaterial({color:'#ffffff'}));h.dot.visible=false;S.add(h.dot);
  aim.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;h.line.visible=true;ring.material.color.set(h.side==='left'?'#ffc531':'#d9573f')});
  aim.addEventListener('disconnected',()=>{drop(h);h.src=null;h.side=null;h.line.visible=h.dot.visible=false});
- aim.addEventListener('selectstart',()=>{const o=h.over;if(!o)return;const c=['#ffc531','#2f9e6b','#0f5566','#fff6e6','#d9573f'];o.userData.c=(c.indexOf('#'+o.material.color.getHexString())+1)%c.length;o.material.color.set(c[o.userData.c]);
+ aim.addEventListener('selectstart',()=>{if(bare(h)&&near(h)){take(h);return}const o=h.over;if(!o)return;const c=['#ffc531','#2f9e6b','#0f5566','#fff6e6','#d9573f'];o.userData.c=(c.indexOf('#'+o.material.color.getHexString())+1)%c.length;o.material.color.set(c[o.userData.c]);
   h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(.6,70)?.catch?.(()=>{})});
- aim.addEventListener('squeezestart',()=>take(h));aim.addEventListener('squeezeend',()=>drop(h));
+ aim.addEventListener('squeezestart',()=>take(h));aim.addEventListener('squeezeend',()=>drop(h));aim.addEventListener('selectend',()=>{if(bare(h))drop(h)});
  S.add(aim,grip);return h}
 
 /* ---------- cubos que se agarran y se lanzan ---------- */
@@ -293,11 +294,11 @@ let P=null,world=null,play=null,cubes=[],fixed=[],tp=0;const SZ=.13,TB={x:-.1,y:
 const v1=new T.Vector3(),q1=new T.Quaternion();
 async function startPlay(){                                             // mesa y cubos; la física se carga una sola vez
  P??=await import(new URL('cannon-es.js',document.baseURI).href);
- if(!world){world=new P.World({gravity:new P.Vec3(0,-9.8,0),allowSleep:true});world.defaultContactMaterial.friction=.5;world.defaultContactMaterial.restitution=.25;
+ if(!world){world=new P.World({gravity:new P.Vec3(0,-9.8,0),allowSleep:true});world.solver.iterations=25;world.defaultContactMaterial.friction=.6;world.defaultContactMaterial.contactEquationRelaxation=4;world.defaultContactMaterial.restitution=.25;
   play=new T.Group();S.add(play);const wood=mat('#fff6e6'),top=new T.Mesh(new T.BoxGeometry(TB.w,.05,TB.d),wood);top.position.set(TB.x,TB.y-.025,TB.z);top.castShadow=top.receiveShadow=true;play.add(top);
   for(const a of[-1,1])for(const b of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.02,.02,TB.y-.05,10),wood);l.position.set(TB.x+a*(TB.w/2-.05),(TB.y-.05)/2,TB.z+b*(TB.d/2-.05));l.castShadow=true;play.add(l)}
   [[0,0],[1,0],[2,0],[.5,1],[1.5,1],[1,2]].forEach(([x,y],i)=>{const m=new T.Mesh(new T.BoxGeometry(SZ,SZ,SZ),mat(['#ffc531','#0f5566','#2f9e6b','#d9573f','#ffc531','#0f5566'][i]));m.castShadow=m.receiveShadow=true;play.add(m);
-   const body=new P.Body({mass:.25,shape:new P.Box(new P.Vec3(SZ/2,SZ/2,SZ/2)),linearDamping:.02,angularDamping:.1,sleepSpeedLimit:.12,sleepTimeLimit:.4});
+   const body=new P.Body({mass:.25,shape:new P.Box(new P.Vec3(SZ/2,SZ/2,SZ/2)),linearDamping:.03,angularDamping:.25,sleepSpeedLimit:.25,sleepTimeLimit:.3});
    const c={m,body,home:[TB.x+(x-1)*(SZ+.012),TB.y+SZ/2+y*(SZ+.002),TB.z],by:null,out:0};m.userData.cube=c;world.addBody(body);cubes.push(c)})}
  for(const b of fixed)world.removeBody(b);fixed=[];
  const box=(x,y,z,w,h,d,ry=0)=>{const b=new P.Body({type:P.Body.STATIC,shape:new P.Box(new P.Vec3(w/2,h/2,d/2))});b.position.set(x,y,z);b.quaternion.setFromEuler(0,ry,0);world.addBody(b);fixed.push(b)};
@@ -310,21 +311,23 @@ async function startPlay(){                                             // mesa 
   else{const b=new P.Body({type:P.Body.STATIC,shape:new P.Sphere(o.geometry.parameters.radius)});b.position.set(v1.x,v1.y,v1.z);world.addBody(b);fixed.push(b)}}
  box(-W*.27,H*.32,z0-D*.5,H*.16,H*.64,H*.16);                            // cactus
  hits.push(...cubes.map(c=>c.m));play.visible=true;tidy()}
-function place(c){const b=c.body;if(c.by){c.by.held=null;c.by=null}c.out=0;b.type=P.Body.DYNAMIC;b.position.set(...c.home);b.quaternion.set(0,0,0,1);b.velocity.setZero();b.angularVelocity.setZero();b.wakeUp()}
+function place(c){const b=c.body;if(c.by){c.by.held=null;c.by=null}c.out=0;b.type=P.Body.DYNAMIC;b.position.set(...c.home);b.quaternion.set(0,0,0,1);b.velocity.setZero();b.angularVelocity.setZero();wake()}
+// un cubo dormido no nota que le quitaron el apoyo: al mover uno se despiertan todos
+const wake=()=>cubes.forEach(c=>c.body.wakeUp());
 const tidy=()=>cubes.forEach(place),buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 function near(h){let best=null,bd=.15;for(const c of cubes){const d=c.m.position.distanceTo(h.grip.position);if(d<bd){bd=d;best=c}}return best||h.over?.userData.cube||null}
 function take(h){if(!world||h.held)return;const c=near(h);if(!c)return;if(c.by)c.by.held=null;c.by=h;h.held=c;c.out=0;h.path=[];
- c.body.type=P.Body.KINEMATIC;c.body.wakeUp();q1.copy(h.grip.quaternion).invert();
+ c.body.type=P.Body.KINEMATIC;wake();q1.copy(h.grip.quaternion).invert();
  c.off=c.m.position.clone().sub(h.grip.position).applyQuaternion(q1);c.rot=q1.clone().multiply(c.m.quaternion);
  c.hold=c.off.length()<.15?c.off.clone():new T.Vector3(0,0,-.07);buzz(h,.5,40)}        // de lejos, el cubo viene a la mano
-function drop(h){const c=h.held;if(!c)return;h.held=null;c.by=null;const b=c.body;b.type=P.Body.DYNAMIC;b.wakeUp();
+function drop(h){const c=h.held;if(!c)return;h.held=null;c.by=null;const b=c.body;b.type=P.Body.DYNAMIC;wake();
  const a=h.path[0],z=h.path.at(-1),dt=a&&z?z.t-a.t:0;
  if(dt>.01){v1.copy(z.p).sub(a.p).divideScalar(dt).clampLength(0,14);b.velocity.set(v1.x,v1.y,v1.z);
   q1.copy(a.q).invert().premultiply(z.q);if(q1.w<0)q1.set(-q1.x,-q1.y,-q1.z,-q1.w);const an=2*Math.acos(Math.min(1,q1.w)),sn=Math.sqrt(1-Math.min(1,q1.w)**2);
   if(sn>.001){const f=Math.min(20,an/dt)/sn;b.angularVelocity.set(q1.x*f,q1.y*f,q1.z*f)}else b.angularVelocity.setZero()}
  else{b.velocity.setZero();b.angularVelocity.setZero()}}
 function playTick(t){if(!world||!play.visible)return;const dt=Math.min(.05,Math.max(.001,t-tp));tp=t;
- for(const h of hands){const re=h.src?.gamepad?.buttons?.[4]?.pressed;if(re&&!h.re){tidy();buzz(h,.4,50)}h.re=re;
+ for(const h of hands){const re=!bare(h)&&h.src?.gamepad?.buttons?.[4]?.pressed;if(re&&!h.re){tidy();buzz(h,.4,50)}h.re=re;
   const c=h.held;if(!c)continue;c.off.lerp(c.hold,1-Math.exp(-dt*16));v1.copy(c.off).applyQuaternion(h.grip.quaternion).add(h.grip.position);q1.copy(h.grip.quaternion).multiply(c.rot);
   const b=c.body;b.velocity.set((v1.x-b.position.x)/dt,(v1.y-b.position.y)/dt,(v1.z-b.position.z)/dt);b.position.set(v1.x,v1.y,v1.z);b.quaternion.set(q1.x,q1.y,q1.z,q1.w);
   h.path.push({t,p:v1.clone(),q:q1.clone()});while(h.path.length>2&&t-h.path[1].t>.07)h.path.shift()}
@@ -340,7 +343,7 @@ function vrTick(t){playTick(t);
  if(t-boardAt>.05){boardAt=t;drawBoard()}}
 
 async function enterVR(){const b=$('vr');b.disabled=true;say('');
- try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});
+ try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});
   stopCam();VR=true;W=4.2;H=2.8;build();room.position.set(0,H/2,D*.24);C.near=.05;C.far=200;   // el jugador queda de pie dentro del cuarto
   if(!hands.length){hands=[0,1].map(makeHand);board=makeBoard()}for(const h of hands)h.aim.visible=h.grip.visible=true;board.m.visible=true;
   s.addEventListener('end',()=>{VR=false;if(play)play.visible=false;for(const h of hands){drop(h);h.dot.visible=h.aim.visible=h.grip.visible=false}board.m.visible=false;setTimeout(()=>{size();home()},50)});
