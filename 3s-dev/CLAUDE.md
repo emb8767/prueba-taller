@@ -7,6 +7,18 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 - **Herramientas:** `3s-dev/` (pruebas, referencias, notas). No se publica en la página, pero el repositorio es público.
 - El resto del repositorio es la landing del taller. **No la toques** al trabajar en 3s.
 
+## Retomar aquí
+
+Todo lo hecho está publicado y en `main`; no queda trabajo a medias. Último cambio de la página: `bafcfbd`, el bosque.
+
+**Se espera la respuesta del usuario sobre:**
+1. **Bosque en el Quest** (`/3s/criaturas/?bosque`): si va fluido, si el tamaño impresiona, si caminar a 3.2 m/s (`PASO`) es cómodo y si le gustan la voz grave y los movimientos lentos (`LENTO`).
+2. **Etapa 3 de las criaturas:** saludo con toque corto y mirada; en el Quest, si se distingue saludar (menos de 0.35 s) de girar (mantener).
+
+**Según lo que diga:** si se traba, ver «Bosque: lo que falta»; si pide otro tamaño, `ESC` en `bosque.js` (revisa también `CLARO`, el aro y las pruebas). No empieces nada nuevo sin que lo pida.
+
+**Antes de publicar:** las 18 pruebas en BIEN y su visto bueno. Una después de otra (`todo.py`) tardan más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
+
 ## Cómo trabajar con el usuario
 
 - Habla español. Prueba en un teléfono Android con Chrome y en un Meta Quest 3S. Escribe mensajes cortos.
