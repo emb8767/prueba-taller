@@ -9,15 +9,11 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 
 ## Retomar aquí
 
-Todo lo hecho está publicado y en `main`; no queda trabajo a medias. Último cambio de la página: `bafcfbd`, el bosque.
+El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bosque, sonidos graves) y pidió seguir con el juego «Dale de comer a la gigante».
 
-**Se espera la respuesta del usuario sobre:**
-1. **Bosque en el Quest** (`/3s/criaturas/?bosque`): si va fluido, si el tamaño impresiona, si caminar a 3.2 m/s (`PASO`) es cómodo y si le gustan la voz grave y los movimientos lentos (`LENTO`).
-2. **Etapa 3 de las criaturas:** saludo con toque corto y mirada; en el Quest, si se distingue saludar (menos de 0.35 s) de girar (mantener).
+**Etapa 1 hecha** (lanzar bellotas y que se las coma). Falta que el usuario la pruebe en el Quest y el celular: si lanzar se siente bien, si acertar es muy fácil o muy difícil (ayuda en `lanza()`, `bellotas.js`) y si sigue fluido. **No empieces la etapa 2 hasta que la apruebe.**
 
-**Según lo que diga:** si se traba, ver «Bosque: lo que falta»; si pide otro tamaño, `ESC` en `bosque.js` (revisa también `CLARO`, el aro y las pruebas). No empieces nada nuevo sin que lo pida.
-
-**Antes de publicar:** las 18 pruebas en BIEN y su visto bueno. Una después de otra (`todo.py`) tardan más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
+**Antes de publicar:** todas las pruebas en BIEN y su visto bueno. `todo.py` tarda más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
 
 ## Cómo trabajar con el usuario
 
@@ -38,28 +34,25 @@ Todo lo hecho está publicado y en `main`; no queda trabajo a medias. Último ca
 | Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
 | Criaturas, etapa 2: movimientos con sonido | Publicada y confirmada por el usuario |
 | Girar a la criatura con la mano en VR | Publicado y confirmado por el usuario en el Quest y el celular |
-| Criaturas, etapa 3: saludo al tocarlas y mirada | Publicada y probada en el simulador. **Falta que el usuario la confirme**, sobre todo si en el Quest se distingue saludar de girar |
+| Criaturas, etapa 3: saludo al tocarlas y mirada | Publicada y confirmada por el usuario |
 | Brillo ovalado en la nariz de la verde | Publicado. Mismo aspecto en celular y Quest simulado |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
-| **Bosque de la criatura gigante** (`/3s/criaturas/?bosque`), celular y Quest | Publicado y probado en el simulador. **Falta que el usuario lo vea**, sobre todo si va fluido en el Quest |
-| Juego «Dale de comer a la gigante» | Anotado. **Empezar solo cuando el usuario vea y apruebe las demos actuales** |
+| Bosque de la criatura gigante (`/3s/criaturas/?bosque`), celular y Quest | Publicado y confirmado por el usuario |
+| **Juego «Dale de comer a la gigante»**, dentro del bosque | Etapa 1 hecha y probada en el simulador. **Falta que el usuario la pruebe** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
 ## Lo que sigue
 
-### Bosque: lo que falta
-Que el usuario confirme en su Quest la fluidez, la comodidad al caminar y si el tamaño impresiona. Si va lento, quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<1700`), haces de luz y sombras de los árboles.
+### Si el bosque o el juego van lentos en el Quest
+Quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<1700`), haces de luz y sombras de los árboles.
 
-### Juego «Dale de comer a la gigante» (después de aprobar las demos)
-El usuario pidió un juego con las criaturas y la física de lanzar cubos, y pidió anotar esta propuesta para hacerla **después de ver y aprobar las demos actuales** (bosque y etapa 3).
+### Juego «Dale de comer a la gigante»
+En el claro del bosque, lanzarle bellotas a la boca a la verde. Botón «Dar bellotas» en pantalla y en el panel de VR.
 
-- **Idea:** en el claro del bosque, lanzarle bellotas a la boca a la verde. Quest con la mano, celular con el dedo. Al acertar se la come, sonríe y suena; varias seguidas, salto con estrellitas.
-- **Dificultad:** mueve la cabeza y solo cuentan las bellotas que llegan con la boca abierta (`cara.boca`).
-- **Etapas, cada una con prueba del usuario:** 1) lanzar bellotas y que se las coma; 2) ronda de 60 s, puntos y récord; 3) la rosada aparece entre los árboles y vale puntos extra, más dificultad.
-- **Se reutiliza:** agarre, lanzamiento y ronda de `public/3s/index.html` (`cannon-es.js`); bosque, movimientos y sonido de `criaturas/`.
-- **Por resolver:** la boca queda a unos 6 m de alto, así que hay que ayudar al tiro o hacer a la criatura de unos 4 m. La física se suma al peso del bosque: primero hace falta saber si va fluido en el Quest.
-- **Alternativas que se le mencionaron:** atrapar lo que lanza la criatura; armar torres de cubos que ella pide.
+1. **Hecha:** lanzar bellotas y que se las coma. Al comer mastica, suelta migas y suena; tres seguidas, salto con estrellitas.
+2. **Sigue, cuando apruebe la 1:** ronda de 60 s, puntos y récord, como en `public/3s/index.html`.
+3. **Después:** la rosada aparece entre los árboles y vale puntos extra; más dificultad (mueve la cabeza, solo cuenta con la boca abierta).
 
 ### Otras ideas con código (sin empezar)
 Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
@@ -101,6 +94,13 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - En pantalla usa su propia cámara (`enBosque`), baja y dentro del claro; no la ventana del cuarto.
 - En VR la sombra se rehace un cuadro sí y otro no.
 
+### Bellotas (`criaturas/bellotas.js`)
+- Modo dentro del bosque; `jugar(true|false)` en la página lo empieza y lo termina. Solo juega la verde.
+- Física propia y mínima, sin `cannon-es`: vuelo, suelo y rebote en dos esferas (cuerpo y cabeza). La velocidad sale de los últimos 70 ms de la mano o del dedo, como en los cubos.
+- **Ayuda al tiro** (`lanza`): si va a menos de 17° de lado, 34° de altura y con fuerza de .5 a 2.2 veces la ideal, se corrige en vuelo hasta la boca y no choca con la cara. Si no, vuela tal cual y puede fallar.
+- Quest: apretar en cualquier parte, menos en el panel, trae una bellota a la mano; al empezar te acerca a 9 m y pone el tronco a tu derecha. Mientras se juega no se gira ni se saluda con la mano.
+- Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
+
 ### Tono de los sonidos
 El usuario pidió quitar los sonidos agudos porque molestan. Los de las criaturas se bajaron de tono sin cambiar su duración (`rubberband` de ffmpeg: verde y saludo .66, rosada .58, fanfarria .72, y menos brillo sobre 2200 Hz); los originales siguen en `referencias/audio/`. En el juego, `beep()` baja a .6 los tonos de más de 300 Hz. Los sonidos nuevos, también graves y suaves.
 
@@ -131,7 +131,7 @@ Correr:
 
 ```bash
 python pruebas/todo.py             # todo
-python pruebas/todo.py juego       # o: criaturas, bosque
+python pruebas/todo.py juego       # o: criaturas, bosque, bellotas
 python pruebas/cel_criaturas.py 360 640
 ```
 

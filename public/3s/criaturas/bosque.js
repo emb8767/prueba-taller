@@ -125,5 +125,9 @@ function crear(S){
  // contorno dorado del lado del sol, como en el video
  const brillo=c=>c.traverse(o=>{if(!o.isMesh||!o.material.isMeshToonMaterial)return;const f=o.material.onBeforeCompile;o.material.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 nn=normalize(vNormal);float fr=1.-abs(dot(nn,normalize(vViewPosition)));vec3 l=normalize(mat3(viewMatrix)*${SUNV}),up=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));
  float bl=smoothstep(-.15,.7,dot(nn,l))*smoothstep(.2,-.6,l.z),b2=smoothstep(.0,.8,dot(nn,up))*.35;outgoingLight+=${glc('#ffdf95')}*(diffuseColor.rgb*.75+.25)*(smoothstep(.45,.85,fr)*bl*1.7+smoothstep(.55,.9,fr)*b2);}\n#include <opaque_fragment>`)}});
- return{alt,tick,libre,brillo,sun,arboles}}
+ // piezas para el juego de las bellotas
+ const conBorde=(g,l)=>{const o=new T.Group(),m=new T.Mesh(g,new T.MeshToonMaterial({vertexColors:true,gradientMap:tonos}));m.castShadow=true;o.add(m,new T.Mesh(g,linea(0,l)));return o};let gb;
+ const bellota=r=>{gb??=une([{g:torno([[.001,-1.15],[.12,-1],[.5,-.72],[.72,-.25],[.74,.12],[0,.2]],14),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.08],[.86,.34],[.55,.62],[.12,.74],[.1,1.02],[0,1.04]],14),a:'#5f2f26',b:'#9a583c'}].map(l=>({...l,m:M4(0,0,0,0,0,0,r)})));return conBorde(gb,r*.07)};
+ const tronco=()=>{const L=[{g:new T.CylinderGeometry(.33,.42,.8,14).translate(0,.4,0),a:'#5b3a2c',b:'#9a6a45'},{g:new T.CylinderGeometry(.29,.29,.02,14).translate(0,.81,0),a:'#e8c993'}],s=.105;for(const[x,z,y]of[[-.13,.06,0],[.11,.1,0],[.0,-.12,0],[.2,-.08,0],[-.2,-.1,0],[0,.02,.13]])for(const l of[{g:torno([[.001,-1.1],[.5,-.7],[.72,-.2],[.72,.1],[0,.2]],8),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.1],[.6,.6],[0,.75]],8),a:'#5f2f26',b:'#9a583c'}])L.push({...l,m:M4(x,.9+y,z,-1.2+x*3,x*9,z*4,s)});return conBorde(une(L),.012)};
+ return{alt,tick,libre,brillo,sun,arboles,bellota,tronco}}
 return{crear,ESC,CLARO,BORDE}})();
