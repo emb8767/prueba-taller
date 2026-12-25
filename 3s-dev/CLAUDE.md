@@ -42,6 +42,7 @@ Todo lo hecho está publicado y en `main`; no queda trabajo a medias. Último ca
 | Brillo ovalado en la nariz de la verde | Publicado. Mismo aspecto en celular y Quest simulado |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
 | **Bosque de la criatura gigante** (`/3s/criaturas/?bosque`), celular y Quest | Publicado y probado en el simulador. **Falta que el usuario lo vea**, sobre todo si va fluido en el Quest |
+| Juego «Dale de comer a la gigante» | Anotado. **Empezar solo cuando el usuario vea y apruebe las demos actuales** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -49,6 +50,16 @@ Todo lo hecho está publicado y en `main`; no queda trabajo a medias. Último ca
 
 ### Bosque: lo que falta
 Que el usuario confirme en su Quest la fluidez, la comodidad al caminar y si el tamaño impresiona. Si va lento, quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<1700`), haces de luz y sombras de los árboles.
+
+### Juego «Dale de comer a la gigante» (después de aprobar las demos)
+El usuario pidió un juego con las criaturas y la física de lanzar cubos, y pidió anotar esta propuesta para hacerla **después de ver y aprobar las demos actuales** (bosque y etapa 3).
+
+- **Idea:** en el claro del bosque, lanzarle bellotas a la boca a la verde. Quest con la mano, celular con el dedo. Al acertar se la come, sonríe y suena; varias seguidas, salto con estrellitas.
+- **Dificultad:** mueve la cabeza y solo cuentan las bellotas que llegan con la boca abierta (`cara.boca`).
+- **Etapas, cada una con prueba del usuario:** 1) lanzar bellotas y que se las coma; 2) ronda de 60 s, puntos y récord; 3) la rosada aparece entre los árboles y vale puntos extra, más dificultad.
+- **Se reutiliza:** agarre, lanzamiento y ronda de `public/3s/index.html` (`cannon-es.js`); bosque, movimientos y sonido de `criaturas/`.
+- **Por resolver:** la boca queda a unos 6 m de alto, así que hay que ayudar al tiro o hacer a la criatura de unos 4 m. La física se suma al peso del bosque: primero hace falta saber si va fluido en el Quest.
+- **Alternativas que se le mencionaron:** atrapar lo que lanza la criatura; armar torres de cubos que ella pide.
 
 ### Otras ideas con código (sin empezar)
 Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
