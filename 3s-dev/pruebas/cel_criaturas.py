@@ -5,7 +5,7 @@ estado = {}
 
 async def prueba(g, c, PORT, VW=412, VH=892):
     TAG = f"cel_criaturas_{VW}"
-    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({orb,eye,goal,C,R,S,crew,walls,now,stage,spin,mode,T:THREE,parar,acto,chispas,sonando,sale,ac,opt,mira,blanco});",1)
+    html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({actuar,orb,eye,goal,C,R,S,crew,walls,now,stage,spin,mode,T:THREE,parar,acto,chispas,sonando,sale,ac,opt,mira,blanco});",1)
     await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(1500); await g.screenshot(path=foto(f'x{TAG}_0.png'))
     J=g.evaluate; res=[]
@@ -19,7 +19,7 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     r=await J("(()=>{const r=document.getElementById('bar').getBoundingClientRect();return[r.left,r.right,r.top,r.bottom]})()"); ok('los botones caben',r[0]>=0 and r[1]<=VW and r[2]>=0 and r[3]<=VH,r)
     ok('al entrar suena',await J("dbg().ac.state=='running'&&dbg().sonando.length==2")); r=await J(MIRA); ok('la verde sonríe, salta con estrellitas y descansa',r['f'] and r['y']>.2 and r['e'] and abs(r['fin'])<.02 and r['s']<7,r)
     await J("document.getElementById('swap').click()"); r=await J(MIRA); ok('la rosada baila, da la vuelta y salta',r['f'] and r['y']>.2 and r['e'] and r['g']>6 and abs(r['fin'])<.02,r)
-    await J("document.getElementById('act').click()"); await g.wait_for_timeout(600); ok('Actuar la repite',await J("dbg().acto.t0!=null")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('Silenciar quita el sonido y se recuerda',await J("dbg().sale.gain.value==0&&JSON.parse(localStorage.ventana).snd===false")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('y vuelve',await J("dbg().sale.gain.value>0"))
+    await J("dbg().actuar()"); await g.wait_for_timeout(600); ok('la actuación se repite',await J("dbg().acto.t0!=null")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('Silenciar quita el sonido y se recuerda',await J("dbg().sale.gain.value==0&&JSON.parse(localStorage.ventana).snd===false")); await J("document.getElementById('snd').click()"); await g.wait_for_timeout(100); ok('y vuelve',await J("dbg().sale.gain.value>0"))
     await J("document.getElementById('swap').click()"); await J("dbg().parar()"); ok('al parar no queda nada sonando',await J("dbg().sonando.length==0")); await g.wait_for_timeout(600)
     # tocar para saludar, y que siga con la mirada
     cdp=await c.new_cdp_session(g)

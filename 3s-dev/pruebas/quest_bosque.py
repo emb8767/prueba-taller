@@ -3,7 +3,7 @@ import math
 from comun import correr, foto, leer
 
 async def prueba(g, c, PORT, VW, VH):
-    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,now,stage,R,crew,S,T:THREE,fwd,giro,turn,parar,acto,sonando,ac,pan,mira,bosque});", 1)
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({actuar,head,dolly,hands,panel,now,stage,R,crew,S,T:THREE,fwd,giro,turn,parar,acto,sonando,ac,pan,mira,bosque});", 1)
     await g.route('**/3s/criaturas/?bosque', lambda r: r.fulfill(body=html, content_type='text/html'))
     J = g.evaluate; W = g.wait_for_timeout; res = []
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
@@ -36,7 +36,7 @@ async def prueba(g, c, PORT, VW, VH):
     await apunta('controller'); await btn(1, 100); await btn(0, 250); ok('apretar un instante la hace saludar', await J(HOLA) and await J("dbg().sonando.length==3")); await W(700); await g.screenshot(path=foto('bq4.png')); await J("dbg().parar()")
     OIDO = "(a)=>new Promise(ok=>{const D=dbg(),x=D.ac,q=new D.T.Quaternion().setFromAxisAngle(new D.T.Vector3(0,1,0),a);xrd.quaternion.set(q.x,q.y,q.z,q.w);const s=x.createChannelSplitter(2),A=[0,1].map(i=>{const n=x.createAnalyser();s.connect(n,i);return n});D.pan.connect(s);const E=[0,0],b=new Float32Array(2048),t0=performance.now();setTimeout(function m(){A.forEach((n,i)=>{n.getFloatTimeDomainData(b);for(const v of b)E[i]+=v*v});performance.now()-t0<2200?setTimeout(m,30):(D.pan.disconnect(s),ok(E))},400)})"
     L = []
-    for a in (1.4, -1.4): await J("document.getElementById('act').click()"); L.append(await J(OIDO, a))
+    for a in (1.4, -1.4): await J("dbg().actuar()"); L.append(await J(OIDO, a))
     ok('el sonido sale desde ella', L[0][1] > L[0][0] * 1.4 and L[1][0] > L[1][1] * 1.4, [[round(v, 1) for v in l] for l in L]); await J("dbg().parar()"); await lugar(0, 12.5); await W(800)
     ok('apuntar a Cambiar', await apunta('controller', panel='swap')); await g.screenshot(path=foto('bq5.png')); await btn(1); await btn(0, 900); ok('cambia a la rosada', await J("dbg().now") == 'rosada'); await J("()=>{xrd.quaternion.set(.14,0,0,.99)}"); await W(700); await g.screenshot(path=foto('bq6.png'))
     i = await J("[dbg().R.info.render.triangles,dbg().R.info.render.calls]"); ok('peso razonable con los dos ojos', i[0] < 850000 and i[1] < 200, i); await J("dbg().parar()")

@@ -91,7 +91,7 @@ function crear(S){
    P.push(Math.sin(a)*r,-3,Math.cos(a)*r,Math.sin(a)*r,y,Math.cos(a)*r);b.copy(a0).multiplyScalar(.95);K.push(b.r,b.g,b.b,a0.r,a0.g,a0.b);if(j<n){const p=v0+j*2;I.push(p,p+2,p+1,p+1,p+2,p+3)}}}
   S.add(new T.Mesh(geo(P,null,K,I),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))}
  // siembra
- const arboles=[];function siembra(L,g,m,out,cast=false){if(!L.length)return;const I=new T.InstancedMesh(g,m,L.length),O=out&&new T.InstancedMesh(g,out,L.length);
+ const arboles=[],matas=[];function siembra(L,g,m,out,cast=false){if(!L.length)return;const I=new T.InstancedMesh(g,m,L.length),O=out&&new T.InstancedMesh(g,out,L.length);
   L.forEach((t,i)=>{const e=M4(t.x,alt(t.x,t.z)-(t.h||0),t.z,0,t.ry,0,t.s);I.setMatrixAt(i,e);if(O)O.setMatrixAt(i,e);if(t.c)I.setColorAt(i,t.c)});I.castShadow=cast;I.receiveShadow=true;for(const o of[I,O])if(o){o.frustumCulled=false;S.add(o)}}
  const pal=['#5fae6e','#7fc262','#a9cf5a','#4f9d7c','#6fb35a','#c9cf55','#3f9080','#8fc970','#e6c255'].map(col);
  {const r=rng(20261),tipos=[[1,4,.27],[3,3,.3],[4,'redondo',.38],[5,'ancho',.4],[6,'alto',.19]],hacer=(t,lejos)=>typeof t[1]==='number'?pino(t[0],lejos?3:t[1],t[2],lejos?7:10):copa(t[0],t[1],lejos?6:8,lejos?4:6),A=tipos.map(()=>[]),F=tipos.map(()=>[]);
@@ -100,7 +100,7 @@ function crear(S){
   for(let g=0;arboles.length<95&&g<6000;g++){const a=r()*6.283,rr=arboles.length<50?22+r()*7:27+r()*13,x=Math.sin(a)*rr,z=Math.cos(a)*rr,k=Math.floor(r()*5),s=(rr<27?4+r()*2.4:5.6+r()*3.6)*(k===4?1.15:1),rad=tipos[k][2]*s;if(rr-rad<BORDE+1.2||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<(t.r+rad)*.85))continue;pon(x,z,k,s)}
   for(let i=0;i<170;i++){const a=r()*6.283,rr=44+r()*22;F[Math.floor(r()*5)].push({x:Math.sin(a)*rr,z:Math.cos(a)*rr,s:6.5+r()*4.5,ry:r()*6.28,h:.3,c:pal[Math.floor(r()*pal.length)]})}
   tipos.forEach((t,i)=>{siembra(A[i],hacer(t),toon(.012),linea(.012,.0085),true);siembra(F[i],hacer(t,true),toon(0))})}
- {const r=rng(77),V=['#7fc262','#a9cf5a','#5fae6e','#4f9d7c','#c9cf55'],gen=(n,r0,r1,smin,smax,rad,cs,den=0,h=0)=>{const L=[];for(let g=0;L.length<n&&g<n*40;g++){const a=r()*6.283,rr=r0+(r1-r0)*Math.pow(r(),.7),x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=smin+(smax-smin)*r();if(den&&vn(x*.35+den,z*.35)<.48||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<t.r*.5+rad*s*.6))continue;L.push({x,z,s,ry:r()*6.28,h:h*s,c:cs?col(cs[Math.floor(r()*cs.length)]):null})}return L};
+ {const r=rng(77),V=['#7fc262','#a9cf5a','#5fae6e','#4f9d7c','#c9cf55'],gen=(n,r0,r1,smin,smax,rad,cs,den=0,h=0)=>{const L=[];for(let g=0;L.length<n&&g<n*40;g++){const a=r()*6.283,rr=r0+(r1-r0)*Math.pow(r(),.7),x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=smin+(smax-smin)*r();if(den&&vn(x*.35+den,z*.35)<.48||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<t.r*.5+rad*s*.6))continue;if(rad>.4)matas.push({x,z,r:rad*s});L.push({x,z,s,ry:r()*6.28,h:h*s,c:cs?col(cs[Math.floor(r()*cs.length)]):null})}return L};
   siembra(gen(52,20,42,.7,1.5,.9,V),arbusto(1),toon(.004),linea(.004,.016));siembra(gen(16,8,18,.35,.6,.9,V),arbusto(2),toon(.004),linea(.004,.02));siembra(gen(90,7.5,32,.6,1.1,1,['#9fd06a','#6fbf6a','#c4d85f']),helecho(3),toon(.02,{side:T.DoubleSide}));
   siembra(gen(34,8,36,.25,1.1,1),roca(1),toon(0),linea(0,.02));siembra(gen(45,6,28,.3,.75,.46,null,3),hongo('#f0603f'),toon(0),linea(0,.03));siembra(gen(35,6,28,.25,.6,.46,null,15),hongo('#f2a33a'),toon(0),linea(0,.03));
   siembra([...gen(100,5.5,28,.4,.65,.2,['#fff4dd'],22),...gen(85,5.5,28,.4,.65,.2,['#ff9d86'],41),...gen(70,5.5,28,.4,.7,.2,['#b9a2ee'],60)],flor(),toon(.05));
@@ -125,9 +125,11 @@ function crear(S){
  // contorno dorado del lado del sol, como en el video
  const brillo=c=>c.traverse(o=>{if(!o.isMesh||!o.material.isMeshToonMaterial)return;const f=o.material.onBeforeCompile;o.material.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 nn=normalize(vNormal);float fr=1.-abs(dot(nn,normalize(vViewPosition)));vec3 l=normalize(mat3(viewMatrix)*${SUNV}),up=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));
  float bl=smoothstep(-.15,.7,dot(nn,l))*smoothstep(.2,-.6,l.z),b2=smoothstep(.0,.8,dot(nn,up))*.35;outgoingLight+=${glc('#ffdf95')}*(diffuseColor.rgb*.75+.25)*(smoothstep(.45,.85,fr)*bl*1.7+smoothstep(.55,.9,fr)*b2);}\n#include <opaque_fragment>`)}});
+ // metros libres alrededor de un punto, contando árboles, arbustos, piedras y hongos
+ const hueco=(x,z)=>{let m=9;for(const L of[chicos,matas])for(const t of L)m=Math.min(m,Math.hypot(t.x-x,t.z-z)-t.r);return m};
  // piezas para el juego de las bellotas
  const conBorde=(g,l)=>{const o=new T.Group(),m=new T.Mesh(g,new T.MeshToonMaterial({vertexColors:true,gradientMap:tonos}));m.castShadow=true;o.add(m,new T.Mesh(g,linea(0,l)));return o};let gb;
  const bellota=r=>{gb??=une([{g:torno([[.001,-1.15],[.12,-1],[.5,-.72],[.72,-.25],[.74,.12],[0,.2]],14),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.08],[.86,.34],[.55,.62],[.12,.74],[.1,1.02],[0,1.04]],14),a:'#5f2f26',b:'#9a583c'}].map(l=>({...l,m:M4(0,0,0,0,0,0,r)})));return conBorde(gb,r*.07)};
  const tronco=()=>{const L=[{g:new T.CylinderGeometry(.33,.42,.8,14).translate(0,.4,0),a:'#5b3a2c',b:'#9a6a45'},{g:new T.CylinderGeometry(.29,.29,.02,14).translate(0,.81,0),a:'#e8c993'}],s=.105;for(const[x,z,y]of[[-.13,.06,0],[.11,.1,0],[.0,-.12,0],[.2,-.08,0],[-.2,-.1,0],[0,.02,.13]])for(const l of[{g:torno([[.001,-1.1],[.5,-.7],[.72,-.2],[.72,.1],[0,.2]],8),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.1],[.6,.6],[0,.75]],8),a:'#5f2f26',b:'#9a583c'}])L.push({...l,m:M4(x,.9+y,z,-1.2+x*3,x*9,z*4,s)});return conBorde(une(L),.012)};
- return{alt,tick,libre,brillo,sun,arboles,bellota,tronco}}
+ return{alt,tick,libre,brillo,sun,arboles,hueco,bellota,tronco}}
 return{crear,ESC,CLARO,BORDE}})();
