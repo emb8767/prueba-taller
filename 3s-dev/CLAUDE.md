@@ -23,7 +23,7 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Ventana con seguimiento de cara (celular) | Confirmado por el usuario |
 | Agarrar y lanzar cubos, celular y Quest | Confirmado por el usuario en los dos |
 | Ronda de 60 s con puntos, récord, sonido y Salir en VR | Confirmado por el usuario en el Quest |
-| Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. **Falta su aprobación del parecido** |
+| Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
 | Criaturas, etapas 2 y 3 | Sin empezar (abajo) |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Código en `3s-dev/video/`. Falta la opinión del usuario |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
@@ -69,6 +69,7 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Cada parte tiene su pivote y se puede animar: `criatura.userData.partes.cola.rotation.y = .3`.
   Verde: `cuerpo, brazo_i, brazo_d, cola, cabeza (oreja_*, cuerno_*, ojo_*, nariz), bellota (capucha)`. Rosada: `cuerpo, brazo_*, pata_*, colita, brote, ojo_*`.
 - En pantalla, la ventana gira alrededor de la criatura (`orb`), y se ocultan las paredes que quedan del lado de la cámara. En VR el jugador se mueve con `dolly`.
+- En VR se gira a la criatura con la mano (`giro`, `tomar`, `soltar`, `girar`): apuntarle, mantener gatillo, agarre o pellizco, y mover la mano. Falta que el usuario lo confirme en el Quest. En la etapa 3, un toque corto queda libre para el saludo.
 
 ## Errores ya resueltos (no los repitas)
 

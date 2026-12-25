@@ -47,7 +47,7 @@ async def prueba(g, c, PORT, VW=412, VH=892):
         await g.wait_for_timeout(1500)
         if not await J("document.getElementById('enter').disabled"): break
       await g.click('#enter'); await g.wait_for_timeout(2500); s=await J("document.getElementById('stat').textContent"); ok('con la cámara',('fps' in s) and await J("dbg().mode")=='cam',s)
-      a=await J("dbg().C.position.x"); await J("dbg().goal.x=0"); await g.screenshot(path=foto(f'x{TAG}_c.png'))
+      a=await J("dbg().orb.yaw"); await drag(-VW*.3,0); d=await J("dbg().orb.yaw")-a; ok('con la cámara también se gira arrastrando',1.2<d<2.2,round(d,2)); a=await J("dbg().C.position.x"); await J("dbg().goal.x=0"); await g.screenshot(path=foto(f'x{TAG}_c.png'))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
 
 if __name__ == '__main__': correr(prueba, 'cel')
