@@ -101,6 +101,9 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - En pantalla usa su propia cámara (`enBosque`), baja y dentro del claro; no la ventana del cuarto.
 - En VR la sombra se rehace un cuadro sí y otro no.
 
+### Tono de los sonidos
+El usuario pidió quitar los sonidos agudos porque molestan. Los de las criaturas se bajaron de tono sin cambiar su duración (`rubberband` de ffmpeg: verde y saludo .66, rosada .58, fanfarria .72, y menos brillo sobre 2200 Hz); los originales siguen en `referencias/audio/`. En el juego, `beep()` baja a .6 los tonos de más de 300 Hz. Los sonidos nuevos, también graves y suaves.
+
 ## Errores ya resueltos (no los repitas)
 
 - **`@mediapipe/face_mesh` en GPU** daba `NaN` en el teléfono del usuario. Se usa `tasks-vision` con `delegate: 'CPU'`. Valida cada medida con `Number.isFinite`.
