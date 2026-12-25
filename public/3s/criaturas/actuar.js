@@ -34,7 +34,7 @@ function pose(c,T,u,calma,s=null,mira=null){const{nombre,partes:p,cara}=c.userDa
   p.bellota.position.copy(v);p.bellota.rotation.z=-.22*alza;
  }else{
   const baile=m*dura(0,.12,1.6,1.7,u),paso=baile*sin(u/.84*2*PI),vuelta=m*ir(1.72,2.5,u),fiesta=m*dura(3.7,3.9,4.7,5.1,u),mece=fiesta*sin((u-3.7)*7),arriba=dura(.05,.35,fin-.6,fin-.1,u);
-  y=baile*abs(sin(u/.84*2*PI))*.085+m*(brinco(s,.12,.36,.07)+brinco(u,1.74,.74,.10)+brinco(u,3,.72,.27));sq=m*(-.05*golpe(u,1.68,.07)-.05*golpe(u,2.55,.07)-.13*golpe(u,2.9,.1)+.05*golpe(u,3.25,.16)-.12*golpe(u,3.8,.09));
+  cara.boca.value=on?1:0;y=baile*abs(sin(u/.84*2*PI))*.085+m*(brinco(s,.12,.36,.07)+brinco(u,1.74,.74,.10)+brinco(u,3,.72,.27));sq=m*(-.05*golpe(u,1.68,.07)-.05*golpe(u,2.55,.07)-.13*golpe(u,2.9,.1)+.05*golpe(u,3.25,.16)-.12*golpe(u,3.8,.09));
   rz=.13*paso+.09*mece+.07*hola;y+=abs(sin(rz))*.15;x=-.03*paso;ry=2*PI*vuelta+.75*my;
   const aire=m*golpe(u,3.35,.24),pie=paso+mece*.6;
   for(const[n,s]of[['pata_i',-1],['pata_d',1]]){const k=max(0,s*pie);p[n].rotation.x=-.75*k-.35*aire;p[n].position.y+=.035*k;p[n].position.z+=.05*k}
@@ -51,4 +51,4 @@ function estrellas(){const N=30,s=new T3.Shape();for(let i=0;i<10;i++){const a=i
 /* foto de la pose actual, para pasar suave de un movimiento a otro si la tocan a la mitad */
 const todo=c=>[c,...Object.values(c.userData.partes)],foto=c=>todo(c).map(o=>[o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
 const mezcla=(c,f,k)=>todo(c).forEach((o,i)=>{o.position.lerp(f[i][0],1-k);o.quaternion.slerp(f[i][1],1-k);o.scale.lerp(f[i][2],1-k)});
-return{pose,estrellas,foto,mezcla,ir,TIEMPOS,HOLA}})();
+return{MANOI,haciaH,pose,estrellas,foto,mezcla,ir,TIEMPOS,HOLA}})();

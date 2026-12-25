@@ -56,7 +56,7 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <label for="gain"><span>Intensidad: <b id="gainv"></b></span><input id="gain" type="range" min="0.5" max="3" step="0.1"></label>
 <label for="inch"><span>Tamaño real de la pantalla: <b id="inchv"></b></span><input id="inch" type="range" min="4" max="50" step="0.1"></label>
 </div>
-<div id="row"><button id="again" hidden>Revisar cámara</button><button class="go" id="swap">Cambiar</button><button class="go" id="play" hidden>Dar bellotas</button><button id="spin" aria-pressed="false">Girar</button><button id="snd" aria-pressed="true">Silenciar</button><button id="center">Centrar</button><button id="tune" aria-expanded="false">Ajustes</button><button id="full">Ampliar</button><button id="stop">Salir</button></div>
+<div id="row"><button id="again" hidden>Revisar cámara</button><button class="go" id="swap">Cambiar</button><button class="go" id="play" hidden>Tabla 1</button><button class="go" id="play2" hidden>Tabla 2</button><button id="spin" aria-pressed="false">Girar</button><button id="snd" aria-pressed="true">Silenciar</button><button id="center">Centrar</button><button id="tune" aria-expanded="false">Ajustes</button><button id="full">Ampliar</button><button id="stop">Salir</button></div>
 </div>
 <script src="../three.min.js"></script>
 <script src="criaturas.js"></script>
@@ -116,7 +116,7 @@ if(!BOSQUE){const k=document.createElement('canvas');k.width=k.height=128;const 
 
 /* ---------- criaturas ---------- */
 const TONO={verde:['#f4775c','#e2553c','#ea6349','#ee6349'],rosada:['#3a9c96','#2a8582','#318f8b','#2f8f8b']};   // las paredes cambian para que cada una resalte
-const names=['verde','rosada'],crew={},stage=new T.Group();stage.position.y=BASE;S.add(stage);let now='verde',pop=1,spin=false,turn=0;
+const names=['verde','rosada'],crew={},stage=new T.Group();stage.position.y=BASE;S.add(stage);let now='verde',pop=1,spin=false,turn=0;if(BOSQUE&&!opt.tabla2)now='rosada';
 paint.forEach((m,i)=>{m.color.set(TONO[now][i]);m.to=new T.Color(TONO[now][i])});
 const ready=Criaturas.cargar(document.baseURI).then(k=>{for(const n of names){const c=k.crear(n,BOSQUE?.0053:undefined);c.traverse(o=>{if(o.isMesh)o.receiveShadow=false});bosque?.brillo(c);c.visible=n===now;crew[n]=c;stage.add(c)}say('')}).catch(e=>{console.warn(e);say('No pude cargar las criaturas. Revisa tu conexión y recarga la página.')});
 const giro={h:null,v:0};                               // VR: qué mano tiene agarrada a la criatura y con qué impulso gira
@@ -151,15 +151,20 @@ function buscar(dt){const o=VR?head:C.position,ojos=BASE+(now==='verde'?.68:.66)
  if(!Number.isFinite(yaw+pit))return;mira.yaw+=(Math.max(-tope,Math.min(tope,yaw))-mira.yaw)*k;mira.pit+=(Math.max(BOSQUE?-.75:-.5,Math.min(.5,pit))-mira.pit)*k;mira.k+=(caso*actua-mira.k)*k}
 // tonos del juego: graves y suaves. Los de la mano suenan cerca; los de la criatura salen de ella
 let cerca=null;function tono(f,f2,d,w=0,vol=.2,tipo='sine',lejos=true){if(!ac||ac.state!=='running'||opt.snd===false)return;cerca??=(()=>{const g=ac.createGain();g.connect(ac.destination);return g})();const t=ac.currentTime+w,x=ac.createOscillator(),g=ac.createGain();x.type=tipo;x.frequency.setValueAtTime(f,t);x.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(g);g.connect(lejos?sale:cerca);x.start(t);x.stop(t+d+.02)}
-function suena(q,n=1){if(q==='toma')tono(230,320,.09,0,.12,'triangle',false);else if(q==='lanza')tono(300,130,.22,0,.10,'sine',false);else if(q==='rebota')tono(170,85,.16,0,.3);else if(q==='avisa'){tono(150,200,.16,0,.3,'triangle');tono(165,225,.2,.2,.3,'triangle')}else if(q==='no'){tono(190,150,.14,0,.32,'triangle');tono(160,115,.2,.17,.32,'triangle')}else if(q==='nivel')[196,247,294].forEach((f,i)=>tono(f,f,.3,.45+i*.14,.2,'triangle',false));
+function suena(q,n=1){if(q==='toma')tono(230,320,.09,0,.12,'triangle',false);else if(q==='lanza')tono(300,130,.22,0,.10,'sine',false);else if(q==='rebota')tono(170,85,.16,0,.3);else if(q==='avisa'){tono(150,200,.16,0,.3,'triangle');tono(165,225,.2,.2,.3,'triangle')}else if(q==='no'){tono(190,150,.14,0,.32,'triangle');tono(160,115,.2,.17,.32,'triangle')}else if(q==='mano')tono(130,175,.28,.05,.3,'triangle');else if(q==='atrapa'){tono(120,80,.12,0,.5);tono(175,175,.16,.16,.3,'triangle');tono(220,220,.26,.34,.3,'triangle')}else if(q==='nivel')[196,247,294].forEach((f,i)=>tono(f,f,.3,.45+i*.14,.2,'triangle',false));
  else{for(let i=0;i<3;i++)tono(210-20*i,95,.10,i*.2,.42,'triangle');const e=[262,294,330][(n-1)%3];tono(e,e,.28,.1,.22,'triangle');tono(e*1.5,e*1.5,.4,.24,.2,'triangle')}}
 const juego=BOSQUE?Bellotas.crear({S,bosque,suena,aviso:J=>{if(mode==='touch'||mode==='cam')status()}}):null;
-if(juego)juego.fiesta=()=>{const id=acto.id+1;setTimeout(async()=>{if(!juego.on)return;parar();acto.id=id+1;acto.hola=0;acto.de=null;acto.t0=performance.now()/1000-1.95/LENTO;const o=await oidos;if(!o||!ac||acto.t0==null)return;const s=ac.createBufferSource();s.buffer=o.fanfarria;s.connect(sale);s.start();sonando.push(s)},950)};
-function jugar(si){if(!juego||si===juego.on)return;if(si&&now!=='verde')swap();if(si){parar();setSpin(false);giro.h=null;giro.v=0;if(VR){const r=Math.hypot(head.x,head.z)||1,k=9/r;v1.set(head.x*k,0,head.z*k);bosque.libre(v1);dolly.position.x+=v1.x-head.x;dolly.position.z+=v1.z-head.z;head.x=v1.x;head.z=v1.z}juego.empezar(VR?head:C.position,VR);sonido();salida();tocar(true)}else{juego.parar();tocar(false);for(const h of hands)h.bell=null}
- for(const b of['swap','spin','tune','full'])$(b).hidden=si||b==='full'&&!document.fullscreenEnabled;$('play').textContent=si?'Terminar':'Dar bellotas';if(!VR&&si)show();if(si)$('set').hidden=true;if(!VR)status()}
+if(juego)juego.fiesta=()=>{const id=acto.id+1;setTimeout(async()=>{if(!juego.on)return;parar();acto.id=id+1;acto.hola=0;acto.de=null;acto.t0=performance.now()/1000-(Actuar.TIEMPOS[now].salto-.25)/LENTO;const o=await oidos;if(!o||!ac||acto.t0==null)return;const s=ac.createBufferSource();s.buffer=o.fanfarria;s.connect(sale);s.start();sonando.push(s)},950)};
+// al llegar a META: fiesta; de la tabla 1 se pasa sola a la 2, y la 2 queda guardada en el aparato
+const otra=()=>juego.on&&juego.tabla===2?1:2,nombre2=n=>'Tabla '+n+(n===2&&!opt.tabla2?' cerrada':'');let cerrado=0;
+if(juego)juego.gana=n=>{juego.fiesta();const id=++partida;setTimeout(()=>{if(id!==partida||!juego.on)return;if(n===1){opt.tabla2=true;keepOpt();jugar(2,true)}else juego.fiesta()},n===1?5200:4300);if(n===1){opt.tabla2=true;keepOpt()}};
+let partida=0;
+function elige(n){if(n===2&&!opt.tabla2){cerrado=performance.now()+2600;setTimeout(()=>{if(!VR)status()},2700);if(!VR)status();return}jugar(n)}
+function jugar(si,sigue=false){if(!juego||!si&&!juego.on||si&&!crew.verde)return;partida++;if(si&&juego.on)jugar(0);if(si){const quien=si===1?'rosada':'verde';if(now!==quien)swap();parar();const o=VR?head:C.position;turn=Math.atan2(o.x,o.z);setSpin(false);giro.h=null;giro.v=0;if(VR&&!sigue){const r=Math.hypot(head.x,head.z)||1,k=9/r;v1.set(head.x*k,0,head.z*k);bosque.libre(v1);dolly.position.x+=v1.x-head.x;dolly.position.z+=v1.z-head.z;head.x=v1.x;head.z=v1.z}juego.empezar(VR?head:C.position,VR,si);sonido();salida();tocar(true)}else{juego.parar();tocar(false);for(const h of hands)h.bell=null}
+ for(const b of['swap','play2','spin','tune','full'])$(b).hidden=!!si||b==='swap'||b==='full'&&!document.fullscreenEnabled;$('play').textContent=si?'Terminar':'Tabla 1';$('play2').textContent=nombre2(2);if(!VR&&si)show();if(si)$('set').hidden=true;if(!VR)status()}
 function mudo(){opt.snd=opt.snd===false;keepOpt();sonido()}
-function vive(t,dt){const c=crew[now];if(!c)return;buscar(dt);let u=acto.t0==null?null:(t-acto.t0)*LENTO-acto.hola;const s=u!=null&&acto.hola&&u<0&&u>=-acto.hola?u+acto.hola:null;if(u!=null&&u>=Actuar.TIEMPOS[now].fin)u=acto.t0=null;Actuar.pose(c,t*LENTO,u,calm,s,juego?.on?juego.cabeza(mira,dt,t):mira);if(juego?.on){juego.gesto(c,t);const o=VR?head:C.position;turn=juego.gira(turn,Math.atan2(o.x,o.z),dt);juego.tick(t,dt,c,C,VR)}if(acto.de){const k=(t-acto.t1)/.2;if(k>=1||acto.quien!==now)acto.de=null;else Actuar.mezcla(c,acto.de,Actuar.ir(0,1,k))}chispas.pon(u==null||calm?null:u-Actuar.TIEMPOS[now].salto)}
-function swap(){if(!crew.verde)return;if(juego?.on)jugar(false);now=names[(names.indexOf(now)+1)%names.length];for(const n of names)crew[n].visible=n===now;pop=calm?1:0;turn=giro.v=0;stage.rotation.y=0;paint.forEach((m,i)=>m.to.set(TONO[now][i]));if(VR||mode==='touch'||mode==='cam')actuar(.35)}
+function vive(t,dt){const c=crew[now];if(!c)return;buscar(dt);let u=acto.t0==null?null:(t-acto.t0)*LENTO-acto.hola;const s=u!=null&&acto.hola&&u<0&&u>=-acto.hola?u+acto.hola:null;if(u!=null&&u>=Actuar.TIEMPOS[now].fin)u=acto.t0=null;Actuar.pose(c,t*LENTO,u,calm,s,juego?.on?juego.cabeza(mira,dt,t):mira);if(juego?.on){juego.gesto(c,t);const o=VR?head:C.position;turn=juego.gira(turn,Math.atan2(o.x,o.z),dt);juego.tick(t,dt,c,C,VR)}else c.userData.cara.cierra.value=0;if(acto.de){const k=(t-acto.t1)/.2;if(k>=1||acto.quien!==now)acto.de=null;else Actuar.mezcla(c,acto.de,Actuar.ir(0,1,k))}chispas.pon(u==null||calm?null:u-Actuar.TIEMPOS[now].salto)}
+function swap(){if(!crew.verde)return;if(juego?.on)jugar(0);now=names[(names.indexOf(now)+1)%names.length];for(const n of names)crew[n].visible=n===now;pop=calm?1:0;turn=giro.v=0;stage.rotation.y=0;paint.forEach((m,i)=>m.to.set(TONO[now][i]));if(VR||mode==='touch'||mode==='cam')actuar(.35)}
 function setSpin(v){spin=v;$('spin').setAttribute('aria-pressed',v);$('spin').textContent=v?'Parar':'Girar'}
 
 /* ---------- pantalla: una ventana que da vueltas alrededor de la criatura ---------- */
@@ -272,20 +277,20 @@ async function track(id){let n=0,t0=performance.now(),tl=0,vt=-1,err=0;
   if(t-t0>1000){fps=Math.round(n*1000/(t-t0));n=0;t0=t;if(mode==='cam')status()}
   await new Promise(r=>setTimeout(r))}}
 function stopCam(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;good=0}
-function openCheck(){jugar(false);mode='check';goal.x=goal.y=0;goal.z=restZ;tried=0;good=0;since=performance.now();$('enter').disabled=true;$('card').hidden=$('bar').hidden=$('set').hidden=true;$('check').hidden=false}
-function home(){stopCam();jugar(false);parar();mode='demo';goal.z=restZ;$('bar').hidden=$('set').hidden=$('check').hidden=true;$('card').hidden=false}
+function openCheck(){jugar(0);mode='check';goal.x=goal.y=0;goal.z=restZ;tried=0;good=0;since=performance.now();$('enter').disabled=true;$('card').hidden=$('bar').hidden=$('set').hidden=true;$('check').hidden=false}
+function home(){stopCam();jugar(0);parar();mode='demo';goal.z=restZ;$('bar').hidden=$('set').hidden=$('check').hidden=true;$('card').hidden=false}
 
 
 /* ---------- controles ---------- */
 function status(){const ok=performance.now()/1000-seen<1.2;
- $('stat').textContent=juego?.on&&(mode==='touch'||ok)?(juego.comidas?`Nivel ${juego.nivel} · ${juego.comidas} ${juego.comidas===1?'bellota':'bellotas'}. ${['','Lánzala cuando abra la boca','Fíjate hacia dónde mueve la cabeza','Arrastra para rodearla y quedar frente a su boca'][juego.nivel]}`:'Desliza la bellota hacia su boca cuando la abra'):mode==='cam'?(ok?`Mueve la cabeza o arrastra. Tócala para saludarla · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Tócala para saludarla. Arrastra para rodearla, pellizca para acercarte';
+ $('stat').textContent=performance.now()<cerrado?'Primero pasa la Tabla 1: 15 puntos con la rosada':juego?.on&&(mode==='touch'||ok)?(juego.fin?(juego.tabla===1?'¡Pasaste la Tabla 1! Ahí viene la verde':'¡Ganaste! Pasaste las dos tablas'):juego.dicho?`¡La atrapó! Pierdes 1 punto: ${juego.comidas} de ${juego.META}. Espera a que baje la mano`:juego.comidas?`Tabla ${juego.tabla} · Nivel ${juego.nivel} · ${juego.comidas} de ${juego.META}. ${juego.tabla===2&&juego.nivel===1?'Si levanta la mano, espera':['','Lánzala cuando abra la boca','Fíjate hacia dónde mueve la boca','Arrastra y ponte frente a su boca'][juego.nivel]}`:juego.tabla===2?'Tabla 2: si levanta la mano, espera a que la baje':'Desliza la bellota hacia su boca cuando la abra'):mode==='cam'?(ok?`Mueve la cabeza o arrastra. Tócala para saludarla · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Tócala para saludarla. Arrastra para rodearla, pellizca para acercarte';
  $('again').hidden=mode!=='cam'||ok;$('center').hidden=mode!=='cam';if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!juego?.on&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
 function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');status();show();sonido();actuar(.6)}
 $('cam').onclick=startCam;$('touch').onclick=()=>enter('touch');
 $('stop').onclick=$('quit').onclick=home;$('again').onclick=openCheck;
 $('enter').onclick=()=>{bias=null;pool=[];$('check').hidden=true;enter('cam')};
-$('swap').onclick=()=>{swap();show()};if(BOSQUE){$('play').hidden=false;$('play').onclick=()=>{jugar(!juego.on);show()}}$('snd').onclick=()=>{mudo();show()};volumen();$('spin').onclick=()=>{setSpin(!spin);show()};
+$('swap').onclick=()=>{swap();show()};if(BOSQUE){$('swap').hidden=true;$('play').hidden=$('play2').hidden=false;$('play2').textContent=nombre2(2);$('play').onclick=()=>{juego.on?jugar(0):elige(1);show()};$('play2').onclick=()=>{elige(2);show()}}$('snd').onclick=()=>{mudo();show()};volumen();$('spin').onclick=()=>{setSpin(!spin);show()};
 $('center').onclick=()=>{bias=null;pool=[];goal.x=goal.y=0;turn=0;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});show()};
 $('tune').onclick=()=>{$('set').hidden=!$('set').hidden;$('tune').setAttribute('aria-expanded',!$('set').hidden);show()};
 $('full').onclick=()=>{const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?.())?.catch(()=>{$('stat').textContent='Pantalla completa no disponible aquí'})};
@@ -323,7 +328,7 @@ function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip
 function makePanel(){const p=new T.Group();S.add(p);const mk=(y,txt,bg,fg,act)=>{const c=document.createElement('canvas');c.width=460;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(.40,.13),mat('#fff',BOSQUE?{map:t,emissiveMap:t}:{map:t}));m.position.set(0,y,.021);const b=new T.Mesh(new T.BoxGeometry(.42,.15,.04),mat('#0b3440'));b.position.y=y;p.add(b,m);m.userData.act=act;
   m.label=s=>{if(m.was===s)return;m.was=s;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,460,150);g.fillStyle=fg;g.font=`600 ${s.length>10?60:76}px Outfit,sans-serif`;g.textAlign='center';g.fillText(s,230,101);t.needsUpdate=true};m.label(txt);btns.push(m);return m};
- if(BOSQUE)p.play=mk(.51,'Dar bellotas','#8fd06a','#0b3440',()=>jugar(!juego.on));p.swap=mk(.34,'Cambiar','#ffc531','#0b3440',swap);p.spin=mk(.17,'Girar','#fff6e6','#0b3440',()=>{if(!juego?.on)setSpin(!spin)});p.snd=mk(0,'Silenciar','#fff6e6','#0b3440',mudo);p.out=mk(-.17,'Salir','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
+ if(BOSQUE){p.play=mk(.51,'Tabla 1','#8fd06a','#0b3440',()=>juego.on?jugar(0):elige(1));p.play2=mk(.34,'Tabla 2','#ffc531','#0b3440',()=>elige(otra()))}else p.swap=mk(.34,'Cambiar','#ffc531','#0b3440',swap);p.spin=mk(.17,'Girar','#fff6e6','#0b3440',()=>{if(juego?.on)haciaFrente();else setSpin(!spin)});if(BOSQUE)p.modo=mk(-.17,'Giro: saltos','#fff6e6','#0b3440',()=>{opt.suave=!opt.suave;keepOpt()});p.snd=mk(0,'Silenciar','#fff6e6','#0b3440',mudo);p.out=mk(BOSQUE?-.34:-.17,'Salir','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
 function headAt(){const f=R.xr.getFrame?.(),p=f?.getViewerPose(R.xr.getReferenceSpace());if(!p)return false;const o=p.transform;dolly.updateMatrixWorld(true);head.set(o.position.x,o.position.y,o.position.z).applyMatrix4(dolly.matrixWorld);q1.set(o.orientation.x,o.orientation.y,o.orientation.z,o.orientation.w);fwd.set(0,0,-1).applyQuaternion(q1).applyQuaternion(dolly.quaternion).setY(0);if(fwd.lengthSq()<1e-6)fwd.set(0,0,-1);fwd.normalize();return true}
 /* girar la criatura con la mano: se apunta, se mantiene apretado y se mueve la mano a los lados.
    Se mide respecto a dolly, para que caminar o girar con las palancas no la mueva */
@@ -339,16 +344,29 @@ function girar(dt){const h=giro.h;if(h){const x=punto(h,v2).dot(giro.lado),d=Mat
  giro.v=Math.max(-7,Math.min(7,giro.v));stage.rotation.y=turn}
 const LEJOS=M-.35,dead=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85;
 function solid(){if(BOSQUE){v1.copy(head);bosque.libre(v1);dolly.position.x+=v1.x-head.x;dolly.position.z+=v1.z-head.z;head.x=v1.x;head.z=v1.z;const y=bosque.alt(head.x,head.z);head.y+=y-dolly.position.y;dolly.position.y=y;return}let x=Math.max(-LEJOS,Math.min(LEJOS,head.x)),z=Math.max(-LEJOS,Math.min(LEJOS,head.z)),r=Math.hypot(x,z);if(r<CERCA){if(r<1e-3){x=0;z=CERCA}else{x*=CERCA/r;z*=CERCA/r}}dolly.position.x+=x-head.x;dolly.position.z+=z-head.z;head.x=x;head.z=z}   // no se atraviesa la criatura ni las paredes
+// comodidad en VR, según las guías de Meta: velocidad fija sin acelerar, bordes oscuros al moverse, giros a saltos y parpadeo corto en cada salto
+const ANDAR=1.4,TROTAR=2.8,SALTO=Math.PI/6,velo={k:0,t:0,mueve:false};
+velo.m=new T.Mesh(new T.SphereGeometry(.4,24,16),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{k:{value:0},t:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform float k,t;void main(){float a=degrees(acos(clamp(-normalize(d).z,-1.,1.)));gl_FragColor=vec4(.02,.07,.09,max(t,.80*k*smoothstep(33.,50.,a)));}'}));
+velo.m.renderOrder=999;velo.m.frustumCulled=false;velo.m.visible=false;C.add(velo.m);
+function velar(dt){velo.k+=((velo.mueve?1:0)-velo.k)*(1-Math.exp(-dt*14));velo.t=Math.max(0,velo.t-dt/.22);const u=velo.m.material.uniforms;u.k.value=velo.k;u.t.value=velo.t;velo.m.visible=velo.k>.01||velo.t>0;velo.mueve=false}
+const gira=a=>{v1.copy(dolly.position).sub(head).setY(0).applyAxisAngle(Y,a);const y=dolly.position.y;dolly.position.copy(head).add(v1);dolly.position.y=y;dolly.rotateY(a);fwd.applyAxisAngle(Y,a)};
+// le da la vuelta a la criatura, que está en el centro, sin cambiar la distancia; a saltos, además te la deja enfrente
+function rodea(a,salto){dolly.position.applyAxisAngle(Y,a);dolly.rotateY(a);head.applyAxisAngle(Y,a);fwd.applyAxisAngle(Y,a);if(!salto){velo.mueve=true;return}
+ velo.t=1;panel.fresh=true;const d=Math.atan2(-head.x,-head.z)-Math.atan2(fwd.x,fwd.z),e=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(e)>.6)gira(e)}
+// botón «Rodear», para quien juega con las manos: salta por el lado más corto hacia su frente
+function haciaFrente(){const d=turn-Math.atan2(head.x,head.z),e=Math.atan2(Math.sin(d),Math.cos(d));rodea(Math.sign(e||1)*Math.PI/4,true)}
 function vrTick(dt){girar(dt);if(headAt()){
   for(const h of hands){const g=h.src&&!h.src.hand&&h.src.gamepad;if(!g)continue;const ax=g.axes[2]||0,ay=g.axes[3]||0;
-   if(h.side==='left'){const mx=dead(ax),mz=dead(ay);if(mx||mz){v1.copy(fwd).multiplyScalar(-mz);v2.crossVectors(fwd,Y).multiplyScalar(mx);v1.add(v2).multiplyScalar(PASO*dt);dolly.position.add(v1);head.add(v1)}}
-   else if(Math.abs(ax)>.6){if(!snap){snap=true;const a=-Math.sign(ax)*Math.PI/6;v1.copy(dolly.position).sub(head).setY(0).applyAxisAngle(Y,a);const y=dolly.position.y;dolly.position.copy(head).add(v1);dolly.position.y=y;dolly.rotateY(a);fwd.applyAxisAngle(Y,a)}}else if(Math.abs(ax)<.3)snap=false;
-   const b=g.buttons?.[4]?.pressed;if(b&&!h.b){swap();buzz(h,.4,40)}h.b=b}
-  solid();dolly.updateMatrixWorld(true);
+   if(h.side==='left'){const mx=dead(ax),mz=dead(ay);if((mx||mz)&&BOSQUE){velo.mueve=true;const n=Math.hypot(mx,mz),p=(n>.6?TROTAR:ANDAR)*dt,r=Math.hypot(head.x,head.z);
+     if(juego.on&&-(fwd.x*head.x+fwd.z*head.z)/r>.26){const a=Math.atan2(head.x,head.z)+mx/n*p/r,R2=Math.max(CERCA,r+mz/n*p);v1.set(Math.sin(a)*R2-head.x,0,Math.cos(a)*R2-head.z)}   // jugando: a los lados camina en círculo
+     else{v1.copy(fwd).multiplyScalar(-mz/n*p);v2.crossVectors(fwd,Y).multiplyScalar(mx/n*p);v1.add(v2)}dolly.position.add(v1);head.add(v1)}else if(mx||mz){v1.copy(fwd).multiplyScalar(-mz);v2.crossVectors(fwd,Y).multiplyScalar(mx);v1.add(v2).multiplyScalar(PASO*dt);dolly.position.add(v1);head.add(v1)}}
+   else if(Math.abs(ax)>.6){const s=Math.sign(ax);if(BOSQUE&&opt.suave){velo.mueve=true;if(juego.on)rodea(s*dt*SALTO);else gira(-s*dt*Math.PI/4)}else if(!snap){snap=true;if(juego?.on){rodea(s*SALTO,true);buzz(h,.4,30)}else{gira(-s*SALTO);if(BOSQUE)buzz(h,.3,25)}}}else if(Math.abs(ax)<.3)snap=false;
+   const b=g.buttons?.[4]?.pressed;if(b&&!h.b&&!BOSQUE){swap();buzz(h,.4,40)}h.b=b}
+  velar(dt);solid();dolly.updateMatrixWorld(true);
   // el panel acompaña al jugador, a su izquierda
   const r=Math.hypot(head.x,head.z);v1.set(-head.x/r,0,-head.z/r);v2.crossVectors(v1,Y);wc.copy(head).addScaledVector(v1,Math.min(.62,r-.72)).addScaledVector(v2,-.72).setY(Math.max(.8,head.y-.45));
   if(panel.fresh){panel.position.copy(wc);panel.fresh=false}else panel.position.lerp(wc,1-Math.exp(-dt*3));panel.lookAt(head)}
- panel.play?.label(juego.on?'Terminar':'Dar bellotas');panel.spin.label(spin?'Parar':'Girar');panel.snd.label(opt.snd===false?'Con sonido':'Silenciar');escucha();panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set(BOSQUE?'#8a8a8a':'#000000');
+ if(BOSQUE){panel.play.label(juego.on?'Terminar':'Tabla 1');panel.play2.label(performance.now()<cerrado?'Pasa la 1':nombre2(otra()))}panel.modo?.label(opt.suave?'Giro: suave':'Giro: saltos');panel.spin.label(juego?.on?'Rodear':spin?'Parar':'Girar');panel.snd.label(opt.snd===false?'Con sonido':'Silenciar');escucha();panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set(BOSQUE?'#8a8a8a':'#000000');
  for(const h of hands){h.over=null;h.mira=false;if(!h.src)continue;h.aim.updateMatrixWorld(true);rm.extractRotation(h.aim.matrixWorld);ray.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(rm);const q=ray.intersectObjects(btns,false)[0];h.line.scale.z=q?q.distance:1.6;h.dot.visible=!!q;if(q){h.dot.position.copy(q.point);h.over=q.object;q.object.material.emissive.set(BOSQUE?'#ffffff':'#3a3020')}
   else{const c=ray.intersectObject(blanco,false)[0];if(c){h.mira=true;h.dist=Math.max(.6,c.distance);h.line.scale.z=c.distance;h.dot.visible=true;h.dot.position.copy(c.point)}}}
  aro.visible=!juego?.on&&(!!giro.h||hands.some(h=>h.mira))}
@@ -356,7 +374,7 @@ async function enterVR(){const b=$('vr');sonido();b.disabled=true;say('');
  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});stopCam();VR=true;
   C.position.set(0,0,0);C.quaternion.identity();C.near=.05;C.far=BOSQUE?420:80;dolly.position.set(0,0,INICIO);dolly.quaternion.identity();for(const q of walls)q.w.visible=true;
   if(!hands.length){hands=[0,1].map(makeHand);panel=makePanel()}panel.fresh=true;panel.visible=true;panel.scale.setScalar(.82);for(const h of hands)h.aim.visible=h.grip.visible=true;
-  s.addEventListener('end',()=>{jugar(false);VR=false;parar();giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();home()},50)});
+  s.addEventListener('end',()=>{jugar(0);VR=velo.m.visible=false;velo.k=velo.t=0;parar();giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();home()},50)});
   R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);if(BOSQUE)R.xr.setFoveation(1);actuar(1)
  }catch(e){console.warn(e);VR=false;dolly.position.set(0,0,0);size();say('No pude entrar en VR. Detalle: '+String(e.message||e).slice(0,140))}
  b.disabled=false}

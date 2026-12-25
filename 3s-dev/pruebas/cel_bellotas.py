@@ -1,4 +1,4 @@
-"""Bellotas en el celular: lanzar con el dedo, boca abierta o cerrada, racha, niveles 1 a 3, rodearla y terminar."""
+"""Bellotas en el celular, tabla 1 (rosada): lanzar con el dedo, boca abierta o cerrada, racha, niveles 1 a 3, rodearla, 15 puntos y pasar a la tabla 2."""
 import math
 from comun import correr, foto, leer
 
@@ -9,7 +9,7 @@ async def prueba(g, c, PORT, VW, VH):
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/?bosque'); await g.wait_for_function("!!dbg().crew.rosada", timeout=20000); await W(500); await g.click('#touch'); await W(500)
     cabe = "(()=>[...document.querySelectorAll('#row button')].filter(b=>!b.hidden).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1}))()"
-    ok('los botones caben', await J(cabe)); await g.click('#play'); await W(700); ok('empieza en el nivel 1', await J("dbg().juego.on&&!!dbg().juego.lista&&dbg().juego.nivel===1")); ok('los botones del juego caben', await J(cabe))
+    ok('los botones caben', await J(cabe)); ok('empieza la rosada y la tabla 2 está cerrada', await J("dbg().now==='rosada'&&document.getElementById('swap').hidden&&document.getElementById('play2').textContent.includes('cerrada')")); await g.screenshot(path=foto(f'j6_{n}.png')); await g.click('#play2'); await W(150); ok('la tabla 2 cerrada lo explica y no empieza', await J("!dbg().juego.on&&document.getElementById('stat').textContent.includes('Primero pasa la Tabla 1')")); await g.click('#play'); await W(700); ok('empieza en el nivel 1', await J("dbg().juego.on&&!!dbg().juego.lista&&dbg().juego.nivel===1")); ok('los botones del juego caben', await J(cabe))
     PX = "(v,D)=>{v=v.clone().project(D.C);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]}"
     LUGAR = f"()=>{{const D=dbg();return({PX})(D.juego.lista.p,D)}}"; BOCA = f"()=>{{const D=dbg();return({PX})(D.juego.boca,D)}}"
     m = "(()=>{const m=dbg().musica;return[!!m.s,m.g?+m.g.gain.value.toFixed(2):0]})()"; await g.wait_for_function("!!dbg().musica.s", timeout=6000); await W(2200); a = await J(m); await J("()=>{document.getElementById('snd').click()}"); await W(500); b = await J(m); await J("()=>{document.getElementById('snd').click()}"); await W(500); d = await J(m); ok('suena la música y Silenciar la apaga', a[1] > .3 and b[1] < .02 and d[1] > .3, (a, b, d))
@@ -30,7 +30,7 @@ async def prueba(g, c, PORT, VW, VH):
     E = "()=>{const j=dbg().juego;return[j.lanzadas,j.comidas,j.seguidas]}"; pon = lambda n: J("(n)=>{const j=dbg().juego;j.comidas=n;j.seguidas=0}", n)
     await lanza('cierra'); await cae(); ok('con la boca cerrada le rebota y dice que no', await J("dbg().juego.niega") > .3, await J("dbg().juego.niega")); await W(120); await g.screenshot(path=foto(f'j0_{n}.png')); e = await J(E); ok('y no cuenta', e == [1, 0, 0], e)
     await lanza(); await g.wait_for_function("dbg().juego.abierta", timeout=3000); await W(150); await g.screenshot(path=foto(f'j1_{n}.png')); await cae(); await W(120); await g.screenshot(path=foto(f'j2_{n}.png')); e = await J(E); ok('con la boca abierta se la come', e == [2, 1, 1], e)
-    ok('dice el nivel', 'Nivel 1 · 1 bellota.' in await J("document.getElementById('stat').textContent")); await lanza(grados=8); await cae(); await lanza(grados=-8, largo=.13); await cae(); e = await J(E); ok('nivel 1 perdona tiros poco torcidos', e == [4, 3, 3], e)
+    ok('dice el nivel', 'Tabla 1 · Nivel 1 · 1 de 15.' in await J("document.getElementById('stat').textContent")); await lanza(grados=8); await cae(); await lanza(grados=-8, largo=.13); await cae(); e = await J(E); ok('nivel 1 perdona tiros poco torcidos', e == [4, 3, 3], e)
     await g.wait_for_function("dbg().acto.t0!=null", timeout=2500); ok('tres seguidas: hace fiesta', True); await W(3500)
     await lanza(grados=40); await cae(); e = await J(E); ok('un tiro muy de lado falla y corta la racha', e == [5, 3, 0], e)
     await lanza('ya', largo=.01, ms=300); await W(300); ok('casi sin mover no la lanza', (await J(E))[0] == 5)
@@ -43,8 +43,8 @@ async def prueba(g, c, PORT, VW, VH):
     await W(3000); d = await J(D); ok('en el nivel 1 se voltea hacia ti', abs(d) < .15, round(d, 2)); s = await J(BOCA); await toque('touchStart', [{'x': s[0], 'y': s[1]}]); await toque('touchEnd', []); await W(500); ok('tocarla durante el juego no le abre la boca', await J("dbg().acto.t0==null"))
     await pon(4); await lanza(); await cae(); await W(100); ok('a las 5 pasa al nivel 2', await J("dbg().juego.nivel") == 2 and 'Nivel 2' in await J("document.getElementById('stat').textContent")); await W(4800)
     giros = []
-    for _ in range(3): await g.wait_for_function("dbg().juego.fase==='abierta'&&dbg().juego.tf>.3", timeout=8000, polling=30); giros.append(await J("dbg().crew.verde.userData.partes.cabeza.rotation.y")); await g.wait_for_function("dbg().juego.fase==='cerrada'", timeout=5000)
-    await g.screenshot(path=foto(f'j3_{n}.png')); ok('mueve la cabeza de un lado a otro', max(giros) > .2 and min(giros) < -.2, [round(v, 2) for v in giros])
+    for _ in range(3): await g.wait_for_function("dbg().juego.fase==='abierta'&&dbg().juego.tf>.3", timeout=8000, polling=30); giros.append(await J("dbg().crew.rosada.rotation.y")); await g.wait_for_function("dbg().juego.fase==='cerrada'", timeout=5000)
+    await g.screenshot(path=foto(f'j3_{n}.png')); ok('se mueve de un lado a otro', max(giros) > .2 and min(giros) < -.2, [round(v, 2) for v in giros])
     e = await J(E); await lanza(grados=16); await cae(); f = await J(E); ok('nivel 2: un tiro torcido ya no llega', f[1] == e[1], f); await lanza(); await cae(); f = await J(E); ok('nivel 2: apuntando a la boca sí', f[1] == e[1] + 1, f)
     await pon(9); await lanza(); await cae(); await W(100); ok('a las 10 pasa al nivel 3', await J("dbg().juego.nivel") == 3); await W(5000); d = await J(D); ok('te da el costado o la espalda', abs(d) > 1.2, round(d, 2)); await g.screenshot(path=foto(f'j4_{n}.png')); ok('el texto cabe', await J("(()=>{const r=document.getElementById('stat').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
     e = await J(E); await lanza(); await cae(); f = await J(E); ok('desde atrás o de lado no se puede', f[1] == e[1], f)
@@ -55,8 +55,10 @@ async def prueba(g, c, PORT, VW, VH):
     await W(500); e = await J(E); await lanza(); await cae(); await W(150); await g.screenshot(path=foto(f'j5_{n}.png')); f = await J(E); ok('rodeándola sí se la come', f[1] == e[1] + 1, (f, round(d, 2))); await W(4500); d = await J(D); ok('y después se vuelve a voltear', abs(d) > 1.1, round(d, 2))
     for _ in range(9): await lanza('ya', grados=40); await W(330)
     await W(600); ok('muchas seguidas no la dejan sin bellotas', await J("!!dbg().juego.lista"))
-    await J("()=>{document.getElementById('play').click()}"); await W(300); ok('Terminar quita todo', await J("!dbg().juego.on&&dbg().juego.L.every(k=>!k.m.visible)&&!document.getElementById('swap').hidden"))
+    await J("()=>{document.getElementById('play').click()}"); await W(300); ok('Terminar quita todo', await J("!dbg().juego.on&&dbg().juego.L.every(k=>!k.m.visible)&&!document.getElementById('play2').hidden"))
     await J("()=>{document.getElementById('play').click()}"); await W(200); ok('volver a empezar es desde el nivel 1', await J("dbg().juego.nivel===1&&dbg().juego.comidas===0")); await J("()=>{document.getElementById('stop').click()}"); await W(200); ok('Salir también lo termina, con la música', await J("!dbg().juego.on&&!dbg().musica.s"))
+    await J("()=>{document.getElementById('touch').click()}"); await W(300); await J("()=>{document.getElementById('play').click()}"); await W(600); await pon(14); await J("dbg().juego.nivel=2"); await lanza(); await cae(); await W(200); ok('con 15 puntos pasa la tabla', await J("dbg().juego.fin&&dbg().juego.comidas===15") and 'Pasaste la Tabla 1' in await J("document.getElementById('stat').textContent")); await W(1800); await g.screenshot(path=foto(f'j7_{n}.png'))
+    await g.wait_for_function("dbg().juego.tabla===2", timeout=6000); await W(700); ok('entra la verde, en 0 puntos, y queda guardada', await J("dbg().now==='verde'&&dbg().juego.on&&!dbg().juego.fin&&dbg().juego.comidas===0&&JSON.parse(localStorage.ventana).tabla2===true"))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
 
 if __name__ == '__main__': correr(prueba, 'cel')

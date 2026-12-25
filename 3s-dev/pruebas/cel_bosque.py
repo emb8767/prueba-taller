@@ -2,7 +2,8 @@
 from comun import correr, foto, leer
 
 async def prueba(g, c, PORT, VW, VH):
-    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({crew,R,S,C,orb,acto,sonando,bosque,parar,now,mira,sobre,T:THREE,LENTO,mode});", 1)
+    await c.add_init_script("localStorage.ventana||=JSON.stringify({tabla2:true})")
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({swap,crew,R,S,C,orb,acto,sonando,bosque,parar,now,mira,sobre,T:THREE,LENTO,mode});", 1)
     await g.route('**/3s/criaturas/?bosque', lambda r: r.fulfill(body=html, content_type='text/html'))
     J = g.evaluate; res = []; n = f'{VW}x{VH}'
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
@@ -16,7 +17,7 @@ async def prueba(g, c, PORT, VW, VH):
     await J("()=>dbg().parar()"); await g.wait_for_timeout(400)
     for q in ('verde', 'rosada'):
         b = await J(CAJA); ok(f'{q}: se ve completa', max(-b[0], b[1], -b[2], b[3]) < 1, b); await g.screenshot(path=foto(f'b1_{q}_{n}.png'))
-        await g.click('#swap'); await g.wait_for_timeout(700); await J("()=>dbg().parar()"); await g.wait_for_timeout(300)
+        await J('()=>dbg().swap()'); await g.wait_for_timeout(700); await J("()=>dbg().parar()"); await g.wait_for_timeout(300)
     # rodearla con el dedo
     cdp = await c.new_cdp_session(g); y = VH * .35
     async def desliza(dx, dy=0):

@@ -210,7 +210,7 @@
      0.0,
      0.0
     ],
-    "pintura": "vec2 q=vec2(abs(p.x),p.y);vec3 c=C_ROSA;c=mix(c,C_ROSAC,aa(max(min(oval(rota(p.xy-vec2(-.135,.785),-.55),vec2(.060,.026)),oval(p.xy-vec2(-.215,.715),vec2(.014,.018))),(.0-p.z)*9.))); c=mix(c,C_PANZA,aa(max(oval(p.xy-vec2(0.,.290),vec2(.258,.195)),(.05-p.z)*9.)));vec3 k=c;{c=mix(c,C_MEJ,aa(oval(q-vec2(.212,.597),vec2(.045,.030)))); float o=max(oval(p.xy-vec2(0.,.612),vec2(.052,.068)),p.y-.632+min(q.x,.026)*.62);vec3 b=mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,.560),vec2(.035,.027))));float ar=min(trazo(q,vec2(0.,.632),vec2(.026,.616)),min(trazo(q,vec2(.026,.616),vec2(.055,.616)),trazo(q,vec2(.055,.616),vec2(.069,.632))));c=mix(c,C_BORDER,aa(min(ar-.006,o-.008)));c=mix(c,b,aa(o));}return p.z>.0?c:k;",
+    "pintura": "vec2 q=vec2(abs(p.x),p.y);vec3 c=C_ROSA;c=mix(c,C_ROSAC,aa(max(min(oval(rota(p.xy-vec2(-.135,.785),-.55),vec2(.060,.026)),oval(p.xy-vec2(-.215,.715),vec2(.014,.018))),(.0-p.z)*9.))); c=mix(c,C_PANZA,aa(max(oval(p.xy-vec2(0.,.290),vec2(.258,.195)),(.05-p.z)*9.)));vec3 k=c;{c=mix(c,C_MEJ,aa(oval(q-vec2(.212,.597),vec2(.045,.030)))); float o=uCierra>.93?1.:max(oval(p.xy-vec2(0.,mix(.612,.624,uCierra)),vec2(.052,mix(.068,.010,uCierra))),p.y-.632+min(q.x,.026)*.62);vec3 b=mix(C_BOCAR,C_LENG,aa(oval(p.xy-vec2(0.,mix(.560,.606,uCierra)),vec2(.035,.027))));float ar=min(trazo(q,vec2(0.,.632),vec2(.026,.616)),min(trazo(q,vec2(.026,.616),vec2(.055,.616)),trazo(q,vec2(.055,.616),vec2(.069,.632))));c=mix(c,C_BORDER,aa(min(ar-.006,o-.008)));c=mix(c,b,aa(o));}return p.z>.0?c:k;",
     "grosor": 1,
     "v": 485200,
     "nv": 4058,

@@ -11,11 +11,9 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 
 El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bosque, sonidos graves) y pidió seguir con el juego «Dale de comer a la gigante».
 
-**Etapa 1 publicada y probada por el usuario: era demasiado fácil.** Aprobó este plan de niveles según las bellotas comidas: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) mueve la cabeza y hay menos ayuda; 3 (10 a 14) se voltea y hay que rodearla; 4 (15 o más) brinca, engaña y sale una bellota dorada. También pidió quitar el botón «Actuar» y ponerle música.
+**Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (resta 1 punto y corta la racha, sin bajar de nivel). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Hechos los niveles 1 a 3, la música y sin «Actuar».** Publicados; falta que los pruebe: dificultad, si se entiende cuándo abre la boca, si rodearla en el Quest cansa o marea, y la música. **No empieces el nivel 4 ni la ronda hasta que los apruebe.**
-
-**En curso, aprobado: que la rosada también juegue** (se juega con la que esté en pantalla). Le falta: boca que abra, cierre y mastique (hoy está pintada siempre abierta, en `esculpir.py`); no tiene cabeza aparte, así que en el nivel 2 mueve todo el cuerpo; y ajustar dónde está la boca y las esferas de rebote. Su forma no cambia.
+**Hecho y probado en el simulador:** las dos tablas, la mano, la música y los controles cómodos del Quest. Falta que el usuario pruebe: dificultad, si se entiende la mano, y si rodearla marea. **Después, si lo pide:** brincos, engaños, bellota dorada y ronda de 60 s.
 
 **Antes de publicar:** todas las pruebas en BIEN y su visto bueno. `todo.py` tarda más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
 
@@ -42,7 +40,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | Brillo ovalado en la nariz de la verde | Publicado. Mismo aspecto en celular y Quest simulado |
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
 | Bosque de la criatura gigante (`/3s/criaturas/?bosque`), celular y Quest | Publicado y confirmado por el usuario |
-| **Juego «Dale de comer a la gigante»**, dentro del bosque | Niveles 1 a 3 y música, probados en el simulador. **Falta que el usuario los pruebe** |
+| **Juego «Dale de comer a la gigante»**, dentro del bosque | Dos tablas y controles, probados en el simulador. **Falta que el usuario los pruebe** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -52,12 +50,10 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 Quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<1700`), haces de luz y sombras de los árboles.
 
 ### Juego «Dale de comer a la gigante»
-En el claro del bosque, lanzarle bellotas a la boca a la verde. Botón «Dar bellotas» en pantalla y en el panel de VR.
+En el claro del bosque, lanzarle bellotas a la boca a la criatura gigante. Botones «Tabla 1» y «Tabla 2» en pantalla y en el panel de VR; la 2 se abre al pasar la 1.
 
-1. **Hecho:** lanzar bellotas y que se las coma; tres seguidas, salto con estrellitas.
-2. **Hecho:** niveles 1 a 3 (ver «Retomar aquí») y música.
-3. **Sigue, cuando los apruebe:** nivel 4, con ronda de 60 s, puntos y récord como en `public/3s/index.html`.
-4. **Después:** la rosada aparece entre los árboles y vale puntos extra.
+1. **Hecho:** lanzar, comer, niveles 1 a 3, música, dos tablas y controles del Quest (ver «Retomar aquí»).
+2. **Después, si lo pide:** brincos, engaños, bellota dorada y ronda de 60 s con récord.
 
 ### Otras ideas con código (sin empezar)
 Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
@@ -100,12 +96,16 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - En VR la sombra se rehace un cuadro sí y otro no.
 
 ### Bellotas (`criaturas/bellotas.js`)
-- Modo dentro del bosque; `jugar(true|false)` en la página lo empieza y lo termina. Solo juega la verde.
+- Modo dentro del bosque; `jugar(1|2)` empieza una tabla y `jugar(0)` termina.
 - Física propia y mínima, sin `cannon-es`: vuelo, suelo y rebote en dos esferas (cuerpo y cabeza). La velocidad sale de los últimos 70 ms de la mano o del dedo, como en los cubos.
 - **Dificultad: tabla `NIVEL`**, arriba del archivo: tiempos de boca, ayuda, tamaño de la boca y cuánto mueve la cabeza.
 - **Boca:** cerrada, aviso (se saborea, .75 s) y abierta. Solo come si la boca *dibujada* está abierta (`J.abierta`); si no, rebota y dice que no con la cabeza.
 - **Ayuda al tiro** (`lanza`): si estás frente a la boca y el tiro va casi bien, se corrige hacia donde estaba la boca al lanzar. En el celular se compara el dedo con el lugar de la boca en la pantalla.
 - **Nivel 3** (`J.gira`): te da el costado o la espalda; cambia de rumbo al comer o a los 14 s. El tronco reaparece a tu lado si te alejas, en un lugar sin matas (`bosque.hueco`).
+- **Formas:** tabla `FORMA`, con la boca y las esferas de rebote de cada una. La rosada no tiene cuello: se mueve entera. Su boca se cierra con `cara.cierra` (0 fuera del juego, su sonrisa de siempre).
+- **Mano de la verde:** sube con el aviso de la boca (`J.arriba`, probabilidad `NIVEL.mano`) y solo atrapa si está arriba al llegar la bellota. La boca queda abierta más tiempo para poder esperar a que la baje. `J.suerte` se cambia en las pruebas.
+- **Ganar:** `juego.gana` hace la fiesta y pasa de la tabla 1 a la 2; `opt.tabla2` la deja abierta en ese aparato.
+- **Controles del Quest en el bosque** (guías de comodidad de Meta): velocidad fija de 1.4 o 2.8 m/s, bordes oscuros al moverse (`velo`), giros de 30° a saltos con parpadeo, y giro suave como opción (`opt.suave`). Jugando, la palanca izquierda a los lados camina en círculo y la derecha salta alrededor de ella (`rodea`). «Rodear» en el panel es para jugar con las manos.
 - **Música:** `musica.mp3`, hecha por `fuente/musica.py` (nada pasa de 440 Hz). Solo suena durante el juego (`tocar()`), y «Silenciar» la apaga. Las constantes de repetición de la página dependen del tempo y los compases del script.
 - Quest: apretar en cualquier parte, menos en el panel, trae una bellota a la mano; al empezar te acerca a 9 m y pone el tronco a tu derecha. Mientras se juega no se gira ni se saluda con la mano.
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.

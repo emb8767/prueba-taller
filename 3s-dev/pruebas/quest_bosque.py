@@ -3,7 +3,8 @@ import math
 from comun import correr, foto, leer
 
 async def prueba(g, c, PORT, VW, VH):
-    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({actuar,head,dolly,hands,panel,now,stage,R,crew,S,T:THREE,fwd,giro,turn,parar,acto,sonando,ac,pan,mira,bosque});", 1)
+    await c.add_init_script("localStorage.ventana||=JSON.stringify({tabla2:true})")
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({swap,actuar,head,dolly,hands,panel,now,stage,R,crew,S,T:THREE,fwd,giro,turn,parar,acto,sonando,ac,pan,mira,bosque});", 1)
     await g.route('**/3s/criaturas/?bosque', lambda r: r.fulfill(body=html, content_type='text/html'))
     J = g.evaluate; W = g.wait_for_timeout; res = []
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
@@ -38,8 +39,9 @@ async def prueba(g, c, PORT, VW, VH):
     L = []
     for a in (1.4, -1.4): await J("dbg().actuar()"); L.append(await J(OIDO, a))
     ok('el sonido sale desde ella', L[0][1] > L[0][0] * 1.4 and L[1][0] > L[1][1] * 1.4, [[round(v, 1) for v in l] for l in L]); await J("dbg().parar()"); await lugar(0, 12.5); await W(800)
-    ok('apuntar a Cambiar', await apunta('controller', panel='swap')); await g.screenshot(path=foto('bq5.png')); await btn(1); await btn(0, 900); ok('cambia a la rosada', await J("dbg().now") == 'rosada'); await J("()=>{xrd.quaternion.set(.14,0,0,.99)}"); await W(700); await g.screenshot(path=foto('bq6.png'))
+    ok('apuntar a la tabla 1', await apunta('controller', panel='play')); await g.screenshot(path=foto('bq5.png')); await btn(1); await btn(0, 900); ok('sale la rosada', await J("dbg().now") == 'rosada'); await J("()=>{xrd.quaternion.set(.14,0,0,.99)}"); await W(700); await g.screenshot(path=foto('bq6.png'))
     i = await J("[dbg().R.info.render.triangles,dbg().R.info.render.calls]"); ok('peso razonable con los dos ojos', i[0] < 850000 and i[1] < 200, i); await J("dbg().parar()")
+    await J("document.getElementById('play').click()"); await W(200)      # termina el juego: jugando no se saluda
     await J("()=>{xrd.primaryInputMode='hand'}"); await W(1200); m = await apunta('hand'); await pinza(1, 120); await pinza(0, 250); ok('mano: un pellizco corto la hace saludar', m and await J(HOLA)); await J("dbg().parar()")
     ok('mano: apuntar a Salir', await apunta('hand', panel='out')); await pinza(1, 1500); ok('mano: Salir cierra VR y vuelve la portada', not await J("!!xrd.activeSession") and not await J("document.getElementById('card').hidden")); await J("()=>{xrd.hands.right.updatePinchValue(0);xrd.primaryInputMode='controller'}")
     m = []

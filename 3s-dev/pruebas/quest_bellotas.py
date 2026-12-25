@@ -1,8 +1,8 @@
-"""Bellotas en el Quest simulado: empezar desde el panel, agarrar, boca abierta o cerrada, niveles 1 a 3, rodearla, mano y terminar."""
+"""Bellotas en el Quest simulado, tabla 1 (rosada): empezar desde el panel, agarrar, boca abierta o cerrada, niveles 1 a 3, rodearla, mano y terminar."""
 from comun import correr, foto, leer
 
 async def prueba(g, c, PORT, VW, VH):
-    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,R,crew,T:THREE,acto,juego,sale,musica,mira,bosque,turn,ac});", 1)
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({head,dolly,hands,panel,R,crew,now,T:THREE,acto,juego,sale,musica,mira,bosque,turn,ac});", 1)
     await g.route('**/3s/criaturas/?bosque', lambda r: r.fulfill(body=html, content_type='text/html'))
     J = g.evaluate; W = g.wait_for_timeout; res = []
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
@@ -13,7 +13,7 @@ async def prueba(g, c, PORT, VW, VH):
             await J("""([src,k,n])=>{const D=dbg(),T=D.T,o=src=='hand'?xrd.hands.right:xrd.controllers.right;if(!n){o.position.set(.2,1.2,-.25);o.quaternion.set(0,0,0,1);return}const h=D.hands.find(h=>h.side=='right'),a=new T.Vector3().setFromMatrixPosition(h.aim.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(h.aim.matrixWorld),w=D.panel[k].getWorldPosition(new T.Vector3()).sub(a).normalize(),i=D.dolly.quaternion.clone().invert();d.applyQuaternion(i);w.applyQuaternion(i);const q=new T.Quaternion(o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w).premultiply(new T.Quaternion().setFromUnitVectors(d,w));o.quaternion.set(q.x,q.y,q.z,q.w)}""", [src, k, n]); await W(260)
         return await J("(k)=>dbg().hands.some(h=>h.over===dbg().panel[k])", k)
     async def btn(b, v, ms=250): await J(f"()=>xrd.controllers.right.updateButtonValue('{b}',{v})"); await W(ms)
-    ok('apuntar a Dar bellotas', await apunta('controller', 'play')); await g.screenshot(path=foto('jq0.png')); await btn('trigger', 1); await btn('trigger', 0); r = await J("Math.hypot(dbg().head.x,dbg().head.z)"); ok('empieza y te acerca', await J("dbg().juego.on") and 8.5 < r < 9.5, round(r, 1))
+    ok('ya no está Cambiar en el bosque', await J("!dbg().panel.swap&&dbg().now==='rosada'")); ok('apuntar a la tabla 2', await apunta('controller', 'play2')); await btn('trigger', 1); await btn('trigger', 0); ok('está cerrada', await J("!dbg().juego.on")); ok('apuntar a la tabla 1', await apunta('controller', 'play')); await g.screenshot(path=foto('jq0.png')); await btn('trigger', 1); await btn('trigger', 0); r = await J("Math.hypot(dbg().head.x,dbg().head.z)"); ok('empieza y te acerca', await J("dbg().juego.on") and 8.5 < r < 9.5, round(r, 1))
     E = "()=>{const j=dbg().juego;return[j.lanzadas,j.comidas,j.seguidas]}"
     # lanzar: la mano va en la dirección (x,y,z) a tantos m/s durante 0.2 s, y suelta en movimiento
     async def lanza(src, vx, vy, vz, b='trigger', cap=None):
@@ -37,7 +37,7 @@ async def prueba(g, c, PORT, VW, VH):
     await lanza('controller', 4, 1.5, -1); await cae(); e = await J(E); ok('lanzar a un lado falla y corta la racha', e == [5, 3, 0], e)
     await lanza('controller', 0, 0, 0); await W(700); e = await J(E); ok('soltarla sin lanzar solo la deja caer', e == [5, 3, 0], e)
     await ponte(-1.57); await W(3300); d = await J(REL); ok('en el nivel 1 se voltea hacia ti cuando caminas', abs(d) < .25, round(d, 2)); d = await J("(()=>{const D=dbg(),l=D.dolly.localToWorld(new D.T.Vector3(.8,0,-1.15));return D.R&&l?D.juego.caja.position.distanceTo(l):9})()"); ok('el tronco te sigue', d < 1.6, round(d, 2)); d = await J("""(()=>{const D=dbg(),p=D.juego.caja.position,v=p.clone(),g=D.juego.caja.rotation.y,L=[];for(let i=0;i<48;i++)for(const r of[6,9,12]){const a=i*Math.PI/24;D.juego.coloca({x:Math.sin(a)*r,z:Math.cos(a)*r},true);L.push(D.bosque.hueco(p.x,p.z))}p.copy(v);D.juego.caja.rotation.y=g;return[Math.min(...L),L.filter(h=>h<.42).length,L.length]})()"""); ok('el tronco no se mete en los arbustos', d[0] > .25, d)
-    await pon(4); await cuando(); await apunta_boca(); await cae(); await W(100); ok('a las 5 pasa al nivel 2', await J("dbg().juego.nivel") == 2); await W(4500); await cuando(); await apunta_boca(); await cae(); e = await J(E); ok('nivel 2: apuntando a donde mueve la cabeza', e[1] == 6, e); await g.screenshot(path=foto('jq3.png'))
+    await pon(4); await cuando(); await apunta_boca(); await cae(); await W(100); ok('a las 5 pasa al nivel 2', await J("dbg().juego.nivel") == 2); await W(4500); await cuando(); await apunta_boca(); await cae(); e = await J(E); ok('nivel 2: apuntando a donde se mueve', e[1] == 6, e); await g.screenshot(path=foto('jq3.png'))
     await pon(9); await cuando(); await apunta_boca(); await cae(); await W(100); ok('a las 10 pasa al nivel 3', await J("dbg().juego.nivel") == 3); await W(5000); d = await J(REL); ok('te da el costado o la espalda', abs(d) > 1.2, round(d, 2)); await g.screenshot(path=foto('jq4.png'))
     e = await J(E); await cuando(); await apunta_boca(); await cae(); f = await J(E); ok('desde atrás o de lado no se puede', f[1] == e[1], f); await J("dbg().juego.tr=1"); await ponte(await J("dbg().turn")); await W(600); await cuando(); await apunta_boca(); await cae(); f = await J(E); ok('rodeándola sí se la come', f[1] == e[1] + 1, f); await g.screenshot(path=foto('jq5.png'))
     i = await J("[dbg().R.info.render.triangles,dbg().R.info.render.calls]"); ok('peso razonable', i[0] < 850000 and i[1] < 230, i)
