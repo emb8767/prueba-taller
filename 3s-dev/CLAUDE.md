@@ -26,7 +26,7 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 | Criaturas, etapa 1: quietas, rodearlas en VR y celular | Publicado. Parecido aprobado por el usuario |
 | Criaturas, etapa 2: movimientos con sonido | Publicada y confirmada por el usuario |
 | Criaturas, etapa 3: saludo al tocarlas y mirada | Hecha y probada en el simulador. **Falta que el usuario la vea** en el celular y el Quest |
-| Video de 5 s de la criatura gigante en el bosque | Hecho. Código en `3s-dev/video/`. Falta la opinión del usuario |
+| Video de 5 s de la criatura gigante en el bosque | Hecho y aprobado por el usuario; no pide rehacerlo. Código en `3s-dev/video/` |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar |
 

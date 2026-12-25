@@ -11,6 +11,6 @@ python video/render.py 1920 1080 4 salida/final 0-119              # final; el t
 ffmpeg -framerate 24 -i salida/final/%03d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart salida/video.mp4
 ```
 
-**Por mejorar:** en el primer plano se cortan las puntas de las orejas y los cuernos, y el brillo de la nariz se ve cuadrado (también en la página de criaturas: `C_OJOB:C_OJO` de `nariz` en `esculpir.py`).
+**Por mejorar:** en el primer plano se cortan las puntas de las orejas y los cuernos. El brillo cuadrado de la nariz ya está corregido en `esculpir.py`: saldrá bien si se vuelve a dibujar el video; el `.mp4` guardado es anterior.
 
 **Como guía para un modelo de video:** este video ya define cámara y movimiento. Se puede dar a un modelo que acepte video de referencia, junto con `referencias/criaturas.jpg`.

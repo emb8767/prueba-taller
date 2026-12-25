@@ -163,7 +163,7 @@
      0.65116,
      0.27536
     ],
-    "pintura": "return p.y>.660&&p.x>.004&&p.x<.018?C_OJOB:C_OJO;",
+    "pintura": "return mix(C_OJO,C_OJOB,aa(oval(rota(p.xy-vec2(.010,.6615),.22),vec2(.0105,.0052))));",
     "grosor": 0,
     "v": 427144,
     "nv": 308,

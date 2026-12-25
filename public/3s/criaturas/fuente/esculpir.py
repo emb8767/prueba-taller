@@ -121,7 +121,7 @@ P = {
     *pair('oreja', v_ear, [.205, .815, -.01], f"vec3 e=vec3(p.x*sign(p.x),p.yz)-vec3(.205,.815,-.01);vec2 b=vec2(dot(e,{V3(EAR[0])}),dot(e,{V3(EAR[1])}));float z=dot(e,{V3(EAR[2])});float f=oval(b-vec2(0.,.122),vec2(.060,.112));float t=.05*abs(fract(b.y*16.)*2.-1.);vec3 i=mix(C_CREMA,C_OREJA,aa(b.y*.55+b.x*.8-.045+t*.4));return mix(C_VERDE,i,aa(max(f,-z*9.)));", .0125),
     *pair('cuerno', v_antler, [.105, .885, 0], "vec2 q=vec2(abs(p.x),p.y);float l=min(oval(q-vec2(.195,1.188),vec2(.045,.066)),oval(rota(q-vec2(.316,1.105),-.61),vec2(.066,.042)));float n=min(trazo(q,vec2(.203,1.145),vec2(.188,1.215)),trazo(q,vec2(.28,1.08),vec2(.342,1.123)));vec3 c=mix(C_CUERNO,C_HOJA,aa(l));c=mix(c,C_HOJAO,aa(max(l,n-.0045)));c=mix(c,C_CUERNOO,aa(max(-l,trazo(q,vec2(.125,.915),vec2(.175,.99))-.004)));return c;", .0098),
     ('ojo_i', EV[0][0], EV[0][1]['c'], eye_glsl(EV[0][1], 'C_OJO', 'C_OJOB', '.24', 'C_CREMA'), .0095, 0), ('ojo_d', EV[1][0], EV[1][1]['c'], eye_glsl(EV[1][1], 'C_OJO', 'C_OJOB', '.24', 'C_CREMA'), .0095, 0),
-    ('nariz', NV[0], NV[1]['c'], "return p.y>.660&&p.x>.004&&p.x<.018?C_OJOB:C_OJO;", .0065, 0),
+    ('nariz', NV[0], NV[1]['c'], "return mix(C_OJO,C_OJOB,aa(oval(rota(p.xy-vec2(.010,.6615),.22),vec2(.0105,.0052))));", .0065, 0),
     ('bellota', v_nut, [0, .27, .262], "vec3 c=mix(C_NUEZ,C_NUEZC,aa(oval(p.xy-vec2(-.012,.225),vec2(.024,.034))));return c;", .0075, .8),
     ('capucha', v_cap, [0, .27, .262], "vec2 u=vec2(atan(p.x,p.z-.262)*.06,p.y);vec2 g=abs(fract(vec2(u.x+u.y,u.x-u.y)*42.)-.5);return mix(C_CAPU,C_CAPUO,aa((min(g.x,g.y)-.12)*.05));", .0075, .8)]),
  'rosada': dict(borde='#662a3e', partes=[
