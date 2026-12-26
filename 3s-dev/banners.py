@@ -1,9 +1,9 @@
-"""Fotos de los cuatro banners del inicio, sacadas del propio juego:  .venv/bin/python banners.py
-Escribe public/3s/criaturas/banner-*.jpg, altos: van en cuatro columnas en el Quest y de dos en dos en el celular."""
+"""Fotos de los cinco banners del inicio, sacadas del propio juego:  .venv/bin/python banners.py
+Escribe public/3s/criaturas/banner-*.jpg, altos: van en una fila en el Quest y de dos en dos en el celular."""
 import base64, sys
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent / 'pruebas'))
 from comun import *
-from comun_race import abre
+import comun_race, comun_roll
 CAMPOS = "R,S,C,T:THREE,crew,stage,bosque,juego,reino,jugar,Actuar,kit,walls,K,BASE,orb,now"
 FOTO = """const saca=(s,fov,z,y0,y1,x0=0,x1=0)=>{const w=alto?800:1200,h=alto?1080:540,c=new T.PerspectiveCamera(fov,w/h,.05,420);c.position.set(x0,y0,z);c.lookAt(x1,y1,0);R.setPixelRatio(1);R.setSize(w,h,false);c.updateProjectionMatrix();c.updateMatrixWorld(true);R.shadowMap.needsUpdate=true;R.render(s,c);R.shadowMap.needsUpdate=true;R.render(s,c);return R.domElement.toDataURL('image/jpeg',.86)};"""
 PLAYROOM = """alto=>{const{R,S,T,crew,walls}=dbg();R.setAnimationLoop(null);%s
@@ -29,6 +29,11 @@ RACE = """()=>{const D=dbg(),{R,S,T,J,carro,letrero,tab,publico,bellotas,EJE,PUN
  publico.forEach((c,i)=>{c.visible=true;const p=carro.localToWorld(new V(i?.98:-.98,0,-3.9));c.position.set(p.x,q.p.y+.16,p.z);c.rotation.y=q.r+(i?-.2:.2);c.scale.setScalar(1.35);Actuar.pose(c.quien,1,i?1.6:3.2,false)});
  const L=D.sol;L.target.position.copy(carro.position).divideScalar(3);L.position.copy(L.target.position).addScaledVector(new V(Math.sin(1.082)*Math.cos(.436),Math.sin(.436),Math.cos(1.082)*Math.cos(.436)),20);
  const c=new T.PerspectiveCamera(60,800/1080,.05,1200);c.position.copy(carro.localToWorld(new V(0,1.55,.62)));c.lookAt(carro.localToWorld(new V(0,.84,-2)));R.setPixelRatio(1);R.setSize(800,1080,false);c.updateMatrixWorld(true);for(let i=0;i<2;i++){R.shadowMap.needsUpdate=true;R.render(S,c)}return R.domElement.toDataURL('image/jpeg',.86)}"""
+# el tablero inclinado con tus patitas; la rosada ya está de pie en medio
+ROLL = """()=>{const D=dbg(),{R,S,T,J,tabla,pie,quien,entera,bola,bellotas}=D,V=T.Vector3;R.setAnimationLoop(null);D.letrero.visible=false;tabla.quaternion.setFromUnitVectors(new V(0,1,0),new V(.10,1,.12).normalize());
+ bola.visible=false;tabla.children.filter(o=>o.geometry?.type==='CircleGeometry').forEach(o=>o.visible=false);entera.visible=true;tabla.add(entera);entera.position.set(.02,0,.115);entera.rotation.y=-.1;entera.scale.setScalar(.27);Actuar.pose(quien,1,3.2,false);
+ for(const l of[-1,1]){const p=Reino.pata(l);p.scale.setScalar(.6);p.position.set(l*.345,.0,.20);p.rotation.set(.35,l*.35,0);tabla.add(p)}
+ const y=pie.position.y,c=new T.PerspectiveCamera(46,800/1080,.05,420);c.position.set(0,y+.50,1.38);c.lookAt(0,y+.11,0);R.setPixelRatio(1);R.setSize(800,1080,false);c.updateMatrixWorld(true);for(let i=0;i<2;i++){R.shadowMap.needsUpdate=true;R.render(S,c)}return R.domElement.toDataURL('image/jpeg',.86)}"""
 async def prueba(g, c, PORT, VW, VH):
     html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", f"$('vr').onclick=enterVR;window.dbg=()=>({{{CAMPOS}}});", 1); W = g.wait_for_timeout
     for sitio, antes, js in (('playroom', '', PLAYROOM), ('bosque', "dbg().jugar(1)", FOREST), ('reino', "dbg().jugar(4)", CASTLE)):
@@ -36,5 +41,5 @@ async def prueba(g, c, PORT, VW, VH):
         if antes: await g.evaluate(f"()=>{{{antes}}}")
         await W(1500); n = {'playroom': 'playroom', 'bosque': 'forest', 'reino': 'castle'}[sitio]
         guarda(n, await g.evaluate(js, True))
-    await abre(g, PORT); await W(500); guarda('race', await g.evaluate(RACE)); return True
+    await comun_race.abre(g, PORT); await W(500); guarda('race', await g.evaluate(RACE)); await comun_roll.abre(g, PORT); await W(900); guarda('roll', await g.evaluate(ROLL)); return True
 if __name__ == '__main__': correr(prueba, 'cel')

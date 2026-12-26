@@ -1,4 +1,4 @@
-"""Canciones de las tablas 2, 3 y 4, y de la pista (5), hechas con código: python musicas.py  (pide numpy y ffmpeg). La de la tabla 1 es musica.py.
+"""Canciones de las tablas 2, 3 y 4, de la pista (5) y del tablero (6), hechas con código: python musicas.py  (pide numpy y ffmpeg). La de la tabla 1 es musica.py.
 Como aquella, son suaves y graves (nada pasa de La4, 440 Hz) y dan la vuelta sin corte. «techo» es la frecuencia donde se apagan los agudos: está puesto para que ninguna tenga más agudos que musica.mp3, la que ya gustó.
 Cada una tiene su compás, su tempo y sus instrumentos.
 Si cambias el tempo o los compases, cambia CANCION en index.html."""
@@ -80,6 +80,18 @@ def cinco(pon, azar, pulso):                                    # pista (race/):
         for q in (1, 3): pon(madera(), p + q, .20)
         for k, n in enumerate(m):
             if n: pon(flauta(n, .42 if k + 1 < 8 and m[k + 1] is _ else .22), p + k / 2, .20); pon(kalimba(n, .5), p + k / 2, .16)
+def seis(pon, azar, pulso):                                     # tablero (roll/): tranquila y curiosa, en 3/4, para pensar
+    D, G, A, Bm, Em, Fs = (38, [54, 57, 62]), (43, [55, 59, 62]), (45, [57, 61, 64]), (47, [54, 59, 62]), (40, [55, 59, 64]), (42, [54, 57, 61])
+    ac = [D, D, G, A, Bm, G, Em, A, D, Fs, G, D, Em, A, D, D]
+    mel = [[62, _, _, 66, 69, _], [66, _, _, _, 62, _], [67, _, 66, _, 62, _], [64, _, _, _, _, _], [66, _, _, 62, 59, _], [62, _, 59, _, 55, _], [59, _, 64, _, 67, _], [64, _, 61, _, _, _],
+           [69, _, _, 66, 62, _], [61, _, 66, _, 69, _], [67, _, 62, _, 59, _], [66, _, _, _, 57, _], [64, _, 67, _, 64, _], [61, _, 64, _, 57, _], [62, _, 57, _, 54, _], [62, _, _, _, _, _]]
+    for c, ((r, tr), m) in enumerate(zip(ac, mel)):
+        p = c * 3; pon(bajo(r, 1.2), p, .30)
+        for q, n in zip((.5, 1, 1.5, 2, 2.5), (tr[0], tr[1], tr[2], tr[1], tr[0])): pon(kalimba(n, .7), p + q, .11)
+        if c % 2: pon(madera(), p + 2, .16)
+        for k, n in enumerate(m):
+            if n: pon(clarinete(n, .55 if k + 1 < 6 and m[k + 1] is _ else .28), p + k / 2, .17); pon(kalimba(n, 1.1), p + k / 2, .20)
 if __name__ == '__main__':
+    if sys.argv[1:] == ['6']: graba('musica6.mp3', 84, 48, seis, .26, 430); sys.exit()      # solo la del tablero
     if sys.argv[1:] == ['5']: graba('musica5.mp3', 112, 64, cinco, .16, 430); sys.exit()      # solo la de la pista
     graba('musica2.mp3', 96, 64, dos, .16, 520); graba('musica3.mp3', 108, 72, tres, .32, 420); graba('musica4.mp3', 116, 64, cuatro, .12, 430)
