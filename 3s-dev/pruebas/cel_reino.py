@@ -2,9 +2,9 @@
 from comun import *
 async def prueba(g, c, PORT, VW, VH):
     res = []; ok = lambda n, v, *x: (res.append(bool(v)), print('OK   ' if v else 'FALLA', n, *x)); J = g.evaluate; W = g.wait_for_timeout; n = f'{VW}x{VH}'
-    html = leer('3s/reino/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({J,rosa,huecos,piezas,puestas,tumba,orb,C,R,T,S,dedo});", 1)
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>reino?.dentro;window.bos=()=>({reino,juego,now,hands,dolly,head,crew,jugar,panel,opt,musica,mode,S,R});", 1)
     CABE = "['card','bar'].every(i=>{const e=document.getElementById(i);if(e.hidden)return true;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})"
-    await g.route('**/3s/reino/', lambda r: r.fulfill(content_type='text/html', body=html)); await g.goto(f'http://localhost:{PORT}/3s/'); await g.wait_for_timeout(700); await g.click('#reino'); await g.wait_for_function("window.dbg&&!!dbg().rosa.c", timeout=20000); await W(500); ok('se llega desde la entrada y la tarjeta cabe', await J(CABE)); await g.screenshot(path=foto(f'rc0_{n}.png'))
+    await g.route('**/3s/criaturas/?reino', lambda r: r.fulfill(content_type='text/html', body=html)); await g.goto(f'http://localhost:{PORT}/3s/'); await g.wait_for_timeout(700); await g.click('#reino'); await g.wait_for_function("window.dbg&&!!dbg()?.rosa.c", timeout=20000); await W(500); ok('se llega desde la entrada y la tarjeta cabe', await J(CABE)); await g.screenshot(path=foto(f'rc0_{n}.png'))
     await g.click('#touch'); await W(400); await g.click('#play'); await W(300); ok('empieza', await J("dbg().J.st") == 'count' and await J(CABE)); await g.wait_for_function("dbg().J.st==='run'", timeout=6000); await J("()=>{const D=dbg();D.orb.yaw=.1;D.orb.vy=0;D.J.prox=999;D.J.suerte=()=>.99}"); await W(150); await J("()=>{dbg().tumba()}"); await W(2600)
     P = "(e)=>{const D=dbg(),p=(e==='k'?D.piezas.find(k=>k.st==='suelo').p:D.huecos.find(h=>!h.k).p).clone().project(D.C);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]}"
     a = await J(P, 'k'); b = await J(P, 'h'); m = g.mouse; await m.move(*a); await m.down(); await W(120); ok('se toma con el dedo', await J("!!dbg().dedo.k"), [round(v) for v in a])

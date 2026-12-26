@@ -19,7 +19,7 @@ const cono=(r,h,n=26)=>torno([[0,-.001],[r*.9,0],[r,.02*h],[r*.97,.05*h],[r*.5,h
 let g4,mats;
 function tela(f,w=256,h=256){const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'),w,h);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 const ladr=(a,b)=>tela((g,w,h)=>{g.fillStyle=b;g.fillRect(0,0,w,h);g.fillStyle=a;for(let j=0;j<4;j++)for(let i=-1;i<3;i++){g.beginPath();g.roundRect(i*w/2+(j%2)*w/4+5,j*h/4+5,w/2-10,h/4-10,14);g.fill()}});
-function prepara(){g4=new T.DataTexture(new Uint8Array([150,205,240,255]),4,1,T.RedFormat);g4.minFilter=g4.magFilter=T.LinearFilter;g4.needsUpdate=true;
+function prepara(){if(g4)return;g4=new T.DataTexture(new Uint8Array([150,205,240,255]),4,1,T.RedFormat);g4.minFilter=g4.magFilter=T.LinearFilter;g4.needsUpdate=true;
  const toon=map=>new T.MeshToonMaterial({color:'#fff',vertexColors:true,gradientMap:g4,...(map?{map}:{})});
  mats={c:toon(),linea:new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide}),rosa:toon(ladr('#ffc9d8','#ffeef3')),menta:toon(ladr('#a5ecd0','#e2fbf0')),miel:toon(ladr('#ffd98c','#fff3cf')),lila:toon(ladr('#c3adf5','#ece4ff')),
   barq:toon(tela((g,w,h)=>{g.fillStyle='#f3b865';g.fillRect(0,0,w,h);for(const[lw,c,o]of[[20,'#cf8636',0],[5,'#ffd794',15]]){g.lineWidth=lw;g.strokeStyle=c;for(const s of[1,-1])for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*w/2+o,s>0?0:h);g.lineTo(i*w/2+w+o,s>0?h:0);g.stroke()}}})),
@@ -33,6 +33,12 @@ function lote(){const L={};const mete=(k,g,m,c,mas,uv)=>{const q=L[k]??={P:[],N:
   cierra(padre,sombra=true){const out=new T.Group();for(const k in L){const q=L[k],g=new T.BufferGeometry();for(const[n,a,s]of[['position',q.P,3],['normal',q.N,3],['color',q.K,3],['uv',q.U,2]])g.setAttribute(n,new T.Float32BufferAttribute(a,s));g.setIndex(q.I);const m=new T.Mesh(g,mats[k]);m.castShadow=sombra&&k!=='linea';m.receiveShadow=k!=='linea';out.add(m)}padre?.add(out);return out}};return o}
 const FR='#ff9dbb',ME='#a5ecd0',VA='#ffeab0',MO='#c3adf5',CH='#8a5138',CR='#fff7ea';
 const rio=z=>-2.6+.8*Math.sin(z*.8+.6)+(z<-3?(z+3)*.55:0),alt=(x,z)=>{const r=Math.hypot(x,z);return(Math.max(0,r-3.4)**1.2)*.05*(1.1+Math.sin(x*.55+1)*Math.cos(z*.5))};
+
+// patita del jugador: la misma en el bosque y en el reino
+function pata(lado){prepara();const q=lote(),l=.004,lc='#3f2a66',li='#a995f0',s=.62,m=(...a)=>M4(0,0,0,0,0,0,s).multiply(M4(...a));
+  q.pon(torno([[0,-.05],[.075,-.05],[.088,.02],[.08,.12],[.082,.25],[.092,.40],[.06,.45],[0,.46]],24),li,m(0,0,0,PI/2,0,0,1,1,.86),{l,lc});q.pon(esf(.108,24,18),li,m(0,.004,-.045,0,0,0,1,.74,1.02),{l,lc});
+  for(const[a,e]of[[-.62,.9],[-.2,1],[.24,1],[.66,.9]])q.pon(esf(.043*e),'#fff1dc',m(Math.sin(a)*.115,0,-.05-Math.cos(a)*.105,0,0,0,1,.86,1.25),{l:.003,lc});q.pon(esf(.043),'#fff1dc',m(-lado*.108,-.012,.005,0,0,0,1.1,.8,1),{l:.003,lc});
+  for(const[x,z]of[[0,.12],[.035,.2],[-.035,.21]])q.pon(esf(.018,10,8),'#cdbfff',m(x,.076,z,0,0,0,1,.35,1.6),{l:0});return q.cierra(null)}
 
 function crear(S){prepara();
  S.add(new T.Mesh(new T.SphereGeometry(150,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float y=normalize(d).y;vec3 c=mix(vec3(1.,.80,.70),vec3(1.,.66,.78),smoothstep(-.02,.13,y));c=mix(c,vec3(.66,.62,.95),smoothstep(.10,.38,y));c=mix(c,vec3(.38,.60,.95),smoothstep(.32,.8,y));gl_FragColor=linearToOutputTexel(vec4(pow(c,vec3(2.2)),1.));}'})));
@@ -75,9 +81,10 @@ function crear(S){prepara();
  TO.forEach(([x,z,h],i)=>pieza('techo',[FR,MO,ME,VA][i],x,h+.07+R1*1.75,z,.27));
  const b1=pieza('bola1',0,0,.89,0,.26),b2=pieza('bola2',0,.01,1.21,0,.2,b1),b3=pieza('bola3',0,0,1.46,0,.15,b2);pieza('cereza',0,0,1.665,0,.09,b3);
  for(const[x,z]of[[-.24,L],[.24,L],[-.24,-L],[.24,-L],[-L,0],[L,0]])pieza('malva',0,x,.54,z,.1);
- const pata=lado=>{const q=lote(),l=.004,lc='#3f2a66',li='#a995f0',s=.62,m=(...a)=>M4(0,0,0,0,0,0,s).multiply(M4(...a));
-  q.pon(torno([[0,-.05],[.075,-.05],[.088,.02],[.08,.12],[.082,.25],[.092,.40],[.06,.45],[0,.46]],24),li,m(0,0,0,PI/2,0,0,1,1,.86),{l,lc});q.pon(esf(.108,24,18),li,m(0,.004,-.045,0,0,0,1,.74,1.02),{l,lc});
-  for(const[a,e]of[[-.62,.9],[-.2,1],[.24,1],[.66,.9]])q.pon(esf(.043*e),'#fff1dc',m(Math.sin(a)*.115,0,-.05-Math.cos(a)*.105,0,0,0,1,.86,1.25),{l:.003,lc});q.pon(esf(.043),'#fff1dc',m(-lado*.108,-.012,.005,0,0,0,1.1,.8,1),{l:.003,lc});
-  for(const[x,z]of[[0,.12],[.035,.2],[-.035,.21]])q.pon(esf(.018,10,8),'#cdbfff',m(x,.076,z,0,0,0,1,.35,1.6),{l:0});return q.cierra(null)};
- return{huecos,piezas,pata,alt,sun,oro,mats}}
-return{crear,RP,PLATO}})();
+ /* ---------- mesita de golosinas y paletas para distraer a la verde ---------- */
+ const mesa={p:V(2,0,.04),alto:.78,r:.27},ry=Math.atan2(-mesa.p.x,1.3-mesa.p.z);{const q=lote(),m=(...a)=>M4(mesa.p.x,0,mesa.p.z,0,ry).multiply(M4(...a));
+  q.pon(torno([[0,0],[.2,0],[.21,.03],[.09,.09],[.06,.2],[.06,.6],[.12,.7],[0,.7]],24),0,m(),{t:'dulce',uv:[2,3]});q.pon(torno([[0,.69],[.25,.69],[.27,.72],[.27,.76],[.25,.78],[0,.78]],36),FR,m());q.pon(chorro(.272,.012,.1,2,60,8,8),CR,m(0,.775,0));mesa.g=q.cierra(S)}
+ const golosina=i=>{const q=lote(),c=['#ff6f91','#8f7bea','#ff9a4d'][i%3],P=[];for(let j=0;j<=40;j++){const a=j/40*PI*4.4,r=.008+.066*j/40;P.push(V(Math.cos(a)*r,Math.sin(a)*r,.034*Math.sqrt(1-(r/.1)**2)))}
+  q.pon(new T.CylinderGeometry(.009,.009,.2,8),CR,M4(0,-.12,0),{l:.004});q.pon(esf(.095,24,16),c,M4(0,.04,0,0,0,0,1,1,.36),{l:.005});for(const r of[0,PI])q.pon(new T.TubeGeometry(new T.CatmullRomCurve3(P),40,.008,5),'#ffffff',M4(0,.04,0,0,r),{l:0});return q.cierra(S)};
+ return{huecos,piezas,pata,alt,sun,oro,mats,mesa,golosina,giroMesa:ry}}
+return{crear,pata,RP,PLATO}})();

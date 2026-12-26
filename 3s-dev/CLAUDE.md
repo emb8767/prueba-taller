@@ -13,14 +13,14 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Última versión publicada (25 de diciembre de 2026):** tres canastas y tres letreros fijos unidos por un camino, giro fluido, bellota dorada, bosque primero en las entradas, cielo sin cortes y todo en inglés. Las 27 pruebas pasaron en el simulador.
+**Última versión publicada (26 de diciembre de 2026):** las cuatro tablas en un solo juego, patitas en todas, y la verde ladrona con golosinas. Las 31 pruebas pasaron en el simulador.
 
 **Falta que el usuario la pruebe. Al volver, pregúntale:**
 - Quest: ¿la velocidad del giro está bien (`GIRO`)? ¿Marea a alguien? ¿Las canastas quedan a buena distancia (`CAMINO`)? ¿Se nota la dorada?
 - Celular: ¿desapareció la línea del cielo? ¿Se entiende cómo tomar la dorada?
 
-**Juego nuevo: «Ice Cream Kingdom»** (`/3s/reino/`, idea del usuario): las criaturas destruyen un reino de helado y el jugador, una tercera criatura de patitas lilas, lo repara. Tierno, para el Quest. **Etapa 1 hecha:** un castillo de 14 piezas, solo la rosada, ronda de 90 s. Pregúntale si divierte, si es fácil o difícil, y si las patitas se sienten bien.
-**Después, con su visto bueno:** etapa 2, la verde roba piezas y se las come, y golosinas para distraerlas; etapa 3, más castillos, niveles y música.
+**Un solo juego de cuatro tablas** (pedido del usuario): 1 y 2 en el bosque (bellotas); 3 y 4 en el reino de helado. En la 3 la rosada tumba el castillo y el jugador lo repara; en la 4, además, la verde roba piezas y se distrae con golosinas. Al ganar una se pasa sola a la siguiente, sin salir de VR. El jugador es una tercera criatura de **patitas lilas en las cuatro tablas** (pedido del usuario, para que sea homogéneo). Pregúntale: ¿divierte?, ¿es fácil o difícil?, ¿las patitas se sienten bien?, ¿se nota el robo de la verde?
+**Después, con su visto bueno:** más castillos, niveles dentro del reino y música propia.
 
 **Solo si lo pide:** en el bosque, comida con truco, gran final y periódico; brincos, engaños y ronda de 60 s.
 
@@ -51,7 +51,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
 | Bosque de la criatura gigante (`/3s/criaturas/?bosque`), celular y Quest | Publicado y confirmado por el usuario |
 | **Juego «Dale de comer a la gigante»**, dentro del bosque | Publicado. El usuario probó la versión anterior y pidió estos cambios; **falta que pruebe las canastas fijas, el giro fluido y la dorada** |
-| **Reino de helado** (`/3s/reino/`), etapa 1 | Hecha y probada en el simulador. **Falta que el usuario la pruebe en el Quest** |
+| **Tablas 3 y 4, reino de helado** (`/3s/criaturas/?reino` entra directo) y patitas en las cuatro tablas | Hechas y probadas en el simulador. **Falta que el usuario las pruebe en el Quest** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -129,10 +129,15 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
 ### Reino de helado (`public/3s/reino/`)
-- `reino.js` arma el mundo, el castillo y las piezas; `index.html` tiene el juego. Usa a la rosada con `../criaturas/`. `lote()` une lo quieto en una malla por material: no agregues mallas sueltas.
+- Vive en la página del bosque: `ReinoJuego.crear(host)` (`juego.js`) recibe de `criaturas/index.html` el dibujante, el sonido y los botones, y tiene su propia escena, cámara y manos. `jugar(1..4)` empieza una tabla; `alReino` y `vuelve` cambian de mundo y pasan los controles de un `dolly` al otro. `?reino` entra directo con la 3 y la 4 abiertas; `/3s/reino/` solo redirige allí.
+- `abierta(n)` y `opt.tabla2..4` guardan qué tablas se ganaron.
+- `Reino.pata(lado)` es la patita del jugador; el bosque usa la misma.
+- `reino.js` arma el mundo, el castillo y las piezas. `lote()` une lo quieto en una malla por material: no agregues mallas sueltas.
 - **Piezas** (`piezas`, `huecos`): 14. `st` pasa por `puesta`, `cae`, `suelo`, `mano`, `vuela`. `base` dice qué pieza la sostiene: solo se cae lo de arriba y se pone lo de abajo primero. Física propia, sin `cannon-es`.
-- **Dificultad: `RITMO`, `RONDA` y `CANSA`** en `index.html`. En los últimos 18 s ella se cansa y no salta más. Si faltan 3 piezas o más, tumba una sola y tarda más. Medido con rondas simuladas: caen unas 13 y se gana hasta a 6 s por pieza; la primera versión tumbaba 26 y nadie ganaba.
+- **Dificultad: `RITMO`, `RONDA` y `CANSA`** en `juego.js`. En los últimos 18 s ella se cansa y no salta más. Si faltan 3 piezas o más, tumba una sola y tarda más. Medido con rondas simuladas: caen unas 13 y se gana hasta a 6 s por pieza; la primera versión tumbaba 26 y nadie ganaba.
 - **La rosada** (`rosa.fase`): `anda`, `avisa`, `salta`, `rie`, `cansada`, `fiesta`. Nunca salta cerca de ti (`lejosDeTi`). El temblor va en las piezas, nunca en la cámara.
+- **La verde** (tabla 4, `verde.fase`): `espera`, `va`, `lleva`, `come`, `hipo`, `huele`, `golosina`, `vuelve`, `fiesta`. **Dificultad: `LADRONA`.** Si nadie la detiene se come la pieza, le da hipo y la pieza vuelve: se pierde tiempo, nunca la ronda. No roba lo que está a menos de 60 cm del jugador. `ruta()` busca el camino en una cuadrícula; rodear a tientas se atascaba entre el jugador y el castillo.
+- **Golosinas** (`golos`): tres en la mesita; al soltarla apuntándole o lanzársela, la atrapa y devuelve la pieza; en el suelo, la atrae.
 - **Quest:** gatillo, agarre o pellizco toman la pieza, de cerca o señalando. Al soltar encaja si está cerca del hueco o si lo apuntas (`elige`). Mismas palancas que el bosque; el castillo y el borde detienen a la palanca.
 - **Celular:** solo vista rápida. Sin letrero (tapaba la cámara) y las piezas caen al centro.
 - `3s-dev/reino/` es la escena de la imagen de concepto, no el juego.

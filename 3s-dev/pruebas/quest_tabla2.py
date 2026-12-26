@@ -36,7 +36,7 @@ async def prueba(g, c, PORT, VW, VH):
     await W(1700); await g.wait_for_function("dbg().juego.arriba>0&&dbg().juego.fase==='abierta'&&dbg().juego.arriba<.95", timeout=9000, polling=20); await apunta_boca(); await cae(); e = await J(E); ok('si llega cuando la baja, se la come', e == [4, 3, 1], e)
     i = await J("[dbg().R.info.render.triangles,dbg().R.info.render.calls]"); ok('peso razonable', i[0] < 850000 and i[1] < 230, i)
     await J("dbg().juego.suerte=()=>1"); await W(2500); await pon(14); await cuando(); await apunta_boca(); await cae(); await W(2200); ok('con 15 puntos gana', await J("dbg().juego.fin")); await g.screenshot(path=foto('tq3.png'))
-    ok('apuntar a la tabla 1 desde la 2', await apunta('controller', 'play2')); await btn('trigger', 1); await btn('trigger', 0); ok('cambia a la tabla 1 con la rosada', await J("dbg().juego.on&&dbg().juego.tabla===1&&dbg().now==='rosada'&&!dbg().juego.fin"))
+    ok('apuntar a la tabla 1 desde la 2', await apunta('controller', 'play')); await btn('trigger', 1); await btn('trigger', 0); ok('cambia a la tabla 1 con la rosada', await J("dbg().juego.on&&dbg().juego.tabla===1&&dbg().now==='rosada'&&!dbg().juego.fin"))
     await W(800); v = await J("[dbg().dolly.position.x,dbg().dolly.position.z]"); await pon(14); await J("dbg().juego.nivel=2"); await cuando(); await apunta_boca(); await cae(); await W(200); ok('la tabla 1 también se gana', await J("dbg().juego.fin")); await g.wait_for_function("dbg().juego.tabla===2", timeout=7000); await W(500); w = await J("[dbg().dolly.position.x,dbg().dolly.position.z]"); ok('pasa sola a la 2 sin moverte de lugar', abs(v[0] - w[0]) + abs(v[1] - w[1]) < .01 and await J("dbg().now==='verde'"))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
 

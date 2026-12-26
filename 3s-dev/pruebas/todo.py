@@ -4,7 +4,7 @@ A = pathlib.Path(__file__).resolve().parent
 JUEGO = [['cel_cubos'], ['cel_cubos', '1280', '720'], ['cel_cubos', '360', '640'], ['cel_cubos', '892', '412'], ['cel_toques_camara'], ['cel_ronda'], ['quest_cubos'], ['quest_ronda']]
 CRIAT = [['cel_criaturas'], ['cel_criaturas', '360', '640'], ['cel_criaturas', '892', '412'], ['cel_criaturas', '1280', '720'], ['quest_criaturas']]
 BOSQUE = [['cel_bosque'], ['cel_bosque', '360', '640'], ['cel_bosque', '892', '412'], ['cel_bosque', '1280', '720'], ['quest_bosque']]
-BELLO = [['cel_bellotas'], ['cel_bellotas', '360', '640'], ['cel_bellotas', '892', '412'], ['quest_bellotas'], ['cel_tabla2'], ['cel_tabla2', '360', '640'], ['cel_tabla2', '892', '412'], ['quest_tabla2'], ['quest_controles'], ['quest_reino'], ['cel_reino'], ['cel_reino', '892', '412']]
+BELLO = [['cel_bellotas'], ['cel_bellotas', '360', '640'], ['cel_bellotas', '892', '412'], ['quest_bellotas'], ['cel_tabla2'], ['cel_tabla2', '360', '640'], ['cel_tabla2', '892', '412'], ['quest_tabla2'], ['quest_controles'], ['quest_reino'], ['quest_reino4'], ['cel_reino'], ['cel_reino', '892', '412']]
 lista = {'juego': JUEGO, 'criaturas': CRIAT, 'bosque': BOSQUE, 'bellotas': BELLO}.get(sys.argv[1] if len(sys.argv) > 1 else '', JUEGO + CRIAT + BOSQUE + BELLO); mal = []
 for i, (n, *a) in enumerate(lista):
     t = time.time(); r = subprocess.run([sys.executable, str(A / (n + '.py')), *a], capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8', **({'VER_GPU': '1'} if i == 0 else {})})

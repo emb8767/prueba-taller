@@ -1,19 +1,19 @@
-"""Quest en el reino de helado: entrar, tomar piezas de cerca y de lejos, encajarlas, moverse, ganar, perder y salir."""
+"""Quest en la tabla 3, el reino de helado con la rosada: entrar, tomar piezas de cerca y de lejos, encajarlas, moverse, ganar, perder y salir."""
 import math
 from comun import *
 async def prueba(g, c, PORT, VW, VH):
     res = []; ok = lambda n, v, *x: (res.append(bool(v)), print('OK   ' if v else 'FALLA', n, *x)); J = g.evaluate; W = g.wait_for_timeout
-    html = leer('3s/reino/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({J,rosa,huecos,piezas,hands,head,fwd,dolly,R,T,letrero,puestas,tumba,velo,elige,vuela,S,C,ac});", 1)
-    await g.route('**/3s/reino/', lambda r: r.fulfill(content_type='text/html', body=html)); await g.goto(f'http://localhost:{PORT}/3s/reino/'); await g.wait_for_function("!!dbg().rosa.c", timeout=20000); await W(400); await g.screenshot(path=foto('rq0.png'))
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>reino?.dentro;window.bos=()=>({reino,juego,now,hands,dolly,head,crew,jugar,panel,opt,musica,mode,S,R});", 1)
+    await g.route('**/3s/criaturas/?reino', lambda r: r.fulfill(content_type='text/html', body=html)); await g.goto(f'http://localhost:{PORT}/3s/criaturas/?reino'); await g.wait_for_function("!!dbg()?.rosa.c", timeout=20000); await W(400); await g.screenshot(path=foto('rq0.png'))
     await g.click('#vr'); await W(2000); ok('entra en VR', await J("!!xrd.activeSession"))
     await J("()=>{xrd.position.set(0,1.5,0);xrd.quaternion.set(-.17,0,0,.985);xrd.controllers.left.position.set(-.2,1.05,-.32);xrd.controllers.right.position.set(.2,1.05,-.32)}"); await W(400)
-    ok('ves tus dos patitas', await J("dbg().hands.length===2&&dbg().hands.every(h=>h.pata.visible)")); await g.screenshot(path=foto('rq1.png'))
+    ok('en la tabla 3 no está la verde', await J("dbg().J.tabla===3&&!dbg().verde.g.visible&&dbg().golos.every(k=>!k.m.visible)")); ok('ves tus dos patitas', await J("dbg().hands.length===2&&dbg().hands.every(h=>h.pata.visible)")); await g.screenshot(path=foto('rq1.png'))
     btn = lambda m, b, v: J(f"()=>xrd.controllers.{m}.updateButtonValue('{b}',{v})")
     async def apunta(expr):       # gira la mano derecha hasta apuntar a un punto del mundo
         for n in range(6): await J("""([e,n])=>{const D=dbg(),T=D.T,o=xrd.controllers.right,w=eval(e).clone(),h=D.hands.find(h=>h.side==='right');if(!n){o.quaternion.set(0,0,0,1);return}const i=D.dolly.quaternion.clone().invert(),d=h.ray.direction.clone().applyQuaternion(i),v=w.sub(h.ray.origin).normalize().applyQuaternion(i),q=new T.Quaternion(o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w).premultiply(new T.Quaternion().setFromUnitVectors(d,v));o.quaternion.set(q.x,q.y,q.z,q.w)}""", [expr, n]); await W(110)
     BOT = "dbg().letrero.play.getWorldPosition(new T.Vector3())".replace('T.', 'THREE.')
     await apunta(BOT); ok('apuntar a Play', await J("dbg().hands.some(h=>h.over===dbg().letrero.play)")); await g.screenshot(path=foto('rq2.png')); await btn('right', 'trigger', 1); await W(120); await btn('right', 'trigger', 0); ok('empieza la cuenta', await J("dbg().J.st") == 'count')
-    await g.wait_for_function("dbg().J.st==='run'", timeout=6000); await g.wait_for_function("dbg().rosa.fase==='avisa'", timeout=6000); ok('avisa antes de saltar', await J("dbg().puestas()") == 14); await g.wait_for_function("dbg().rosa.fase==='salta'", timeout=3000); await W(330); await g.screenshot(path=foto('rq3.png')); await g.wait_for_function("dbg().rosa.fase==='rie'", timeout=3000)
+    await g.wait_for_function("dbg().J.st==='run'", timeout=8000); await g.wait_for_function("dbg().rosa.fase==='avisa'", timeout=6000); ok('avisa antes de saltar', await J("dbg().puestas()") == 14); await g.wait_for_function("dbg().rosa.fase==='salta'", timeout=3000); await W(330); await g.screenshot(path=foto('rq3.png')); await g.wait_for_function("dbg().rosa.fase==='rie'", timeout=3000)
     ok('al principio tumba una pieza', await J("dbg().puestas()") == 13); await J("()=>{dbg().J.prox=999}"); await W(2300); ok('la pieza queda en el suelo, a la vista', await J("(()=>{const D=dbg(),k=D.piezas.find(k=>k.st==='suelo');if(!k)return false;const d=Math.hypot(k.p.x,k.p.z);return d>.9&&d<2&&k.p.y<.3})()"), await J("dbg().piezas.filter(k=>k.st!=='puesta').map(k=>[k.st,k.tipo,...k.p.toArray().map(v=>+v.toFixed(2))])"))
     SU = "dbg().piezas.find(k=>k.st==='suelo').p"
     await apunta(SU); ok('se puede señalar de lejos', await J("dbg().hands.some(h=>h.mira)")); await btn('right', 'trigger', 1); await W(500); ok('el gatillo la trae a la patita', await J("dbg().hands.some(h=>h.tiene&&h.tiene.p.distanceTo(h.pos)<.6)"))
@@ -31,7 +31,7 @@ async def prueba(g, c, PORT, VW, VH):
     # final cansada y ganar
     await J("()=>{const D=dbg();D.J.t=9.5}"); await W(1500); ok('al final se cansa', await J("dbg().rosa.fase") == 'cansada'); await J("()=>{const D=dbg();for(const n of['bola3','cereza',null]){for(const k of D.piezas)if(k.st!=='puesta'&&k.st!=='vuela'&&(!n||k.tipo===n)){const h=D.huecos.find(h=>!h.k&&h.tipo===k.tipo);if(h&&(!h.base||h.base.k))D.vuela(k,h)}}}"); await W(500); await J("()=>{const D=dbg();for(const k of D.piezas)if(k.st!=='puesta'){const h=D.huecos.find(h=>!h.k&&h.tipo===k.tipo);if(h)D.vuela(k,h)}}"); await W(700); ok('castillo completo: ganas', await J("dbg().J.st") == 'win', await J("dbg().puestas()")); await W(900); await g.screenshot(path=foto('rq5.png'))
     # perder
-    await apunta(BOT); await btn('right', 'trigger', 1); await W(120); await btn('right', 'trigger', 0); await g.wait_for_function("dbg().J.st==='run'", timeout=6000); await J("()=>{const D=dbg();D.tumba();D.tumba();D.J.t=.2}"); await W(700); ok('si falta algo, no ganas, y te dice cuánto', await J("dbg().J.st==='lose'&&dbg().J.logro===12"), await J("[dbg().J.st,dbg().J.logro]"))
+    await apunta(BOT); await btn('right', 'trigger', 1); await W(120); await btn('right', 'trigger', 0); await g.wait_for_function("dbg().J.st==='run'", timeout=8000); await J("()=>{const D=dbg();D.tumba();D.tumba();D.J.t=.2}"); await W(700); ok('si falta algo, no ganas, y te dice cuánto', await J("dbg().J.st==='lose'&&dbg().J.logro===12"), await J("[dbg().J.st,dbg().J.logro]"))
     i = await J("[dbg().R.info.render.triangles,dbg().R.info.render.calls]"); ok('peso razonable', i[0] < 850000 and i[1] < 250, i)
     await J("()=>xrd.activeSession.end()"); await W(700); ok('salir deja todo en orden', await J("dbg().J.st==='idle'&&dbg().puestas()===14&&!document.getElementById('card').hidden"))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
