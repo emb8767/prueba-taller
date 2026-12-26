@@ -9,5 +9,6 @@ async def prueba(g, c, PORT, VW, VH):
         await g.route(f'**/3s/criaturas/{q}', lambda r: r.fulfill(content_type='text/html', body=html)); await g.click(f'#juegos a[href="{q}"]'); await g.wait_for_function("window.bos&&document.getElementById('msg').textContent===''", timeout=20000); await W(500); await g.screenshot(path=foto(f'inq{q[1]}.png'))
         await g.click('#vr'); await W(2200); dentro = await J("!!xrd.activeSession"); await g.screenshot(path=foto(f'inv{q[1]}.png'))
         await J("()=>{const B=bos(),m=B.reino?.on?B.reino.dentro.letrero.home:B.panel.home;m.userData.act()}"); await g.wait_for_function("!document.getElementById('home').hidden", timeout=8000); ok(f'{nombre}: entra en VR y Home regresa al inicio', dentro and g.url.endswith('/3s/criaturas/'))
+    await g.click('#juegos a[href="../race/"]'); await g.wait_for_function("document.getElementById('msg')?.hidden", timeout=20000); await g.click('#vr'); await W(1500); ok('Nutshell Run: el banner lleva a la pista y entra en VR', g.url.endswith('/3s/race/') and await J('!!xrd.activeSession'))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
 if __name__ == '__main__': correr(prueba, 'quest')

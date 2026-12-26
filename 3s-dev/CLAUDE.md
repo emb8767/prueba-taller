@@ -13,7 +13,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Última versión (26 de diciembre de 2026):** inicio con banners y tres mini games (Playroom, Acorn Forest, Ice Cream Castle), y **dos prototipos con enlace directo**, que no están en el inicio hasta que el usuario los apruebe en el Quest: `/3s/roll/` (tablero que se inclina) y `/3s/race/` (pista en primera persona). Las 45 pruebas pasan en el simulador antes de publicar.
+**Última versión (26 de diciembre de 2026):** inicio con banners y cuatro mini games: Playroom, Acorn Forest, Ice Cream Castle y Nutshell Run (`/3s/race/`, la pista en primera persona; el usuario pidió ponerla en el inicio). El tablero que se inclina (`/3s/roll/`) es un **prototipo con enlace directo**: no está en el inicio hasta que el usuario lo apruebe en el Quest. Las 45 pruebas pasan en el simulador antes de publicar.
 
 **Falta que el usuario pruebe en el Quest. Al volver, pregúntale:**
 - **Pista (`/3s/race/`):** ¿marea?, ¿el manubrio responde bien?, ¿Easy y Hard van a buena velocidad? Es lo primero: de eso depende seguir con ella.
@@ -62,7 +62,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | **Tablas 3 y 4, reino de helado** (`/3s/criaturas/?reino` entra directo) y patitas en las cuatro tablas | Hechas y probadas en el simulador. **Falta que el usuario las pruebe en el Quest** |
 | Inicio con banners, Easy y Hard, botón Home | Publicado. **Falta que lo pruebe en el Quest** |
 | Prototipo: tablero que se inclina (`/3s/roll/`) | Publicado con enlace directo. **Falta que lo pruebe en el Quest** |
-| Prototipo: pista en primera persona (`/3s/race/`) | Publicado con enlace directo. **Falta que lo pruebe en el Quest, sobre todo el mareo** |
+| Nutshell Run, pista en primera persona (`/3s/race/`) | Publicada, con banner en el inicio. **Falta que lo pruebe en el Quest, sobre todo el mareo** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -142,9 +142,9 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
 ### Inicio y mini games
-- **El usuario no quiere tablas secuenciales:** son tres mini games y cada quien escoge. `/3s/criaturas/` es el inicio con un banner por juego: **Playroom** (`?playroom`, el cuarto, para practicar los controles), **Acorn Forest** (`?bosque`) e **Ice Cream Castle** (`?reino`). Sin nada en la dirección, el script de la página se corta al principio (`break pagina`).
+- **El usuario no quiere tablas secuenciales:** son cuatro mini games y cada quien escoge. `/3s/criaturas/` es el inicio con un banner por juego: **Playroom** (`?playroom`, el cuarto, para practicar los controles), **Acorn Forest** (`?bosque`) **Ice Cream Castle** (`?reino`) y **Nutshell Run** (página aparte, `/3s/race/`). Sin nada en la dirección, el script de la página se corta al principio (`break pagina`).
 - **Easy y Hard, sin candados.** Por dentro siguen siendo `jugar(1..4)`: 1 y 2 en el bosque, 3 y 4 en el castillo (`NOMBRE`). Ganar no lleva a otro juego.
-- **Banners:** los hace `banners.py` desde el propio juego, en dos encuadres: alto para el Quest y `-wide` para el celular. Vuelve a correrlo si cambian las criaturas o los mundos.
+- **Banners:** los hace `banners.py` desde los propios juegos. Van en cuatro columnas en el Quest y de dos en dos en el celular. Vuelve a correrlo si cambian las criaturas o los mundos.
 - **Etapas aprobadas:** 1, este inicio y el botón Home, que sale de VR y vuelve a la página (hecha). 2, el inicio dentro del visor, para cambiar de juego sin salir de VR. 3, práctica en el Playroom: bellotas, canasta y metas cortas (*grab, throw, turn*).
 
 ### Tablero de la rosada (`public/3s/roll/`)

@@ -19,12 +19,12 @@ button.go,.btn.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,
 /* inicio: un banner por juego; las fotos las hace 3s-dev/banners.py */
 #home{position:fixed;inset:0;z-index:3;overflow-y:auto;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 #home h1{font-size:clamp(24px,7.4vw,42px);text-align:center}#cubos{color:var(--ink);font-size:16px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
-#juegos{display:flex;flex-direction:column;gap:14px;width:100%;max-width:560px;flex:1 1 auto;min-height:480px;max-height:900px}
-#juegos a{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border:4px solid var(--ink);border-radius:22px;overflow:hidden;color:var(--ink);text-decoration:none;background:var(--c);transition:transform .15s}
-#juegos picture{flex:1 1 0;min-height:0}#juegos img{width:100%;height:100%;object-fit:cover;display:block}#juegos span{display:block;padding:6px 14px 8px;border-top:4px solid var(--ink)}
-#juegos b{display:block;font-size:clamp(19px,2.2vw + 4px,28px);line-height:1.15}#juegos small{display:block;font-size:15px;line-height:1.3}
+#juegos{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:14px;width:100%;max-width:560px;flex:1 1 auto;min-height:440px;max-height:900px}
+#juegos a{min-width:0;min-height:0;display:flex;flex-direction:column;border:4px solid var(--ink);border-radius:22px;overflow:hidden;color:var(--ink);text-decoration:none;background:var(--c);transition:transform .15s}
+#juegos img{flex:1 1 0;min-height:0;width:100%;object-fit:cover;display:block}#juegos span{display:block;padding:6px 14px 8px;border-top:4px solid var(--ink)}
+#juegos b{display:block;font-size:clamp(18px,1.6vw + 5px,26px);line-height:1.15}#juegos small{display:block;font-size:15px;line-height:1.3}
 #juegos a:hover,#juegos a:focus-visible{transform:scale(1.025)}#juegos a:focus-visible,#cubos:focus-visible{outline:4px solid #d9573f;outline-offset:3px}
-@media (min-width:700px){#juegos{flex-direction:row;max-width:1280px;min-height:230px;max-height:560px}}
+@media (min-width:700px){#juegos{grid-template-columns:repeat(4,1fr);max-width:1380px;min-height:230px;max-height:min(39vw,540px)}}
 @media (orientation:landscape) and (max-height:520px){#home{gap:6px;padding:8px 14px}#home h1{font-size:24px}#juegos b{font-size:19px}#juegos small{font-size:14px}#juegos span{padding:5px 10px 7px}#cubos{min-height:36px}}
 h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#msg{font-size:15px}
 #check{position:fixed;inset:0;background:var(--paper);overflow-y:auto;padding:16px;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -44,9 +44,10 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <main id="home" hidden>
 <h1>Creature Mini Games</h1>
 <nav id="juegos" aria-label="Mini games">
-<a href="?playroom" style="--c:#ffc531"><picture><source media="(max-width:699px)" srcset="banner-playroom-wide.jpg"><img src="banner-playroom.jpg" alt="The two creatures waving in their room"></picture><span><b>Playroom</b><small>Try out the controls</small></span></a>
-<a href="?bosque" style="--c:#8fd06a"><picture><source media="(max-width:699px)" srcset="banner-forest-wide.jpg"><img src="banner-forest.jpg" alt="The giant pink creature opens its mouth for a flying acorn"></picture><span><b>Acorn Forest</b><small>Feed the giant creatures</small></span></a>
-<a href="?reino" style="--c:#ff9dbb"><picture><source media="(max-width:699px)" srcset="banner-castle-wide.jpg"><img src="banner-castle.jpg" alt="The pink creature jumps next to the ice cream castle with the green one in front"></picture><span><b>Ice Cream Castle</b><small>Fix the castle before time runs out</small></span></a>
+<a href="?playroom" style="--c:#ffc531"><img src="banner-playroom.jpg" alt="The two creatures waving in their room"><span><b>Playroom</b><small>Try out the controls</small></span></a>
+<a href="?bosque" style="--c:#8fd06a"><img src="banner-forest.jpg" alt="The giant pink creature opens its mouth for a flying acorn"><span><b>Acorn Forest</b><small>Feed the giant creatures</small></span></a>
+<a href="?reino" style="--c:#ff9dbb"><img src="banner-castle.jpg" alt="The pink creature jumps next to the ice cream castle with the green one in front"><span><b>Ice Cream Castle</b><small>Fix the castle in time</small></span></a>
+<a href="../race/" style="--c:#a5ecd0"><img src="banner-race.jpg" alt="Two lilac paws steer a nutshell while both creatures cheer by the road"><span><b>Nutshell Run</b><small>Ride down the forest road</small></span></a>
 </nav>
 <a id="cubos" href="../">Go to the cube game</a>
 </main>
