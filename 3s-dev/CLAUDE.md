@@ -13,13 +13,13 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Última versión publicada (26 de diciembre de 2026):** las cuatro tablas en un solo juego, patitas en todas, y la verde ladrona con golosinas. Las 31 pruebas pasaron en el simulador.
+**Última versión (26 de diciembre de 2026):** inicio con banners y tres mini games (Playroom, Acorn Forest, Ice Cream Castle), Easy y Hard sin candados, música y efectos propios. Las 37 pruebas pasan en el simulador antes de publicar.
 
 **Falta que el usuario la pruebe. Al volver, pregúntale:**
 - Quest: ¿la velocidad del giro está bien (`GIRO`)? ¿Marea a alguien? ¿Las canastas quedan a buena distancia (`CAMINO`)? ¿Se nota la dorada?
 - Celular: ¿desapareció la línea del cielo? ¿Se entiende cómo tomar la dorada?
 
-**Un solo juego de cuatro tablas** (pedido del usuario): 1 y 2 en el bosque (bellotas); 3 y 4 en el reino de helado. En la 3 la rosada tumba el castillo y el jugador lo repara; en la 4, además, la verde roba piezas y se distrae con golosinas. Al ganar una se pasa sola a la siguiente, sin salir de VR. El jugador es una tercera criatura de **patitas lilas en las cuatro tablas** (pedido del usuario, para que sea homogéneo). Pregúntale: ¿divierte?, ¿es fácil o difícil?, ¿las patitas se sienten bien?, ¿se nota el robo de la verde?
+**Por dentro, cuatro tablas** (el jugador ve dos juegos con Easy y Hard; ver «Inicio y mini games»): 1 y 2 en el bosque (bellotas); 3 y 4 en el reino de helado. En la 3 la rosada tumba el castillo y el jugador lo repara; en la 4, además, la verde roba piezas y se distrae con golosinas.. El jugador es una tercera criatura de **patitas lilas en las cuatro tablas** (pedido del usuario, para que sea homogéneo). Pregúntale: ¿divierte?, ¿es fácil o difícil?, ¿las patitas se sienten bien?, ¿se nota el robo de la verde?
 **Después, con su visto bueno:** más castillos, niveles dentro del reino y música propia.
 
 **Solo si lo pide:** en el bosque, comida con truco, gran final y periódico; brincos, engaños y ronda de 60 s.
@@ -122,7 +122,7 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Dorada** (`J.oro`, `tickOro`): vale 2, dura 10 s en la canasta y 10 s en la mano. En el celular se toma poniéndose frente a esa canasta.
 - **Formas:** tabla `FORMA`, con la boca y las esferas de rebote de cada una. La rosada no tiene cuello: se mueve entera. Su boca se cierra con `cara.cierra` (0 fuera del juego, su sonrisa de siempre).
 - **Mano de la verde:** sube con el aviso de la boca (`J.arriba`, probabilidad `NIVEL.mano`) y solo atrapa si está arriba al llegar la bellota. La boca queda abierta más tiempo para poder esperar a que la baje. `J.suerte` se cambia en las pruebas.
-- **Ganar:** `juego.gana` hace la fiesta y pasa de la tabla 1 a la 2; `opt.tabla2` la deja abierta en ese aparato.
+- **Ganar:** `juego.gana` hace la fiesta y a los 9 s deja el bosque libre para escoger otra vez.
 - **Controles del Quest:** palanca izquierda camina hacia donde miras (`PASO` 2.8 m/s) y la derecha te gira fluido (`GIRO` 1.75 rad/s), como Gorilla Tag. Bordes algo oscuros al moverse (`velo`). El usuario rechazó los giros a saltos y los letreros de girar.
 - **Música:** una canción por tabla (`CANCION` en `criaturas/index.html`): `musica.mp3` (`fuente/musica.py`) y `musica2..4.mp3` (`fuente/musicas.py`). Ninguna nota pasa de 440 Hz y `techo` apaga los agudos de las nuevas hasta parecerse a la primera, que es la aprobada. Solo suena durante el juego (`tocar(n)`). Si cambias tempo o compases, cambia también `CANCION`.
 - **Efectos:** todos en `criaturas/sonidos.js`, uno distinto por acción, para las cuatro tablas. `quest_sonidos.py` comprueba que ninguno sea agudo ni se parezca a otro, y que no haya acciones sin sonido.
@@ -130,9 +130,14 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Quest: se toma una bellota apretando a menos de `ALCANCE` (2.6 m) de una canasta; lejos, la más cercana da un brinquito. Al empezar te pone junto a la canasta más cercana. Mientras se juega no se gira ni se saluda con la mano.
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
+### Inicio y mini games
+- **El usuario no quiere tablas secuenciales:** son tres mini games y cada quien escoge. `/3s/criaturas/` es el inicio con un banner por juego: **Playroom** (`?playroom`, el cuarto, para practicar los controles), **Acorn Forest** (`?bosque`) e **Ice Cream Castle** (`?reino`). Sin nada en la dirección, el script de la página se corta al principio (`break pagina`).
+- **Easy y Hard, sin candados.** Por dentro siguen siendo `jugar(1..4)`: 1 y 2 en el bosque, 3 y 4 en el castillo (`NOMBRE`). Ganar no lleva a otro juego.
+- **Banners:** los hace `banners.py` desde el propio juego, en dos encuadres: alto para el Quest y `-wide` para el celular. Vuelve a correrlo si cambian las criaturas o los mundos.
+- **Etapas aprobadas:** 1, este inicio y el botón Home, que sale de VR y vuelve a la página (hecha). 2, el inicio dentro del visor, para cambiar de juego sin salir de VR. 3, práctica en el Playroom: bellotas, canasta y metas cortas (*grab, throw, turn*).
+
 ### Reino de helado (`public/3s/reino/`)
-- Vive en la página del bosque: `ReinoJuego.crear(host)` (`juego.js`) recibe de `criaturas/index.html` el dibujante, el sonido y los botones, y tiene su propia escena, cámara y manos. `jugar(1..4)` empieza una tabla; `alReino` y `vuelve` cambian de mundo y pasan los controles de un `dolly` al otro. `?reino` entra directo con la 3 y la 4 abiertas; `/3s/reino/` solo redirige allí.
-- `abierta(n)` y `opt.tabla2..4` guardan qué tablas se ganaron.
+- Vive en la página del bosque: `ReinoJuego.crear(host)` (`juego.js`) recibe de `criaturas/index.html` el dibujante, el sonido y los botones, y tiene su propia escena, cámara y manos. `jugar(1..4)` empieza una tabla; `alReino` y `vuelve` cambian de mundo y pasan los controles de un `dolly` al otro. `?reino` entra directo al castillo; `/3s/reino/` solo redirige allí.
 - `Reino.pata(lado)` es la patita del jugador; el bosque usa la misma.
 - `reino.js` arma el mundo, el castillo y las piezas. `lote()` une lo quieto en una malla por material: no agregues mallas sueltas.
 - **Piezas** (`piezas`, `huecos`): 14. `st` pasa por `puesta`, `cae`, `suelo`, `mano`, `vuela`. `base` dice qué pieza la sostiene: solo se cae lo de arriba y se pone lo de abajo primero. Física propia, sin `cannon-es`.

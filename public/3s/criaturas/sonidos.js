@@ -38,7 +38,7 @@ const LISTA={
  gana:()=>[[98,98,.9,0,.2,S],...[196,262,330,392].map((f,i)=>[f,f,i===3?.8:.3,i*.15,.17,T])],
  pierde:()=>[262,220,196].map((f,i)=>[f,f*.98,.34,i*.2,.15,T]),
  // letreros
- boton:()=>[[392,392,.04,0,.12,S],[196,196,.06,.05,.12,S]],seguro:()=>[[196,196,.1,0,.16,T],[262,294,.16,.12,.16,T]],cerrado:()=>[[175,175,.12,0,.2,T],[131,123,.34,.16,.2,T]]};
+ boton:()=>[[392,392,.04,0,.12,S],[196,196,.06,.05,.12,S]],seguro:()=>[[196,196,.1,0,.16,T],[262,294,.16,.12,.16,T]]};
 const ruido=new WeakMap(),diario=[];
 function soplo(ac){let b=ruido.get(ac);if(!b){b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=b.getChannelData(0);let s=11;for(let i=0;i<d.length;i++){s=Math.imul(s,1103515245)+12345|0;d[i]=(s>>16&32767)/16384-1}ruido.set(ac,b)}return b}
 function toca(ac,salida,nombre,n=1,vol=1){const voces=LISTA[nombre];if(!voces)throw Error('sonido sin definir: '+nombre);diario.push(nombre);if(diario.length>60)diario.shift();

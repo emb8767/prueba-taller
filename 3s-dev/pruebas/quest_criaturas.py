@@ -5,8 +5,8 @@ estado = {}
 
 async def prueba(g, c, PORT, VW=412, VH=892):
     html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({actuar,head,dolly,hands,panel,now,spin,stage,R,crew,S,T:THREE,fwd,giro,aro,turn,parar,acto,chispas,sonando,sale,ac,pan,mira});",1)
-    await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
-    await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(800); await g.screenshot(path=foto('y0.png'))
+    await g.route('**/3s/criaturas/?playroom',lambda r:r.fulfill(body=html,content_type='text/html'))
+    await g.goto(f'http://localhost:{PORT}/3s/criaturas/?playroom'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(800); await g.screenshot(path=foto('y0.png'))
     J=g.evaluate; res=[]
     def ok(n,c,x=''): res.append(bool(c)); print('OK ' if c else 'FALLA',n,x)
     ok('en el visor solo ofrece VR',await J("!document.getElementById('vr').hidden&&document.getElementById('cam').hidden&&document.getElementById('touch').hidden"))

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>3D Creatures</title>
+<html lang="en"><head><meta charset="utf-8"><title>Creature Mini Games</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -16,7 +16,16 @@ button.go,.btn.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #card{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;padding:16px;border-radius:18px;background:var(--paper);display:grid;gap:10px}
 @media (orientation:landscape) and (max-height:520px){#card{left:auto;top:12px;bottom:12px;width:44%;margin:0;align-content:center;overflow-y:auto;padding:12px 14px}}   /* celular acostado: la tarjeta a la derecha y la criatura a la izquierda */
-#lugares{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lugares .btn{padding:0 6px;text-align:center}
+/* inicio: un banner por juego; las fotos las hace 3s-dev/banners.py */
+#home{position:fixed;inset:0;z-index:3;overflow-y:auto;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#home h1{font-size:clamp(24px,7.4vw,42px);text-align:center}#cubos{color:var(--ink);font-size:16px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 16px}
+#juegos{display:flex;flex-direction:column;gap:14px;width:100%;max-width:560px;flex:1 1 auto;min-height:480px;max-height:900px}
+#juegos a{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border:4px solid var(--ink);border-radius:22px;overflow:hidden;color:var(--ink);text-decoration:none;background:var(--c);transition:transform .15s}
+#juegos picture{flex:1 1 0;min-height:0}#juegos img{width:100%;height:100%;object-fit:cover;display:block}#juegos span{display:block;padding:6px 14px 8px;border-top:4px solid var(--ink)}
+#juegos b{display:block;font-size:clamp(19px,2.2vw + 4px,28px);line-height:1.15}#juegos small{display:block;font-size:15px;line-height:1.3}
+#juegos a:hover,#juegos a:focus-visible{transform:scale(1.025)}#juegos a:focus-visible,#cubos:focus-visible{outline:4px solid #d9573f;outline-offset:3px}
+@media (min-width:700px){#juegos{flex-direction:row;max-width:1280px;min-height:230px;max-height:560px}}
+@media (orientation:landscape) and (max-height:520px){#home{gap:6px;padding:8px 14px}#home h1{font-size:24px}#juegos b{font-size:19px}#juegos small{font-size:14px}#juegos span{padding:5px 10px 7px}#cubos{min-height:36px}}
 h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#msg{font-size:15px}
 #check{position:fixed;inset:0;background:var(--paper);overflow-y:auto;padding:16px;display:grid;align-content:center;justify-items:center;gap:12px}
 #check h2{font-size:26px;line-height:1.1;margin:0}#check>*{width:100%;max-width:440px}
@@ -32,15 +41,23 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 </head><body>
+<main id="home" hidden>
+<h1>Creature Mini Games</h1>
+<nav id="juegos" aria-label="Mini games">
+<a href="?playroom" style="--c:#ffc531"><picture><source media="(max-width:699px)" srcset="banner-playroom-wide.jpg"><img src="banner-playroom.jpg" alt="The two creatures waving in their room"></picture><span><b>Playroom</b><small>Try out the controls</small></span></a>
+<a href="?bosque" style="--c:#8fd06a"><picture><source media="(max-width:699px)" srcset="banner-forest-wide.jpg"><img src="banner-forest.jpg" alt="The giant pink creature opens its mouth for a flying acorn"></picture><span><b>Acorn Forest</b><small>Feed the giant creatures</small></span></a>
+<a href="?reino" style="--c:#ff9dbb"><picture><source media="(max-width:699px)" srcset="banner-castle-wide.jpg"><img src="banner-castle.jpg" alt="The pink creature jumps next to the ice cream castle with the green one in front"></picture><span><b>Ice Cream Castle</b><small>Fix the castle before time runs out</small></span></a>
+</nav>
+<a id="cubos" href="../">Go to the cube game</a>
+</main>
 <canvas id="c" aria-label="3D creature in the middle of a room"></canvas>
 <section id="card">
-<h1>3D Creatures</h1>
+<h1 id="nombre">Playroom</h1>
 <p id="lead">Walk around the creature and see it from every side. Your camera image is never sent anywhere.</p>
-<div id="lugares"><a class="btn go" id="lugar" href="?bosque">Enter the forest</a><a class="btn" id="castillo" href="?reino">Ice cream castle</a></div>
-<button id="vr" hidden>Enter VR</button>
-<button id="touch">View with your finger</button>
+<button class="go" id="vr" hidden>Enter VR</button>
+<button class="go" id="touch">View with your finger</button>
 <button id="cam">Use the camera</button>
-<a class="btn" href="../">Go to the cube game</a>
+<a class="btn" id="inicio" href="./">Home</a>
 <p id="msg" role="status">Loading the creatures…</p>
 </section>
 <section id="check" hidden aria-labelledby="ct">
@@ -57,7 +74,7 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <label for="gain"><span>Strength: <b id="gainv"></b></span><input id="gain" type="range" min="0.5" max="3" step="0.1"></label>
 <label for="inch"><span>Actual screen size: <b id="inchv"></b></span><input id="inch" type="range" min="4" max="50" step="0.1"></label>
 </div>
-<div id="row"><button id="again" hidden>Check camera</button><button class="go" id="swap">Switch</button><button class="go" id="play" hidden>Stage 1</button><button class="go" id="play2" hidden>Stage 2</button><button class="go" id="play3" hidden>Stage 3</button><button class="go" id="play4" hidden>Stage 4</button><button id="spin" aria-pressed="false">Spin</button><button id="mus" hidden>Music: on</button><button id="snd">Mute</button><button id="center">Center</button><button id="tune" aria-expanded="false">Settings</button><button id="full">Full screen</button><button id="stop">Exit</button></div>
+<div id="row"><button id="again" hidden>Check camera</button><button class="go" id="swap">Switch</button><button class="go" id="play" hidden>Easy</button><button class="go" id="play2" hidden>Hard</button><button id="spin" aria-pressed="false">Spin</button><button id="mus" hidden>Music: on</button><button id="snd">Mute</button><button id="center">Center</button><button id="tune" aria-expanded="false">Settings</button><button id="full">Full screen</button><button id="stop">Exit</button></div>
 </div>
 <script src="../three.min.js"></script>
 <script src="criaturas.js"></script>
@@ -68,18 +85,20 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <script src="../reino/reino.js"></script>
 <script src="../reino/juego.js"></script>
 <script>
-{
+pagina:{
 const $=i=>document.getElementById(i),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phone=matchMedia('(pointer:coarse)').matches,quest=/OculusBrowser|Quest/i.test(navigator.userAgent),diagPx=Math.hypot(screen.width,screen.height);
 let saved={};try{saved=JSON.parse(localStorage.ventana||'{}')}catch{}
 const opt={...saved,gain:saved.gain||1.2,inch:saved.inch||Math.min(50,Math.max(4,diagPx/(phone?160:96)))};
 const keepOpt=()=>{try{localStorage.ventana=JSON.stringify(opt)}catch{}};
 const restZ=phone?32:60;                              // distancia supuesta del ojo a la pantalla, en cm
-// dos lugares con los mismos controles: el cuarto y, con ?bosque, el claro del bosque, donde la criatura es K veces más grande y va más despacio (LENTO)
-// ?reino es el mismo juego, pero empieza en la tabla 3 y con la 3 y la 4 abiertas
-const REINO=new URLSearchParams(location.search).has('reino'),BOSQUE=REINO||new URLSearchParams(location.search).has('bosque'),K=BOSQUE?Bosque.ESC:1,LENTO=BOSQUE?.72:1;
-if(BOSQUE){$('lugares').hidden=true;document.title='Giant Creature Forest';document.querySelector('h1').textContent='Giant Creature';$('lead').textContent='Throw acorns to the giant creature when it opens its mouth. Drag to go around it. Your camera image is never sent anywhere.';$('lugar').href='./';$('lugar').className='btn';$('cam').after($('lugar'));$('vr').className=$('touch').className='go';$('touch').textContent='Enter the forest';$('lugar').textContent='Back to the room';$('enter').textContent='Enter the forest'}
-if(REINO){document.title='Ice Cream Kingdom';document.querySelector('h1').textContent='Ice Cream Kingdom';$('lead').textContent='The pink one knocks the castle down. Put every piece back before time runs out. Made for the Quest; this is a quick preview.';$('touch').textContent='Try with your finger';$('lugar').textContent='Go to the forest';$('lugar').href='?bosque';$('cam').hidden=true}
+// sin nada en la dirección es el inicio, con un banner por juego; el resto de la página no hace falta
+const LUGAR=new URLSearchParams(location.search);if(!['playroom','bosque','reino'].some(k=>LUGAR.has(k))){$('home').hidden=false;$('c').hidden=$('card').hidden=true;break pagina}
+// dos lugares con los mismos controles: el cuarto (?playroom) y, con ?bosque, el claro del bosque, donde la criatura es K veces más grande y va más despacio (LENTO)
+// ?reino abre el castillo de helado en la misma página del bosque
+const REINO=LUGAR.has('reino'),BOSQUE=REINO||LUGAR.has('bosque'),K=BOSQUE?Bosque.ESC:1,LENTO=BOSQUE?.72:1;
+if(BOSQUE){document.title=$('nombre').textContent='Acorn Forest';$('lead').textContent='Throw acorns to the giant creature when it opens its mouth. Drag to go around it. Your camera image is never sent anywhere.';$('touch').textContent=$('enter').textContent='Enter the forest'}else document.title='Playroom'
+if(REINO){document.title=$('nombre').textContent='Ice Cream Castle';$('lead').textContent='The pink one knocks the castle down. Put every piece back before time runs out. Made for the Quest; this is a quick preview.';$('touch').textContent='Try with your finger';$('cam').hidden=true}
 let mode='demo',VR=false,W=7,H=14;                     // demo | touch | check | cam · W,H: pantalla en cm
 const eye={x:0,y:0,z:restZ},goal={x:0,y:0,z:restZ};
 
@@ -122,7 +141,7 @@ if(!BOSQUE){const k=document.createElement('canvas');k.width=k.height=128;const 
 
 /* ---------- criaturas ---------- */
 const TONO={verde:['#f4775c','#e2553c','#ea6349','#ee6349'],rosada:['#3a9c96','#2a8582','#318f8b','#2f8f8b']};   // las paredes cambian para que cada una resalte
-const names=['verde','rosada'],crew={},stage=new T.Group();stage.position.y=BASE;S.add(stage);let now='verde',pop=1,spin=false,turn=0;if(BOSQUE&&!opt.tabla2)now='rosada';
+const names=['verde','rosada'],crew={},stage=new T.Group();stage.position.y=BASE;S.add(stage);let now='verde',pop=1,spin=false,turn=0;if(BOSQUE)now='rosada';
 paint.forEach((m,i)=>{m.color.set(TONO[now][i]);m.to=new T.Color(TONO[now][i])});
 let kit=null;const ready=Criaturas.cargar(document.baseURI).then(k=>{kit=k;for(const n of names){const c=k.crear(n,BOSQUE?.0053:undefined);c.traverse(o=>{if(o.isMesh)o.receiveShadow=false});bosque?.brillo(c);c.visible=n===now;crew[n]=c;stage.add(c)}say('');if(REINO){construye();reino.entra(3,false)}else if(BOSQUE)setTimeout(construye,900)}).catch(e=>{console.warn(e);say('Could not load the creatures. Check your connection and reload the page.')});
 const giro={h:null,v:0};                               // VR: qué mano tiene agarrada a la criatura y con qué impulso gira
@@ -158,26 +177,29 @@ function buscar(dt){const o=VR?head:C.position,ojos=BASE+(now==='verde'?.68:.66)
  const caso=giro.h||spin?0:1-Actuar.ir(1.7,2.3,d),actua=acto.t0!=null&&(performance.now()/1000-acto.t0)*LENTO>acto.hola?(now==='verde'?.5:0):1;
  if(!Number.isFinite(yaw+pit))return;mira.yaw+=(Math.max(-tope,Math.min(tope,yaw))-mira.yaw)*k;mira.pit+=(Math.max(BOSQUE?-.75:-.5,Math.min(.5,pit))-mira.pit)*k;mira.k+=(caso*actua-mira.k)*k}
 // tonos del juego: graves y suaves. Los de la mano suenan cerca; los de la criatura salen de ella
-const DE_CERCA=new Set(['toma','lanza','oro','comeoro','nivel','gana','boton','seguro','cerrado']);let cerca=null;
+const DE_CERCA=new Set(['toma','lanza','oro','comeoro','nivel','gana','boton','seguro']);let cerca=null;
 function suena(q,n=1){if(!ac||ac.state!=='running'||opt.snd===false)return;if(!cerca){cerca=ac.createGain();cerca.connect(ac.destination)}Sonidos.toca(ac,DE_CERCA.has(q)?cerca:sale,q,n)}
 const juego=BOSQUE?Bellotas.crear({S,bosque,suena,aviso:J=>{if(mode==='touch'||mode==='cam')status()}}):null;
 if(juego)juego.fiesta=()=>{const id=acto.id+1;setTimeout(async()=>{if(!juego.on)return;parar();acto.id=id+1;acto.hola=0;acto.de=null;acto.t0=performance.now()/1000-(Actuar.TIEMPOS[now].salto-.25)/LENTO;const o=await oidos;if(!o||!ac||acto.t0==null)return;const s=ac.createBufferSource();s.buffer=o.fanfarria;s.connect(sale);s.start();sonando.push(s)},950)};
-// cuatro tablas: 1 y 2 en el bosque, 3 y 4 en el reino de helado. Al ganar una se pasa sola a la siguiente, que queda guardada en el aparato
-const abierta=n=>n===1||REINO&&n>2||!!opt['tabla'+n],nombre=n=>abierta(n)?'Stage '+n:n+' locked';let cerrado=0,cual=2;
-const abre=n=>{opt['tabla'+n]=true;keepOpt()},pasa=(n,ms,sigo)=>{abre(n);const id=++partida;setTimeout(()=>{if(id===partida&&sigo())jugar(n,true)},ms)};
-let reino=null;const RETO=['','','15 points with the pink one','15 points with the green one','fix the castle in time'];
-function construye(){if(reino||!kit)return;reino=ReinoJuego.crear({R,opt,cv:$('c'),kit,sonido,audio:()=>ac,mudo,sinMusica,etiqueta,jugar,elige,nombre,firme,duda,bosque:()=>{jugar(0);vuelve()},pinta:()=>{if(reino?.on&&!VR)status()},acaba:(ok,n)=>{tocar(false);if(ok&&n===3)pasa(4,6500,()=>reino.on)}});R.compile(reino.S,reino.C)}
+// por dentro son cuatro tablas: 1 y 2 en el bosque, 3 y 4 en el castillo. El jugador ve dos juegos con Easy y Hard, siempre abiertos: ninguna lleva a otra
+const NOMBRE=['','Easy','Hard','Easy','Hard'];
+let reino=null;
+function construye(){if(reino||!kit)return;reino=ReinoJuego.crear({R,opt,cv:$('c'),kit,sonido,audio:()=>ac,mudo,sinMusica,etiqueta,jugar,firme,duda,inicio,bosque:()=>{jugar(0);vuelve()},pinta:()=>{if(reino?.on&&!VR)status()},acaba:()=>tocar(false)});R.compile(reino.S,reino.C)}
 // del reino al bosque: las manos vuelven a su lugar y sigues donde estabas
 function vuelve(){if(!reino?.on)return;partida++;reino.sale();tocar(false);for(const h of hands){dolly.add(h.aim,h.grip);h.line.visible=!!h.src}botones()}
-function alReino(n,sigue){construye();if(!reino)return;if(juego.on)jugar(0);partida++;parar();const nuevo=!reino.on;if(nuevo||reino.J.tabla!==n)reino.entra(n,VR);if(nuevo){giro.h=null;giro.v=0;for(const h of hands){h.over=null;h.line.visible=h.dot.visible=h.pata.visible=false}}reino.empieza(nuevo||sigue?5:3);sonido();salida();tocar(n);botones();if(!VR)show()}
-function botones(){if(!BOSQUE)return;const r=!!reino?.on,j=r||juego.on;$('row').classList.toggle('juego',j);for(const b of['play2','play3','play4','tune'])$(b).hidden=j;$('swap').hidden=$('spin').hidden=true;$('full').hidden=j||!document.fullscreenEnabled;$('play').textContent=r?reino.boton():juego.on?'End game':'Stage 1';for(const n of[2,3,4])$('play'+n).textContent=nombre(n);if(j)$('set').hidden=true;if(!VR)status()}
-if(juego)juego.gana=n=>{juego.fiesta();pasa(n+1,5200,()=>juego.on)};
-let partida=0;
+// con espera, llegas al castillo y escoges Easy o Hard en su letrero
+function alReino(n,espera){construye();if(!reino)return;if(juego.on)jugar(0);partida++;parar();const nuevo=!reino.on;if(nuevo||reino.J.tabla!==n)reino.entra(n,VR);if(nuevo){giro.h=null;giro.v=0;for(const h of hands){h.over=null;h.line.visible=h.dot.visible=h.pata.visible=false}}sonido();salida();if(!espera){reino.empieza(nuevo?5:3);tocar(n)}botones();if(!VR)show()}
+const jugando=()=>reino?.on?reino.jugando():juego.on;function facil(){$('play').textContent=jugando()?'End game':'Easy';$('play2').hidden=jugando()}
+function botones(){if(!BOSQUE)return;const r=!!reino?.on,j=r||juego.on;$('row').classList.toggle('juego',j);$('tune').hidden=j;$('swap').hidden=$('spin').hidden=true;$('full').hidden=j||!document.fullscreenEnabled;facil();if(j)$('set').hidden=true;if(!VR)status()}
+// al ganar celebra un rato y el bosque queda libre para escoger otra vez
+if(juego)juego.gana=()=>{juego.fiesta();const id=++partida;setTimeout(()=>{if(id===partida&&juego.on)jugar(0)},9000)};
+let partida=0,irse=false;
+// vuelve a la página de los banners; desde VR hay que salir primero
+function inicio(){const s=R.xr.getSession();irse=true;if(s)s.end();else location.href='./'}
 // a mitad de un juego, los botones que lo cortan piden apretar dos veces: el gatillo también sirve para tomar cosas
 const dudo={act:null,t:0},duda=act=>dudo.act===act&&performance.now()<dudo.t;
 function firme(act,enJuego){if(!enJuego||act===mudo||act===sinMusica||duda(act)){dudo.act=null;if(act!==mudo)suena('boton');act();return}suena('seguro');dudo.act=act;dudo.t=performance.now()+3000}
-function elige(n){if(!abierta(n)){suena('cerrado');cual=n;cerrado=performance.now()+2600;setTimeout(()=>{if(!VR)status()},2700);if(!VR)status();return}jugar(n)}
-function jugar(si,sigue=false){if(juego&&si>2){alReino(si,sigue);return}if(reino?.on){if(!si){partida++;reino.termina();tocar(false);botones();return}vuelve()}if(!juego||!si&&!juego.on||si&&!crew.verde)return;partida++;if(si&&juego.on)jugar(0);if(si){const quien=si===1?'rosada':'verde';if(now!==quien)swap();parar();const o=VR?head:C.position;turn=Math.atan2(o.x,o.z);setSpin(false);giro.h=null;giro.v=0;if(VR&&!sigue){const d=q=>Math.hypot(q.p.x-head.x,q.p.z-head.z),q=bosque.sitios.reduce((m,x)=>d(x)<d(m)?x:m);if(d(q)>1.3){velo.t=1;dolly.position.x+=q.p.x-head.x;dolly.position.z+=q.p.z-head.z;head.x=q.p.x;head.z=q.p.z;const e=Math.atan2(-head.x,-head.z)-Math.atan2(fwd.x,fwd.z);gira(Math.atan2(Math.sin(e),Math.cos(e)))}}juego.empezar(VR,si);sonido();salida();tocar(si)}else{juego.parar();tocar(false);for(const h of hands)h.bell=null}
+function jugar(si){if(juego&&si>2){alReino(si);return}if(reino?.on){if(!si){partida++;reino.termina();tocar(false);botones();return}vuelve()}if(!juego||!si&&!juego.on||si&&!crew.verde)return;partida++;if(si&&juego.on)jugar(0);if(si){const quien=si===1?'rosada':'verde';if(now!==quien)swap();parar();const o=VR?head:C.position;turn=Math.atan2(o.x,o.z);setSpin(false);giro.h=null;giro.v=0;if(VR){const d=q=>Math.hypot(q.p.x-head.x,q.p.z-head.z),q=bosque.sitios.reduce((m,x)=>d(x)<d(m)?x:m);if(d(q)>1.3){velo.t=1;dolly.position.x+=q.p.x-head.x;dolly.position.z+=q.p.z-head.z;head.x=q.p.x;head.z=q.p.z;const e=Math.atan2(-head.x,-head.z)-Math.atan2(fwd.x,fwd.z);gira(Math.atan2(Math.sin(e),Math.cos(e)))}}juego.empezar(VR,si);sonido();salida();tocar(si)}else{juego.parar();tocar(false);for(const h of hands)h.bell=null}
  botones();if(!VR&&si)show()}
 function mudo(){opt.snd=opt.snd===false;keepOpt();sonido();if(opt.snd)suena('boton')}
 function sinMusica(){opt.mus=!musicaSi();keepOpt();sonido()}
@@ -300,15 +322,15 @@ function home(){stopCam();jugar(0);if(REINO&&reino)reino.entra(3,false);else vue
 
 
 /* ---------- controles ---------- */
-function status(){const ok=performance.now()/1000-seen<1.2;if(reino?.on){$('stat').textContent=reino.texto();$('play').textContent=reino.boton();$('again').hidden=$('center').hidden=true;return}
- $('stat').textContent=performance.now()<cerrado?`Beat Stage ${cual-1} first: ${RETO[cual]}`:juego?.on&&(mode==='touch'||ok)?(juego.fin?(juego.tabla===1?'You beat Stage 1! Here comes the green one':'You beat Stage 2! Off to the ice cream kingdom'):juego.oro&&!juego.lista?.oro?'A golden acorn! Worth 2. Drag to the glowing basket':juego.lista?.oro?'You have the golden acorn! Worth 2, throw it soon':juego.dicho==='atrapada'?`Caught! You have ${juego.comidas} of ${juego.META}. Wait until the hand goes down`:juego.comidas?`Stage ${juego.tabla} · Level ${juego.nivel} · ${juego.comidas} of ${juego.META}. ${juego.tabla===2&&juego.nivel===1?'If the hand goes up, wait':['','Throw when the mouth opens','Watch where the mouth moves','Drag to get in front of the mouth'][juego.nivel]}`:juego.tabla===2?'Stage 2: if the hand goes up, wait until it goes down':'Swipe the acorn to the mouth when it opens'):mode==='cam'?(ok?`Move your head or drag. Tap the creature to say hi · ${fps} fps`:'I lost your face. Get in front of the camera'):'Tap the creature to say hi. Drag to go around, pinch to zoom';
+function status(){const ok=performance.now()/1000-seen<1.2;if(reino?.on){$('stat').textContent=reino.texto();facil();$('again').hidden=$('center').hidden=true;return}
+ $('stat').textContent=juego?.on&&(mode==='touch'||ok)?(juego.fin?(juego.tabla===1?'You beat Easy! Now try Hard':'You beat Hard! You are an acorn champion'):juego.oro&&!juego.lista?.oro?'A golden acorn! Worth 2. Drag to the glowing basket':juego.lista?.oro?'You have the golden acorn! Worth 2, throw it soon':juego.dicho==='atrapada'?`Caught! You have ${juego.comidas} of ${juego.META}. Wait until the hand goes down`:juego.comidas?`${NOMBRE[juego.tabla]} · Level ${juego.nivel} · ${juego.comidas} of ${juego.META}. ${juego.tabla===2&&juego.nivel===1?'If the hand goes up, wait':['','Throw when the mouth opens','Watch where the mouth moves','Drag to get in front of the mouth'][juego.nivel]}`:juego.tabla===2?'Hard: if the hand goes up, wait until it goes down':'Swipe the acorn to the mouth when it opens'):mode==='cam'?(ok?`Move your head or drag. Tap the creature to say hi · ${fps} fps`:'I lost your face. Get in front of the camera'):'Tap the creature to say hi. Drag to go around, pinch to zoom';
  $('again').hidden=mode!=='cam'||ok;$('center').hidden=mode!=='cam';if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!juego?.on&&!reino?.on&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
 function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');botones();status();show();sonido();if(!reino?.on)actuar(.6)}
 $('cam').onclick=startCam;$('touch').onclick=()=>enter('touch');
 $('stop').onclick=$('quit').onclick=home;$('again').onclick=openCheck;
 $('enter').onclick=()=>{bias=null;pool=[];$('check').hidden=true;enter('cam')};
-$('swap').onclick=()=>{swap();show()};if(BOSQUE){$('swap').hidden=$('spin').hidden=true;$('play').hidden=false;botones();$('play').onclick=()=>{reino?.on?jugar(reino.jugando()?0:reino.J.tabla):juego.on?jugar(0):elige(1);show()};for(const n of[2,3,4])$('play'+n).onclick=()=>{elige(n);show()}}$('snd').onclick=()=>{mudo();show()};$('mus').onclick=()=>{sinMusica();show()};$('mus').hidden=!BOSQUE;volumen();$('spin').onclick=()=>{setSpin(!spin);show()};
+$('swap').onclick=()=>{swap();show()};if(BOSQUE){$('swap').hidden=$('spin').hidden=true;$('play').hidden=false;botones();$('play').onclick=()=>{jugar(jugando()?0:reino?.on?3:1);show()};$('play2').onclick=()=>{jugar(reino?.on?4:2);show()}}$('snd').onclick=()=>{mudo();show()};$('mus').onclick=()=>{sinMusica();show()};$('mus').hidden=!BOSQUE;volumen();$('spin').onclick=()=>{setSpin(!spin);show()};
 $('center').onclick=()=>{bias=null;pool=[];goal.x=goal.y=0;turn=0;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});show()};
 $('tune').onclick=()=>{$('set').hidden=!$('set').hidden;$('tune').setAttribute('aria-expanded',!$('set').hidden);show()};
 $('full').onclick=()=>{const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?.())?.catch(()=>{$('stat').textContent='Full screen is not available here'})};
@@ -332,7 +354,7 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size()
 /* ---------- VR: caminar alrededor ---------- */
 let hands=[],panel=null,btns=[];const ray=new T.Raycaster(),rm=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),head=new T.Vector3(),fwd=new T.Vector3(),q1=new T.Quaternion(),Y=new T.Vector3(0,1,0);
 if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='The headset browser does not offer VR right now. Update it and open this page again.'}return}$('vr').hidden=false;$('touch').className='';
- if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent=REINO?'The pink one knocks the castle down. Grab the pieces with the trigger, the grip or a pinch, and put them where it glows. If the green one steals one, point at her and let go of a candy. The left stick moves you, the right one turns you.':BOSQUE?'Four stages: feed two giant creatures, then save the ice cream kingdom from them. Grab acorns next to a basket with the trigger, and throw them when the mouth opens. The left stick moves you and the right one turns you. Clear some space around you.':'Walk around the creature. The left stick moves you and the right one turns you. Point and press briefly to say hi, or hold and move your hand to spin it.'}}).catch(()=>{});
+ if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent=REINO?'The pink one knocks the castle down. Grab the pieces with the trigger, the grip or a pinch, and put them where it glows. If the green one steals one, point at her and let go of a candy. The left stick moves you, the right one turns you.':BOSQUE?'Feed the giant creature: grab acorns next to a basket with the trigger, and throw them when the mouth opens. On Hard, the green one can catch them. The left stick moves you and the right one turns you. Clear some space around you.':'Walk around the creature. The left stick moves you and the right one turns you. Point and press briefly to say hi, or hold and move your hand to spin it.'}}).catch(()=>{});
 else if(quest)$('lead').textContent='This browser cannot enter VR. Open the page in the Meta browser.';
 const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 const agarra=h=>{if(reino?.on)return;if(!juego?.on)tomar(h);else if(!h.over)juego.tomar(h)?buzz(h,.4,35):buzz(h,.15,90)};
@@ -346,10 +368,10 @@ function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip
 function makePanel(){const p=new T.Group();S.add(p);const mk=(y,txt,bg,fg,act)=>{const c=document.createElement('canvas');c.width=460;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(.40,.13),mat('#fff',BOSQUE?{map:t,emissiveMap:t}:{map:t}));m.position.set(0,y,.021);const b=new T.Mesh(new T.BoxGeometry(.42,.15,.04),mat('#0b3440'));b.position.y=y;p.add(b,m);m.userData.act=act;
   m.label=s=>{if(m.was===s)return;m.was=s;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,460,150);g.fillStyle=fg;g.font=`600 ${s.length>10?60:76}px Outfit,sans-serif`;g.textAlign='center';g.fillText(s,230,101);t.needsUpdate=true};m.label(txt);btns.push(m);return m};
- p.swap=mk(.34,'Switch','#ffc531','#0b3440',swap);p.spin=mk(.17,'Spin','#fff6e6','#0b3440',()=>setSpin(!spin));p.snd=mk(0,'Mute','#fff6e6','#0b3440',mudo);p.out=mk(-.17,'Exit','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
+ p.swap=mk(.44,'Switch','#ffc531','#0b3440',swap);p.spin=mk(.27,'Spin','#fff6e6','#0b3440',()=>setSpin(!spin));p.snd=mk(.10,'Mute','#fff6e6','#0b3440',mudo);p.home=mk(-.07,'Home','#8fd06a','#0b3440',inicio);p.out=mk(-.24,'Exit','#d9573f','#ffffff',()=>R.xr.getSession()?.end());return p}
 // un letrero de madera junto a cada canasta, siempre en el mismo lugar: marcador arriba y botones abajo
 function makeLetreros(){const p=new T.Group();S.add(p);p.en=[];
- const B=[...[['play','#8fd06a'],['play2','#ffc531'],['play3','#ff9dbb'],['play4','#a5ecd0']].map(([k,c],i)=>[k,'Stage '+(i+1),c,'#0b3440',()=>juego.on&&juego.tabla===i+1?jugar(0):elige(i+1)]),['mus','Music: on','#fff6e6','#0b3440',sinMusica],['snd','Sound: on','#fff6e6','#0b3440',mudo],['out','Exit','#d9573f','#ffffff',()=>R.xr.getSession()?.end()]].map(([n,txt,bg,fg,act],i)=>{const c=document.createElement('canvas'),px=i<6?372:760;c.width=px;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;let was;
+ const B=[...[['play','#8fd06a'],['play2','#ffc531']].map(([k,c],i)=>[k,NOMBRE[i+1],c,'#0b3440',()=>jugar(juego.on&&juego.tabla===i+1?0:i+1)]),['mus','Music: on','#fff6e6','#0b3440',sinMusica],['snd','Sound: on','#fff6e6','#0b3440',mudo],['castillo','Castle','#ff9dbb','#0b3440',()=>alReino(3,true)],['home','Home','#a5ecd0','#0b3440',inicio],['out','Exit','#d9573f','#ffffff',()=>R.xr.getSession()?.end()]].map(([n,txt,bg,fg,act],i)=>{const c=document.createElement('canvas'),px=i<6?372:760;c.width=px;c.height=150;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;let was;
   const label=s=>{if(was===s)return;was=s;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,px,150);g.strokeStyle='#0b3440';g.lineWidth=10;g.strokeRect(5,5,px-10,140);g.fillStyle=fg;let f=82;do g.font=`600 ${f}px Outfit,sans-serif`;while(g.measureText(s).width>px-40&&(f-=4)>30);g.textAlign='center';g.fillText(s,px/2,75+f*.34);t.needsUpdate=true};label(txt);return{n,t,act,label}});
  for(const{l,p:q}of bosque.sitios){const g=new T.Group(),e={};g.position.set(l.x,bosque.alt(l.x,l.z),l.z);g.rotation.y=Math.atan2(q.x-l.x,q.z-l.z);p.add(g);p.en.push(e);
   const pon=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o},madera=mat('#8a5a38');pon(new T.BoxGeometry(1.06,1.72,.07),madera,0,1.24,0).castShadow=true;for(const x of[-.44,.44])pon(new T.CylinderGeometry(.05,.06,2.3,8),mat('#5b3a2c'),x,1.1,-.06);
@@ -387,7 +409,7 @@ function vrTick(dt){girar(dt);if(headAt()){
   // en el cuarto, el panel acompaña al jugador, a su izquierda; en el bosque son letreros fijos
   if(!BOSQUE){const r=Math.hypot(head.x,head.z);v1.set(-head.x/r,0,-head.z/r);v2.crossVectors(v1,Y);wc.copy(head).addScaledVector(v1,Math.min(.62,r-.72)).addScaledVector(v2,-.72).setY(Math.max(.8,head.y-.45));
   if(panel.fresh){panel.position.copy(wc);panel.fresh=false}else panel.position.lerp(wc,1-Math.exp(-dt*3));panel.lookAt(head)}}
- if(BOSQUE){panel.out.label(duda(panel.out.userData.act)?'Sure?':'Exit');for(const n of[1,2,3,4])panel[n>1?'play'+n:'play'].label(duda(panel[n>1?'play'+n:'play'].userData.act)?'Sure?':juego.on&&juego.tabla===n?'End game':performance.now()<cerrado&&cual===n?'Beat Stage '+(n-1):nombre(n))}panel.spin?.label(spin?'Stop':'Spin');panel.snd.label(etiqueta('snd'));panel.mus?.label(etiqueta('mus'));escucha();panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set(BOSQUE?'#8a8a8a':'#000000');
+ if(BOSQUE){const L=(k,s)=>panel[k].label(duda(panel[k].userData.act)?'Sure?':s);L('out','Exit');L('home','Home');L('castillo','Castle');for(const n of[1,2])L(n>1?'play2':'play',juego.on&&juego.tabla===n?'End game':NOMBRE[n])}panel.spin?.label(spin?'Stop':'Spin');panel.snd.label(etiqueta('snd'));panel.mus?.label(etiqueta('mus'));escucha();panel.updateMatrixWorld(true);for(const o of btns)o.material.emissive.set(BOSQUE?'#8a8a8a':'#000000');
  for(const h of hands){h.over=null;h.mira=false;if(!h.src)continue;h.aim.updateMatrixWorld(true);rm.extractRotation(h.aim.matrixWorld);ray.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(rm);if(BOSQUE){h.pata.visible=true;(h.grip.visible?h.grip:h.aim).getWorldPosition(h.pata.position);h.aim.getWorldQuaternion(h.pata.quaternion);h.pata.scale.setScalar(h.bell?.93:1)}ray.far=BOSQUE?6:Infinity;const q=ray.intersectObjects(btns,false)[0];ray.far=Infinity;h.line.scale.z=q?q.distance:1.6;h.dot.visible=!!q;if(q){h.dot.position.copy(q.point);h.over=q.object;q.object.material.emissive.set(BOSQUE?'#ffffff':'#3a3020')}
   else{const c=ray.intersectObject(blanco,false)[0];if(c){h.mira=true;h.dist=Math.max(.6,c.distance);h.line.scale.z=c.distance;h.dot.visible=true;h.dot.position.copy(c.point)}}}
  aro.visible=!juego?.on&&(!!giro.h||hands.some(h=>h.mira))}
@@ -395,7 +417,7 @@ async function enterVR(){const b=$('vr');sonido();b.disabled=true;say('');
  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});stopCam();VR=true;
   C.position.set(0,0,0);C.quaternion.identity();C.near=.05;C.far=BOSQUE?420:80;dolly.position.set(0,0,INICIO);dolly.quaternion.identity();for(const q of walls)q.w.visible=true;
   await ready;construye();if(!hands.length){reino?.manos();hands=[0,1].map(makeHand);panel=BOSQUE?makeLetreros():makePanel()}panel.fresh=true;panel.visible=true;panel.scale.setScalar(BOSQUE?1:.82);for(const h of hands)h.aim.visible=h.grip.visible=true;
-  s.addEventListener('end',()=>{jugar(0);vuelve();VR=velo.m.visible=false;velo.k=velo.t=0;parar();giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=h.pata.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();home()},50)});
+  s.addEventListener('end',()=>{jugar(0);vuelve();VR=velo.m.visible=false;velo.k=velo.t=0;parar();giro.h=null;giro.v=0;aro.visible=panel.visible=false;for(const h of hands){h.dot.visible=h.aim.visible=h.grip.visible=h.pata.visible=false}dolly.position.set(0,0,0);dolly.quaternion.identity();if(irse){location.href='./';return}setTimeout(()=>{size();home()},50)});
   R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);if(BOSQUE)R.xr.setFoveation(1);if(REINO&&reino){reino.entra(3,true);for(const h of hands)h.line.visible=false}else actuar(1)
  }catch(e){console.warn(e);VR=false;dolly.position.set(0,0,0);size();say('Could not enter VR. Details: '+String(e.message||e).slice(0,140))}
  b.disabled=false}

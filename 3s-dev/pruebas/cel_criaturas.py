@@ -6,11 +6,11 @@ estado = {}
 async def prueba(g, c, PORT, VW=412, VH=892):
     TAG = f"cel_criaturas_{VW}"
     html=leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;","$('vr').onclick=enterVR;window.dbg=()=>({actuar,orb,eye,goal,C,R,S,crew,walls,now,stage,spin,mode,T:THREE,parar,acto,chispas,sonando,sale,ac,opt,mira,blanco});",1)
-    await g.route('**/3s/criaturas/',lambda r:r.fulfill(body=html,content_type='text/html'))
-    await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(1500); await g.screenshot(path=foto(f'x{TAG}_0.png'))
+    await g.route('**/3s/criaturas/?playroom',lambda r:r.fulfill(body=html,content_type='text/html'))
+    await g.goto(f'http://localhost:{PORT}/3s/criaturas/?playroom'); await g.wait_for_function("!!dbg().crew.rosada",timeout=20000); await g.wait_for_timeout(1500); await g.screenshot(path=foto(f'x{TAG}_0.png'))
     J=g.evaluate; res=[]
     def ok(n,c,x=''): res.append(bool(c)); print('OK ' if c else 'FALLA',n,x)
-    ok('VR oculto en celular',await J("document.getElementById('vr').hidden")); r=await J("(()=>{const r=document.getElementById('card').getBoundingClientRect();return[r.top,r.bottom,innerHeight]})()"); ok('la tarjeta cabe',r[0]>=0 and r[1]<=r[2],r); ok('ofrece ir al bosque y al castillo, sin cortar nada',await J("(()=>{const e=document.getElementById('card'),v=i=>{const a=document.getElementById(i),r=a.getBoundingClientRect();return r.width>0&&a.scrollWidth<=a.clientWidth?a.getAttribute('href'):''};return v('lugar')==='?bosque'&&v('castillo')==='?reino'&&e.scrollHeight<=e.clientHeight})()"))
+    ok('VR oculto en celular',await J("document.getElementById('vr').hidden")); r=await J("(()=>{const r=document.getElementById('card').getBoundingClientRect();return[r.top,r.bottom,innerHeight]})()"); ok('la tarjeta cabe',r[0]>=0 and r[1]<=r[2],r); ok('ofrece volver al inicio, sin cortar nada',await J("(()=>{const e=document.getElementById('card'),a=document.getElementById('inicio');return a.getBoundingClientRect().width>0&&a.getAttribute('href')==='./'&&e.scrollHeight<=e.clientHeight})()"))
     if VW>VH and VH<520:   # celular acostado: la criatura a la izquierda, entera, y la tarjeta a la derecha
       r=await J("(()=>{const D=dbg(),T=D.T,b=new T.Box3().setFromObject(D.crew[D.now]);let a=9e9,z=-9e9,u=9e9,d=-9e9;for(let i=0;i<8;i++){const p=new T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(D.C),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight;a=Math.min(a,x);z=Math.max(z,x);u=Math.min(u,y);d=Math.max(d,y)}return[a,z,document.getElementById('card').getBoundingClientRect().left,u,d].map(Math.round)})()"); ok('acostado: la tarjeta no tapa a la criatura',r[0]>=0 and r[1]<=r[2] and r[3]>=0 and r[4]<=VH,r)
     # mira la actuación por tiempo: altura máxima, estrellitas y si termina en reposo
