@@ -84,7 +84,9 @@ function crear(S){prepara();
  /* ---------- mesita de golosinas y paletas para distraer a la verde ---------- */
  const mesa={p:V(2,0,.04),alto:.78,r:.27},ry=Math.atan2(-mesa.p.x,1.3-mesa.p.z);{const q=lote(),m=(...a)=>M4(mesa.p.x,0,mesa.p.z,0,ry).multiply(M4(...a));
   q.pon(torno([[0,0],[.2,0],[.21,.03],[.09,.09],[.06,.2],[.06,.6],[.12,.7],[0,.7]],24),0,m(),{t:'dulce',uv:[2,3]});q.pon(torno([[0,.69],[.25,.69],[.27,.72],[.27,.76],[.25,.78],[0,.78]],36),FR,m());q.pon(chorro(.272,.012,.1,2,60,8,8),CR,m(0,.775,0));mesa.g=q.cierra(S)}
+ // bandeja donde sale, nueva, la pieza que la verde se comió
+ const bandeja={p:V(1.85,0,1.1),alto:.62};{const q=lote(),m=(...a)=>M4(bandeja.p.x,0,bandeja.p.z).multiply(M4(...a));q.pon(torno([[0,0],[.22,0],[.23,.03],[.1,.09],[.07,.2],[.07,.45],[.14,.54],[0,.54]],24),0,m(),{t:'barq',uv:[5,3]});q.pon(torno([[0,.53],[.27,.53],[.31,.58],[.31,.62],[.28,.60],[0,.60]],36),ME,m());bandeja.g=q.cierra(S)}
  const golosina=i=>{const q=lote(),c=['#ff6f91','#8f7bea','#ff9a4d'][i%3],P=[];for(let j=0;j<=40;j++){const a=j/40*PI*4.4,r=.008+.066*j/40;P.push(V(Math.cos(a)*r,Math.sin(a)*r,.034*Math.sqrt(1-(r/.1)**2)))}
   q.pon(new T.CylinderGeometry(.009,.009,.2,8),CR,M4(0,-.12,0),{l:.004});q.pon(esf(.095,24,16),c,M4(0,.04,0,0,0,0,1,1,.36),{l:.005});for(const r of[0,PI])q.pon(new T.TubeGeometry(new T.CatmullRomCurve3(P),40,.008,5),'#ffffff',M4(0,.04,0,0,r),{l:0});return q.cierra(S)};
- return{huecos,piezas,pata,alt,sun,oro,mats,mesa,golosina,giroMesa:ry}}
+ return{huecos,piezas,pata,alt,sun,oro,mats,mesa,bandeja,golosina,giroMesa:ry}}
 return{crear,pata,RP,PLATO}})();

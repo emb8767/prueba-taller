@@ -18,8 +18,8 @@ function canta(){if(!voz||opt.snd===false)return;const s=ac.createBufferSource()
 
 /* ---------- el juego ----------
    Dificultad: RITMO. Desde el segundo `desde`, tumba `n` piezas en cada salto y espera `cada` segundos.
-   Si ya faltan 3 o más, tumba solo una y tarda más: así quien va despacio también puede ganar. */
-const RONDA=90,CANSA=18,RITMO=[{desde:0,n:[1,1],cada:8.5},{desde:35,n:[1,2],cada:8.5},{desde:62,n:[2,2],cada:8.5}],ANILLO=1.55;
+   Si ya faltan 3 o más, salta pero no tumba nada: así quien va despacio también puede ganar. CANSA: segundos finales en que ya no salta, por tabla. */
+const RONDA=90,CANSA={3:32,4:34},cansa=()=>CANSA[J.tabla],RITMO=[{desde:0,n:[1,1],cada:8.5},{desde:35,n:[1,2],cada:8.5},{desde:62,n:[2,2],cada:8.5}],ANILLO=1.55;
 const J={tabla:3,st:'idle',t:0,prox:0,RONDA,suerte:Math.random};       // idle | count | run | win | lose
 const puestas=()=>huecos.reduce((n,h)=>n+!!h.k,0),jugando=()=>J.st==='count'||J.st==='run';
 function pon(k,h){k.st='puesta';k.h=h;k.v.set(0,0,0);k.p.copy(h.p);k.m.quaternion.identity();k.t=0;h.k=k}
@@ -34,13 +34,13 @@ function arroja(k,hacia=null){k.st='cae';k.rebota=0;k.lanza=0;k.en=0;k.queda=1;c
  k.va={x,z};const vy=azar(1.6,2.2),t=(vy+Math.sqrt(vy*vy+2*G*(h.p.y-k.r)))/G;k.v.set((x-h.p.x)/t,vy,(z-h.p.z)/t);k.w.set(azar(-4,4),0,azar(-4,4));return k}
 const G=5,golos=[0,1,2].map(i=>{const m=reino.golosina(i);return{i,tipo:'dulce',dulce:true,m,p:m.position,r:.1,v:V(),t:0,st:'puesta',q0:new T.Quaternion().setFromAxisAngle(V(0,1,0),reino.giroMesa)}}),todas=[...piezas,...golos];
 function repon(k){const a=(k.i-1)*.15,g=reino.giroMesa;k.st='puesta';k.m.visible=J.tabla===4;k.queda=1;k.lanza=0;k.t=0;k.v.set(0,0,0);k.p.set(reino.mesa.p.x+Math.cos(g)*a,reino.mesa.alto+.21,reino.mesa.p.z-Math.sin(g)*a);k.y=k.p.y;k.m.quaternion.copy(k.q0)}
-const tomable=k=>k.st==='suelo'||k.st==='cae'||k.dulce&&k.st==='puesta'&&J.tabla===4;
+const tomable=k=>k.st==='suelo'||k.st==='nueva'||k.st==='cae'||k.dulce&&k.st==='puesta'&&J.tabla===4;
 for(const k of todas){k.w=V();k.escala=1}
 function sirve(k){return huecos.filter(h=>!h.k&&h.tipo===k.tipo&&(!h.base||h.base.k)&&!piezas.some(o=>o!==k&&o.st==='vuela'&&o.h===h))}
 // el hueco que le toca: el más cercano a la pieza o, si no, el que se apunta
 function elige(k,ray,tol=.2,lejos=2.8){let m=null,b=.3;for(const h of sirve(k)){const d=h.p.distanceTo(k.p);if(d<b){b=d;m=h}}if(m||!ray)return m;b=tol;for(const h of sirve(k)){if(h.p.distanceTo(ray.origin)>lejos)continue;const d=ray.distanceToPoint(h.p);if(d<b){b=d;m=h}}return m}
 function vuela(k,h){k.st='vuela';k.h=h;k.t=0;k.de=k.p.clone();k.dq=k.m.quaternion.clone()}
-function encaja(k){const h=k.h;pon(k,h);k.t=.001;SON.encaja(h.p);if(k.mano)buzz(k.mano,.7,60);k.mano=null;pinta();if(J.st==='run'&&J.t<=CANSA&&puestas()===N)acaba()}
+function encaja(k){const h=k.h;pon(k,h);k.t=.001;SON.encaja(h.p);if(k.mano)buzz(k.mano,.7,60);k.mano=null;pinta();if(J.st==='run'&&J.t<=cansa()&&puestas()===N)acaba()}
 const Q0=new T.Quaternion(),q1=new T.Quaternion();
 function fisica(dt){for(const k of todas){
   if(k.st==='vuela'){k.t+=dt/.26;const u=Math.min(1,k.t),e=u*u*(3-2*u);if(k.h.k||k.h.base&&!k.h.base.k){k.st='cae';k.h=null;k.rebota=0;k.va=null;continue}k.p.lerpVectors(k.de,k.h.p,e);k.p.y+=Math.sin(u*PI)*.12;k.m.quaternion.slerpQuaternions(k.dq,Q0,e);if(u>=1)encaja(k)}
@@ -50,6 +50,7 @@ function fisica(dt){for(const k of todas){
    const y=k.r*.86+reino.alt(k.p.x,k.p.z);if(k.p.y<y){k.p.y=y;if(k.v.y<-.5)SON.cae(k.p);k.rebota++;k.v.y=k.v.y<-.7?-k.v.y*.34:0;k.v.x*=.45;k.v.z*=.45;k.w.multiplyScalar(.4);if(!k.v.y&&Math.hypot(k.v.x,k.v.z)<.08){k.st='suelo';k.lanza=0;k.en=0}}
    if(d>3.4&&k.p.y<.6){k.v.x*=.8;k.v.z*=.8;const f=3/d;k.p.x+=(k.p.x*f-k.p.x)*.1;k.p.z+=(k.p.z*f-k.p.z)*.1}}
   else if(k.st==='suelo'){k.en=(k.en||0)+dt;k.m.quaternion.slerp(k.q0||Q0,1-Math.exp(-dt*8));k.p.y+=(k.r*.86+reino.alt(k.p.x,k.p.z)-k.p.y)*(1-Math.exp(-dt*8))}
+  else if(k.st==='nueva'){k.t+=dt;k.p.y=k.y+.05*Math.abs(Math.sin(k.t*3.5));k.m.quaternion.setFromAxisAngle(Y,k.t*1.2)}
   else if(k.st==='mano')k.m.quaternion.slerp(k.q0||Q0,1-Math.exp(-dt*9));
   // al encajar hace un saltito de tamaño; si la miras o apuntas, crece un poco
   let e=1;if(k.st==='puesta'&&k.t>0){k.t+=dt*3;e=1+.16*Math.sin(Math.min(1,k.t)*PI);if(k.t>1)k.t=0}k.escala+=((k.mira?1.1:1)-k.escala)*(1-Math.exp(-dt*16));k.m.scale.setScalar(e*k.escala*(k.queda??1))}}
@@ -62,12 +63,12 @@ const rosa={g:new T.Group(),p:V(0,0,-ANILLO),a:PI,meta:PI,dir:PI,fase:'anda',u:0
 rosa.pasa=f=>{rosa.fase=f;rosa.u=0;if(rosa.c){rosa.de=Actuar.foto(rosa.c);rosa.k=0}};
 const lejosDeTi=a=>Math.abs(giroA(a-Math.atan2(ojo.x,ojo.z)))>.95;
 function vive(t,dt){const r=rosa,c=r.c;if(!c)return;r.u+=dt;let alto=0,ap=0,u=null,feliz=false,mirar=Math.atan2(ojo.x-r.p.x,ojo.z-r.p.z);
- const adentro=Math.atan2(-r.p.x,-r.p.z),cansada=J.st==='run'&&J.t<=CANSA;
+ const adentro=Math.atan2(-r.p.x,-r.p.z),cansada=J.st==='run'&&J.t<=cansa();
  if(r.fase==='anda'){if(cansada)r.pasa('cansada');else{const f=r.u%.62/.62;if(r.u===dt||f<r.f){const d=giroA(r.meta-r.a);r.desde=r.a;if(Math.abs(d)<.12){r.paso=0;let m=r.a;for(let i=0;i<12;i++){m=r.a+azar(.5,2.4)*(Math.random()<.5?-1:1);if(lejosDeTi(m))break}r.meta=m}else{let p=cl(d,-.34,.34);const s=giroA(r.a+p-Math.atan2(ojo.x,ojo.z));if(Math.abs(s)<.8&&Math.abs(s)<Math.abs(giroA(r.a-Math.atan2(ojo.x,ojo.z)))){r.meta=r.a-Math.sign(p)*1.5;p=0}r.paso=p}
     if(J.st==='run'&&J.prox<=0&&lejosDeTi(r.a)){r.pasa('avisa');SON.avisa(r.p)}}r.f=f;
    if(r.fase==='anda'){const k=cl((f-.15)/.6,0,1);r.a=r.desde+(r.paso||0)*k;alto=(r.paso?.17:.05)*4*k*(1-k);ap=f<.15?-.07*Math.sin(f/.15*PI):f>.75?-.09*Math.sin((f-.75)/.25*PI):.04;if(r.paso)mirar=r.a+Math.sign(r.paso)*1.2}}}
  if(r.fase==='avisa'){mirar=adentro;ap=-.13*Math.min(1,r.u/.25)+.025*Math.sin(r.u*26);if(r.u>1.15)r.pasa('salta')}
- if(r.fase==='salta'){mirar=adentro;const k=cl(r.u/.72,0,1);alto=.62*4*k*(1-k);ap=.08*Math.sin(k*PI);u=3.05+.5*k;if(k>=1){SON.piso(r.p);polvo.nace(r.p);tiembla=1;const w=RONDA-J.t,q=RITMO.findLast(x=>w>=x.desde),n=Math.round(q.n[0]+J.suerte()*(q.n[1]-q.n[0])+(J.suerte===Math.random?azar(-.2,.2):0));const lleno=N-puestas()>=3;if(J.st==='run')for(let i=0;i<(lleno?1:cl(n,q.n[0],q.n[1]));i++)tumba();J.prox=q.cada-3+(lleno?4:0);r.pasa('rie');pinta()}}
+ if(r.fase==='salta'){mirar=adentro;const k=cl(r.u/.72,0,1);alto=.62*4*k*(1-k);ap=.08*Math.sin(k*PI);u=3.05+.5*k;if(k>=1){SON.piso(r.p);polvo.nace(r.p);tiembla=1;const w=RONDA-J.t,q=RITMO.findLast(x=>w>=x.desde),n=Math.round(q.n[0]+J.suerte()*(q.n[1]-q.n[0])+(J.suerte===Math.random?azar(-.2,.2):0));const lleno=N-puestas()>=3;if(J.st==='run')for(let i=0;i<(lleno?0:cl(n,q.n[0],q.n[1]));i++)tumba();J.prox=q.cada-3+(lleno?4:0);r.pasa('rie');pinta()}}
  if(r.fase==='rie'){feliz=true;ap=-.14*Math.exp(-r.u*7)+.035*Math.sin(r.u*22)*Math.exp(-r.u*1.4);if(r.u>1.2)r.pasa(cansada?'cansada':'anda')}
  if(r.fase==='cansada'){feliz=true;ap=-.10+.03*Math.sin(r.u*2.6);if(J.st!=='run'&&J.st!=='win'&&J.st!=='lose')r.pasa('anda')}
  if(r.fase==='fiesta'){if(J.st==='win'){u=2.86+r.u%2.6;estrellas.position.copy(r.p);estrellas.pon(r.u%2.6-.14)}else feliz=r.u<2;if(r.u>7.6){estrellas.pon(null);r.pasa('anda')}}else if(estrellas.visible)estrellas.pon(null);
@@ -92,11 +93,15 @@ function ruta(p,q,cerca,O){const en=Math.max(cerca,.16);if(derecho(p,q.x+(p.x-q.
   for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=i+u,z=j+v,k=z*LAR+x;if(x<0||z<0||x>=LAR||z>=LAR||desde[k]>=0||!libre(cen(x),cen(z),O))continue;desde[k]=c;cola[b++]=k}}
  if(fin<0)return null;const L=[];for(let c=fin;c!==ini;c=desde[c])L.push(c);for(const c of L){const x=cen(c%LAR),z=cen(Math.floor(c/LAR));if(derecho(p,x,z,O))return[x,z]}const c=L.at(-1);return c===undefined?[q.x,q.z]:[cen(c%LAR),cen(Math.floor(c/LAR))]}
 // camina hacia un punto sin tocar el castillo, a la rosada, al jugador ni los muebles; true al llegar
-function camina(q,cerca,dt){const p=verde.p,r=verde.ruta??={t:0,q:new T.Vector3()};if(plana(p,q)<cerca)return true;const O=[[0,0,Reino.RP+.22],[rosa.p.x,rosa.p.z,.55],[letrero.position.x,letrero.position.z,.55],[reino.mesa.p.x,reino.mesa.p.z,.5]];if(VR)O.push([ojo.x,ojo.z,.55]);
+function camina(q,cerca,dt){const p=verde.p,r=verde.ruta??={t:0,q:new T.Vector3()};if(plana(p,q)<cerca)return true;const O=[[0,0,Reino.RP+.22],[rosa.p.x,rosa.p.z,.55],[letrero.position.x,letrero.position.z,.55],[reino.mesa.p.x,reino.mesa.p.z,.5],[reino.bandeja.p.x,reino.bandeja.p.z,.5]];if(VR)O.push([ojo.x,ojo.z,.55]);
  r.t-=dt;if(r.t<=0||plana(r.q,q)>.05||r.a&&Math.hypot(r.a[0]-p.x,r.a[1]-p.z)<.06){r.t=.25;r.q.copy(q);r.a=ruta(p,q,cerca,O.map(([a,b,R])=>[a,b,Math.min(R,Math.max(.05,Math.hypot(p.x-a,p.z-b)-.01))]))}
  const m=r.a||[q.x,q.z],x=m[0]-p.x,z=m[1]-p.z,d=Math.max(.001,Math.hypot(x,z)),s=Math.min(d,LADRONA.paso*dt);p.x+=x/d*s;p.z+=z/d*s;for(const[a,b,R]of O){const X=p.x-a,Z=p.z-b,l=Math.max(.01,Math.hypot(X,Z));if(l<R){const f=Math.min(R-l,1.2*dt)/l;p.x+=X*f;p.z+=Z*f}}verde.va=Math.atan2(x,z);verde.anda=1;return false}
 function devuelve(){const k=verde.tiene;verde.tiene=null;if(k&&!k.dulce){arroja(k,Math.atan2(verde.p.x,verde.p.z));k.en=-3}pinta()}
-function recibe(k){for(const h of hands)if(h.tiene===k)h.tiene=null;devuelve();verde.tiene=k;k.st='verde';SON.feliz(verde.p);verde.pasa('golosina')}
+// agradecida por la golosina, ella misma manda la pieza a su hueco; si todavía no se puede poner, la devuelve
+function repara(){const k=verde.tiene,h=k&&!k.dulce&&sirve(k)[0];if(!h){devuelve();return}verde.tiene=null;k.queda=1;k.mano=null;vuela(k,h);pinta()}
+// se la comió: sale una nueva en la bandeja, donde ella no roba
+function hornea(){const k=verde.tiene;verde.tiene=null;k.queda=1;k.st='nueva';k.t=0;k.m.quaternion.identity();const n=piezas.filter(o=>o!==k&&o.st==='nueva').length;k.p.set(reino.bandeja.p.x+[0,-.17,.17][n%3],reino.bandeja.alto+k.r*.9,reino.bandeja.p.z+(n?.05:0));k.y=k.p.y;SON.feliz(k.p);pinta()}
+function recibe(k){for(const h of hands)if(h.tiene===k)h.tiene=null;repara();verde.tiene=k;k.st='verde';SON.feliz(verde.p);verde.pasa('golosina')}
 function regala(k){k.st='regalo';k.t=0;k.de=k.p.clone();k.lanza=0}
 // ¿le apuntan o le lanzan la golosina a ella?
 function aElla(k,r){v2.copy(verde.p);v2.y+=.55;if(r&&r.direction.dot(v3.copy(v2).sub(r.origin))>0&&r.distanceToPoint(v2)<.5)return true;const s=Math.hypot(k.v.x,k.v.z);if(s<.8)return false;const x=v2.x-k.p.x,z=v2.z-k.p.z;return(k.v.x*x+k.v.z*z)/(s*Math.max(.01,Math.hypot(x,z)))>.9}
@@ -106,11 +111,11 @@ function ladrona(t,dt){const r=verde,c=r.c;if(!c||J.tabla!==4)return;r.u+=dt;r.a
   else if(k.st==='fuera'&&(k.t-=dt)<=0){repon(k);SON.toma(k.p)}
   else if(k.st==='puesta'){k.p.y=k.y+(r.tiene&&!r.tiene.dulce?.035*Math.abs(Math.sin(t*5+k.i*.7)):0)}}
  if(r.fase!=='golosina'&&r.fase!=='huele'&&r.fase!=='fiesta'){const k=golos.find(k=>k.st==='suelo');if(k){r.meta=k;devuelve();r.pasa('huele')}}
- if(r.fase==='espera'){if(corre&&J.t>CANSA&&r.prox<=0){let m=null,b=9;for(const k of piezas)if(robable(k)){const d=plana(k.p,r.p);if(d<b){b=d;m=k}}if(m){r.meta=m;SON.risa(r.p);r.pasa('va')}}}
+ if(r.fase==='espera'){if(corre&&J.t>cansa()&&r.prox<=0){let m=null,b=9;for(const k of piezas)if(robable(k)){const d=plana(k.p,r.p);if(d<b){b=d;m=k}}if(m){r.meta=m;SON.risa(r.p);r.pasa('va')}}}
  else if(r.fase==='va'){const k=r.meta;abre=.5;if(k.st!=='suelo'||r.u>9||VR&&plana(k.p,ojo)<.5){r.prox=2;r.pasa('vuelve')}else if(camina(k.p,.44,dt)){k.st='verde';r.tiene=k;k.t=0;k.de=k.p.clone();r.muda();SON.risa(r.p);r.pasa('lleva');pinta()}}
  else if(r.fase==='lleva'){feliz=true;brazos=1;if(r.u>.45&&(r.u>9||camina(r.casa,.12,dt)))r.pasa('come')}
  else if(r.fase==='come'||r.fase==='golosina'){const k=r.tiene,D=r.fase==='come'?LADRONA.come:LADRONA.dulce,f=r.u%.62/.62;brazos=1;feliz=true;abre=.5+.5*Math.sin(f*PI*2);cabeceo=.13*Math.sin(f*PI*2);ap=.02*Math.sin(f*PI*2);if(f<r.f)SON.nam(r.p);r.f=f;k.queda=1-.62*Math.min(1,r.u/D);
-  if(r.u>=D){r.prox=LADRONA.cada+(k.dulce?LADRONA.contenta:0);if(k.dulce){k.st='fuera';k.t=LADRONA.repone;k.m.visible=false;r.tiene=null;r.pasa('vuelve')}else{SON.hipo(r.p);devuelve();r.pasa('hipo')}}}
+  if(r.u>=D){r.prox=LADRONA.cada+(k.dulce?LADRONA.contenta:0);if(k.dulce){k.st='fuera';k.t=LADRONA.repone;k.m.visible=false;r.tiene=null;r.pasa('vuelve')}else{SON.hipo(r.p);hornea();r.pasa('hipo')}}}
  else if(r.fase==='hipo'){ap=.16*Math.exp(-r.u*5)*Math.cos(r.u*18);abre=r.u<.5?1:0;if(r.u>1.1)r.pasa('vuelve')}
  else if(r.fase==='huele'){const k=r.meta;feliz=true;abre=.6;if(k.st!=='suelo')r.pasa('vuelve');else if(camina(k.p,.44,dt)||r.u>7)recibe(k)}
  else if(r.fase==='vuelve'){if(camina(r.casa,.12,dt)||r.u>9)r.pasa('espera')}
@@ -133,12 +138,12 @@ const btns=[],letrero=new T.Group();{const a=-1.13,r=2.15;letrero.position.set(M
  const boton=(n,s,bg,fg,x,y,w,act)=>{const k=document.createElement('canvas'),px=Math.round(w*808);k.width=px;k.height=150;const tx=new T.CanvasTexture(k);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const m=pega(new T.PlaneGeometry(w,.186),new T.MeshBasicMaterial({map:tx}),x,y,.033);m.userData.act=act;let was;
   m.label=s=>{if(was===s)return;was=s;const g=k.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,px,150);g.strokeStyle='#5a2b4a';g.lineWidth=10;g.strokeRect(5,5,px-10,140);g.fillStyle=fg;let f=82;do g.font=`600 ${f}px Outfit,sans-serif`;while(g.measureText(s).width>px-44&&(f-=4)>30);g.textAlign='center';g.fillText(s,px/2,75+f*.34);tx.needsUpdate=true};m.label(s);letrero[n]=m;btns.push(m)};
  boton('play','Play','#ffc531','#5a2b4a',0,1.09,.94,()=>host.jugar(jugando()?0:J.tabla));boton('t3','Stage 3','#ff9dbb','#5a2b4a',-.24,.885,.46,()=>host.elige(3));boton('t4','Stage 4','#a5ecd0','#5a2b4a',.24,.885,.46,()=>host.elige(4));
- boton('bosque','Forest','#8fd06a','#5a2b4a',-.24,.68,.46,()=>host.bosque());boton('snd','Mute','#fff7ea','#5a2b4a',.24,.68,.46,()=>host.mudo());boton('out','Exit','#8f7bea','#ffffff',0,.475,.94,()=>R.xr.getSession()?.end())}
+ boton('bosque','Forest','#8fd06a','#5a2b4a',-.24,.68,.46,()=>host.bosque());boton('snd','Mute','#fff7ea','#5a2b4a',.24,.68,.46,host.mudo);boton('out','Exit','#8f7bea','#ffffff',0,.475,.94,()=>R.xr.getSession()?.end())}
 const mm=()=>{const s=Math.max(0,Math.ceil(J.t));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-let clave='';function pinta(){const n=puestas(),robo=!!verde.tiene&&!verde.tiene.dulce,k=[J.st,Math.ceil(J.t),n,J.tabla,robo].join();if(k===clave)return;clave=k;const g=letrero.g,w=(s,y,px,c='#5a2b4a',p=600)=>{g.fillStyle=c;g.font=`${p} ${px}px Outfit,sans-serif`;g.fillText(s,256,y,470)};g.fillStyle='#fff7ea';g.fillRect(0,0,512,384);g.strokeStyle='#5a2b4a';g.lineWidth=14;g.strokeRect(7,7,498,370);g.textAlign='center';
+let clave='';function pinta(){const n=puestas(),robo=!!verde.tiene&&!verde.tiene.dulce,nueva=piezas.some(k=>k.st==='nueva'),k=[nueva,J.st,Math.ceil(J.t),n,J.tabla,robo].join();if(k===clave)return;clave=k;const g=letrero.g,w=(s,y,px,c='#5a2b4a',p=600)=>{g.fillStyle=c;g.font=`${p} ${px}px Outfit,sans-serif`;g.fillText(s,256,y,470)};g.fillStyle='#fff7ea';g.fillRect(0,0,512,384);g.strokeStyle='#5a2b4a';g.lineWidth=14;g.strokeRect(7,7,498,370);g.textAlign='center';
  if(J.st==='idle'){w('Stage '+J.tabla,58,36,'#d9405f');w('Fix the castle!',118,60);w('Pink knocks pieces down.',178,38,'#5a2b4a',400);w('Put them where it glows.',226,38,'#5a2b4a',400);if(J.tabla===4)w('Candy stops the green thief.',274,38,'#5a2b4a',400);w('Press Play',338,42,'#d9405f')}
  else if(J.st==='count'){w(Math.max(1,Math.ceil(J.t)),240,220,'#d9405f');w('Get ready',328,52)}
- else if(J.st==='run'){w(mm(),150,140,J.t<=CANSA?'#d9405f':'#5a2b4a');w(`${n} of ${N} pieces`,232,58,'#5a2b4a');w(robo?'Green has one! Give her candy':J.t<=CANSA?(n===N?'Perfect!':'She is tired. Finish it!'):n===N?'All fixed. Get ready!':'Put them where it glows',318,40,'#d9405f')}
+ else if(J.st==='run'){w(mm(),150,140,J.t<=cansa()?'#d9405f':'#5a2b4a');w(`${n} of ${N} pieces`,232,58,'#5a2b4a');w(robo?'Green has one! Give her candy':nueva?'New piece on the tray!':J.t<=cansa()?(n===N?'Perfect!':'She is tired. Finish it!'):n===N?'All fixed. Get ready!':'Put them where it glows',318,40,'#d9405f')}
  else if(J.st==='win'){w('You did it!',150,86,'#d9405f');w('The castle is complete',232,44);w(J.tabla===3?'Watch out for the green one…':'You beat all 4 stages!',318,38,'#5a2b4a',400)}
  else{w('So close!',150,86,'#d9405f');w(`${J.logro} of ${N} pieces`,232,54);w('Press Play to try again',318,38,'#5a2b4a',400)}
  letrero.t.needsUpdate=true;
@@ -167,7 +172,7 @@ const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?
 function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null,tiene:null,mira:null,hueco:null,path:[],ray:new T.Ray(),pos:V(),q:new T.Quaternion(),pata:new T.Group()};S.add(h.pata);h.pata.visible=false;
  h.line=new T.Mesh(new T.CylinderGeometry(.0018,.0018,1,6).translate(0,.5,0).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff'}));h.line.visible=false;aim.add(h.line);h.dot=new T.Mesh(new T.SphereGeometry(.014,12,8),new T.MeshBasicMaterial({color:'#ffffff'}));h.dot.visible=false;S.add(h.dot);
  aim.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;h.pata.clear();h.pata.add((h.patas??={})[h.side]??=Reino.pata(h.side==='left'?-1:1))});aim.addEventListener('disconnected',()=>{if(h.tiene)suelta(h,true);h.src=h.side=h.over=h.mira=null;h.pata.visible=h.dot.visible=h.line.visible=false});
- aim.addEventListener('selectstart',()=>{if(!on)return;sonido();if(h.over&&!h.tiene){buzz(h,.7,60);h.over.userData.act();return}toma(h)});aim.addEventListener('selectend',()=>suelta(h));grip.addEventListener('squeezestart',()=>toma(h));grip.addEventListener('squeezeend',()=>suelta(h));return h}
+ aim.addEventListener('selectstart',()=>{if(!on)return;sonido();if(h.over&&!h.tiene){buzz(h,.7,60);host.firme(h.over.userData.act,jugando());return}toma(h)});aim.addEventListener('selectend',()=>suelta(h));grip.addEventListener('squeezestart',()=>toma(h));grip.addEventListener('squeezeend',()=>suelta(h));return h}
 function toma(h){if(!on||h.tiene||!h.mira)return;const k=h.mira;for(const o of hands)if(o.tiene===k)o.tiene=null;h.tiene=k;k.st='mano';k.lanza=0;k.mira=false;h.path=[];buzz(h,.5,40);SON.toma(k.p)}
 function suelta(h,sin=false){const k=h.tiene;if(!k)return;h.tiene=null;const a=h.path[0],z=h.path.at(-1),d=a&&z?z.t-a.t:0;k.v.set(0,0,0);if(d>.01&&!sin)k.v.copy(z.p).sub(a.p).divideScalar(d).clampLength(0,7);k.w.set(0,0,0);k.rebota=1;k.va=null;k.mano=h;
  const e=sin?null:elige(k,k.v.length()<1.4?h.ray:null);h.hueco=null;if(e){vuela(k,e);return}if(k.dulce&&!sin&&aElla(k,h.ray)){buzz(h,.6,50);regala(k);return}k.st='cae';k.lanza=sin?0:1.5}
@@ -182,18 +187,19 @@ function enVR(t,dt){if(!cabeza())return;
  dolly.position.y=dy;ojo.copy(head);velo.k+=(velo.mueve-velo.k)*(1-Math.exp(-dt*14));velo.m.material.uniforms.k.value=velo.k;velo.m.visible=velo.k>.01;velo.mueve=0;dolly.updateMatrixWorld(true);
  for(const h of hands){h.over=h.mira=null;if(!h.src){h.pata.visible=false;continue}h.pata.visible=true;h.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);h.ray.direction.set(0,0,-1).applyMatrix4(rm.extractRotation(h.aim.matrixWorld));h.aim.getWorldQuaternion(h.q);if(h.grip.visible)h.grip.getWorldPosition(h.pos);else h.pos.copy(h.ray.origin);h.pata.position.copy(h.pos);h.pata.quaternion.copy(h.q);const s=h.tiene?.93:1;h.pata.scale.set(s,s,s);
   const k=h.tiene;if(k){v1.copy(h.pos).addScaledVector(h.ray.direction,.09+k.r).add(v2.set(0,.04,0));k.p.lerp(v1,1-Math.exp(-dt*26));h.path.push({t,p:v1.clone()});while(h.path.length>2&&t-h.path[1].t>.07)h.path.shift();const e=elige(k,h.ray);if(e&&e!==h.hueco)buzz(h,.25,25);h.hueco=e;h.dot.visible=h.line.visible=false;continue}
-  h.hueco=null;ray.ray.copy(h.ray);ray.far=6;const q=ray.intersectObjects(btns,false)[0];if(q)h.over=q.object;else{let b=.3;for(const o of todas)if(tomable(o)){const d=Math.max(0,o.p.distanceTo(h.pos)-o.r);if(d<b*.5){b=d*2;h.mira=o}}h.mira??=cercaRayo(h.ray,.1,3.4)}
+  h.hueco=null;ray.ray.copy(h.ray);ray.far=3.6;const q0=ray.intersectObjects(btns,false)[0],q=q0&&!delante(h.ray,q0.distance)?q0:null;if(q)h.over=q.object;else{let b=.3;for(const o of todas)if(tomable(o)){const d=Math.max(0,o.p.distanceTo(h.pos)-o.r);if(d<b*.5){b=d*2;h.mira=o}}h.mira??=cercaRayo(h.ray,.1,3.4)}
   h.line.visible=true;h.line.scale.z=q?q.distance:h.mira?Math.max(.1,h.mira.p.distanceTo(h.ray.origin)-h.mira.r):1;h.dot.visible=!!q;if(q)h.dot.position.copy(q.point)}
  for(const k of todas)k.mira=false;for(const h of hands)if(h.mira){if(h.mira!==h.antes)buzz(h,.15,15);h.mira.mira=true}for(const h of hands)h.antes=h.mira;for(const b of btns)b.material.color.set(hands.some(h=>h.over===b)?'#ffffff':'#e6dfe2')}
-let par=false;
-function tick(t,dt,vr,esDemo){dt=cl(dt,.001,.05);demo=esDemo;letrero.visible=VR;if(VR){enVR(t,dt);letrero.t3.label(host.nombre(3));letrero.t4.label(host.nombre(4));letrero.snd.label(opt.snd===false?'Unmute':'Mute');letrero.play.label(boton())}else{enPantalla(dt);conDedo(dt)}reloj(dt,t);vive(t,dt);ladrona(t,dt);fisica(dt);tembleque(t,dt);polvo.tick(dt);brillan(t);R.render(S,C)}
+// jugando, algo que se puede tomar o la verde delante del letrero va primero
+function delante(r,lejos){if(!jugando())return false;const k=cercaRayo(r,.1,3.4);if(k&&v1.copy(k.p).sub(r.origin).dot(r.direction)<lejos)return true;if(J.tabla!==4)return false;v2.copy(verde.p);v2.y+=.55;return v1.copy(v2).sub(r.origin).dot(r.direction)<lejos-.1&&r.distanceToPoint(v2)<.6}
+function tick(t,dt,vr,esDemo){dt=cl(dt,.001,.05);demo=esDemo;letrero.visible=VR;if(VR){enVR(t,dt);for(const[n,s]of[['t3',host.nombre(3)],['t4',host.nombre(4)],['bosque','Forest'],['out','Exit'],['play',boton()]])letrero[n].label(host.duda(letrero[n].userData.act)?'Sure?':s);letrero.snd.label(opt.snd===false?'Unmute':'Mute')}else{enPantalla(dt);conDedo(dt)}reloj(dt,t);vive(t,dt);ladrona(t,dt);fisica(dt);tembleque(t,dt);polvo.tick(dt);brillan(t);R.render(S,C)}
 // tabla 3: solo la rosada; tabla 4: también la verde y su mesita de golosinas
-function entra(n,vr){const cambia=!on||VR!==vr;on=true;VR=vr;J.tabla=n;verde.g.visible=reino.mesa.g.visible=n===4;for(const k of golos)k.m.visible=n===4;if(cambia){orb.vy=0;drag=null;velo.k=0;velo.m.visible=false;C.position.set(0,0,0);C.quaternion.identity();dolly.position.set(0,0,vr?INICIO:0);dolly.quaternion.identity();coloca=vr;if(vr)for(const h of hands)dolly.add(h.aim,h.grip);else C.aspect=0}termina()}
+function entra(n,vr){const cambia=!on||VR!==vr;on=true;VR=vr;J.tabla=n;verde.g.visible=reino.mesa.g.visible=reino.bandeja.g.visible=n===4;for(const k of golos)k.m.visible=n===4;if(cambia){orb.vy=0;drag=null;velo.k=0;velo.m.visible=false;C.position.set(0,0,0);C.quaternion.identity();dolly.position.set(0,0,vr?INICIO:0);dolly.quaternion.identity();coloca=vr;if(vr)for(const h of hands)dolly.add(h.aim,h.grip);else C.aspect=0}termina()}
 function sale_(){termina();on=VR=false;velo.m.visible=false;for(const h of hands){h.over=h.mira=null;h.pata.visible=h.dot.visible=h.line.visible=false}}
 reinicia();
 {const c=host.kit.crear('rosada',.0075),v=host.kit.crear('verde',.0075);for(const k of[c,v])k.traverse(o=>{if(o.isMesh)o.receiveShadow=false});rosa.c=c;rosa.g.add(c);verde.c=v;verde.g.add(v)}
 document.fonts?.load?.('600 40px Outfit').then(()=>{clave='';pinta()}).catch(()=>{});
 return{S,C,J,entra,sale:sale_,empieza,termina,tick,baja,mueve,sube,texto,boton,jugando,manos(){if(!hands.length)hands=[0,1].map(makeHand)},get on(){return on},
  // para las pruebas
- get dentro(){return{J,rosa,verde,golos,huecos,piezas,hands,head,fwd,dolly,R,T,letrero,puestas,tumba,velo,elige,vuela,regala,camina,robable,S,C,orb,dedo,ac,mesa:reino.mesa}}}}
+ get dentro(){return{J,rosa,verde,golos,huecos,piezas,hands,head,fwd,dolly,R,T,letrero,puestas,tumba,velo,elige,vuela,regala,camina,robable,S,C,orb,dedo,ac,mesa:reino.mesa,bandeja:reino.bandeja,delante,btns}}}}
 };
