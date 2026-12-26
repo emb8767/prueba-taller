@@ -16,6 +16,7 @@ button.go,.btn.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #card{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;padding:16px;border-radius:18px;background:var(--paper);display:grid;gap:10px}
 @media (orientation:landscape) and (max-height:520px){#card{left:auto;top:12px;bottom:12px;width:44%;margin:0;align-content:center;overflow-y:auto;padding:12px 14px}}   /* celular acostado: la tarjeta a la derecha y la criatura a la izquierda */
+#lugares{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lugares .btn{padding:0 6px;text-align:center}
 h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#msg{font-size:15px}
 #check{position:fixed;inset:0;background:var(--paper);overflow-y:auto;padding:16px;display:grid;align-content:center;justify-items:center;gap:12px}
 #check h2{font-size:26px;line-height:1.1;margin:0}#check>*{width:100%;max-width:440px}
@@ -35,7 +36,7 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <section id="card">
 <h1>3D Creatures</h1>
 <p id="lead">Walk around the creature and see it from every side. Your camera image is never sent anywhere.</p>
-<a class="btn go" id="lugar" href="?bosque">Enter the forest</a>
+<div id="lugares"><a class="btn go" id="lugar" href="?bosque">Enter the forest</a><a class="btn" id="castillo" href="?reino">Ice cream castle</a></div>
 <button id="vr" hidden>Enter VR</button>
 <button id="touch">View with your finger</button>
 <button id="cam">Use the camera</button>
@@ -76,7 +77,7 @@ const restZ=phone?32:60;                              // distancia supuesta del 
 // dos lugares con los mismos controles: el cuarto y, con ?bosque, el claro del bosque, donde la criatura es K veces más grande y va más despacio (LENTO)
 // ?reino es el mismo juego, pero empieza en la tabla 3 y con la 3 y la 4 abiertas
 const REINO=new URLSearchParams(location.search).has('reino'),BOSQUE=REINO||new URLSearchParams(location.search).has('bosque'),K=BOSQUE?Bosque.ESC:1,LENTO=BOSQUE?.72:1;
-if(BOSQUE){document.title='Giant Creature Forest';document.querySelector('h1').textContent='Giant Creature';$('lead').textContent='Throw acorns to the giant creature when it opens its mouth. Drag to go around it. Your camera image is never sent anywhere.';$('lugar').href='./';$('lugar').className='btn';$('cam').after($('lugar'));$('vr').className=$('touch').className='go';$('touch').textContent='Enter the forest';$('lugar').textContent='Back to the room';$('enter').textContent='Enter the forest'}
+if(BOSQUE){$('lugares').hidden=true;document.title='Giant Creature Forest';document.querySelector('h1').textContent='Giant Creature';$('lead').textContent='Throw acorns to the giant creature when it opens its mouth. Drag to go around it. Your camera image is never sent anywhere.';$('lugar').href='./';$('lugar').className='btn';$('cam').after($('lugar'));$('vr').className=$('touch').className='go';$('touch').textContent='Enter the forest';$('lugar').textContent='Back to the room';$('enter').textContent='Enter the forest'}
 if(REINO){document.title='Ice Cream Kingdom';document.querySelector('h1').textContent='Ice Cream Kingdom';$('lead').textContent='The pink one knocks the castle down. Put every piece back before time runs out. Made for the Quest; this is a quick preview.';$('touch').textContent='Try with your finger';$('lugar').textContent='Go to the forest';$('lugar').href='?bosque';$('cam').hidden=true}
 let mode='demo',VR=false,W=7,H=14;                     // demo | touch | check | cam · W,H: pantalla en cm
 const eye={x:0,y:0,z:restZ},goal={x:0,y:0,z:restZ};
