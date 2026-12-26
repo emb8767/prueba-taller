@@ -15,7 +15,7 @@ async def prueba(g, c, PORT, VW, VH):
     ok('todos los sonidos se oyen y ninguno satura', not r['mudos'] and not r['fuertes'], r['n'], r['mudos'], r['fuertes']); ok('ninguno es agudo', not r['agudos'], r['agudos']); ok('no hay dos parecidos', r['par'][0][2] < .93, r['par'])
     # los que usa el código existen, y todos los de la lista se usan
     usados = set(); import re
-    for f in ('3s/criaturas/index.html', '3s/criaturas/bellotas.js', '3s/reino/juego.js'): usados |= set(re.findall(r"suena\('(\w+)'", leer(f)))
+    for f in ('3s/criaturas/index.html', '3s/criaturas/bellotas.js', '3s/reino/juego.js', '3s/roll/juego.js'): usados |= set(re.findall(r"suena\('(\w+)'", leer(f)))
     lista = set(await J("Object.keys(Sonidos.LISTA)")); ok('cada sonido tiene su acción y cada acción su sonido', usados == lista, sorted(usados ^ lista))
     # canciones
     d = []

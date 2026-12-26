@@ -136,6 +136,13 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Banners:** los hace `banners.py` desde el propio juego, en dos encuadres: alto para el Quest y `-wide` para el celular. Vuelve a correrlo si cambian las criaturas o los mundos.
 - **Etapas aprobadas:** 1, este inicio y el botón Home, que sale de VR y vuelve a la página (hecha). 2, el inicio dentro del visor, para cambiar de juego sin salir de VR. 3, práctica en el Playroom: bellotas, canasta y metas cortas (*grab, throw, turn*).
 
+### Tablero de la rosada (`public/3s/roll/`)
+- **Prototipo publicado con enlace directo** (`/3s/roll/`); no está en el inicio hasta que el usuario lo apruebe en el Quest. El mundo y el jugador no se mueven: solo se inclina el tablero, de unos 67 cm, a la altura de quien juega.
+- `MAPA` es el tablero (S salida, N nido, b bellota, c flor, # seto, espacio hueco) y `NIVEL` la dificultad: Easy con baranda, Hard sin ella y más inclinado. Sin vidas: si se cae, vuelve a la última flor.
+- **Control:** tomar el tablero con una o dos manos (gatillo, agarre o pellizco) e inclinarlo; la palanca izquierda también sirve. Con la mano en el tablero no se apunta al letrero, para no apretar botones sin querer.
+- `comun_roll.py` tiene un jugador simulado: gana siempre, en unos 15 s en Easy y 30 s en Hard. Es más hábil que una persona. La canción es prestada del bosque (`musica.mp3`).
+- **Sigue, ya aprobado:** una pista corta en primera persona (carrera en media cáscara de nuez, unos 45 s, sin rivales) para probar el mareo. Manubrio con las dos manos, gatillo derecho acelera (en Easy avanza sola), izquierdo frena. La cáscara queda quieta alrededor del jugador, el horizonte no se inclina, curvas anchas y bordes oscuros.
+
 ### Reino de helado (`public/3s/reino/`)
 - Vive en la página del bosque: `ReinoJuego.crear(host)` (`juego.js`) recibe de `criaturas/index.html` el dibujante, el sonido y los botones, y tiene su propia escena, cámara y manos. `jugar(1..4)` empieza una tabla; `alReino` y `vuelve` cambian de mundo y pasan los controles de un `dolly` al otro. `?reino` entra directo al castillo; `/3s/reino/` solo redirige allí.
 - `Reino.pata(lado)` es la patita del jugador; el bosque usa la misma.

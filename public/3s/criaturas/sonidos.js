@@ -31,6 +31,11 @@ const LISTA={
  dulce:()=>[196,247,294,247].map((f,i)=>[f,f,.2,i*.1,.16,T]),                             // recibe la golosina
  nueva:()=>[[392,392,.6,0,.16,S],[196,196,.7,0,.12,S],[392,392,.6,.3,.13,S]],             // pieza nueva en la bandeja: campanita
  repone:()=>[[294,294,.05,0,.12,S],[294,294,.05,.09,.12,S]],                              // vuelve una golosina a la mesita
+ // tablero que se inclina (roll/)
+ tope:()=>[[196,150,.06,0,.2,T],[120,90,.05,.03,.12,S]],                                  // choca con un seto
+ junta:()=>[[294,294,.09,0,.15,S],[440,440,.3,.09,.12,S]],                                // junta una bellota
+ uy:()=>[[330,98,.6,0,.2,S]],                                                             // se cae del tablero: silbido hacia abajo
+ flor:()=>[[220,220,.1,0,.13,T],[277,277,.1,.1,.13,T],[330,330,.35,.2,.13,S]],            // llega a una flor: desde ahí sigues si te caes
  // partida
  cuenta:()=>[[247,247,.3,0,.16,S],[330,330,.16,0,.05,S]],                                 // 3, 2, 1
  empieza:()=>[[262,262,.1,0,.15,T],[392,392,.42,.1,.16,T]],                               // ¡ya!
