@@ -81,6 +81,7 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <script src="../three.min.js"></script>
 <script src="criaturas.js"></script>
 <script src="actuar.js"></script>
+<script src="comodo.js"></script>
 <script src="sonidos.js"></script>
 <script src="bosque.js"></script>
 <script src="bellotas.js"></script>
@@ -186,7 +187,7 @@ if(juego)juego.fiesta=()=>{const id=acto.id+1;setTimeout(async()=>{if(!juego.on)
 // por dentro son cuatro tablas: 1 y 2 en el bosque, 3 y 4 en el castillo. El jugador ve dos juegos con Easy y Hard, siempre abiertos: ninguna lleva a otra
 const NOMBRE=['','Easy','Hard','Easy','Hard'];
 let reino=null;
-function construye(){if(reino||!kit)return;reino=ReinoJuego.crear({R,opt,cv:$('c'),kit,sonido,audio:()=>ac,mudo,sinMusica,etiqueta,jugar,firme,duda,inicio,bosque:()=>{jugar(0);vuelve()},pinta:()=>{if(reino?.on&&!VR)status()},acaba:()=>tocar(false)});R.compile(reino.S,reino.C)}
+function construye(){if(reino||!kit)return;reino=ReinoJuego.crear({R,opt,cv:$('c'),kit,sonido,audio:()=>ac,mudo,sinMusica,etiqueta,comodo,jugar,firme,duda,inicio,bosque:()=>{jugar(0);vuelve()},pinta:()=>{if(reino?.on&&!VR)status()},acaba:()=>tocar(false)});R.compile(reino.S,reino.C)}
 // del reino al bosque: las manos vuelven a su lugar y sigues donde estabas
 function vuelve(){if(!reino?.on)return;partida++;reino.sale();tocar(false);for(const h of hands){dolly.add(h.aim,h.grip);h.line.visible=!!h.src}botones()}
 // con espera, llegas al castillo y escoges Easy o Hard en su letrero
@@ -356,8 +357,9 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size()
 /* ---------- VR: caminar alrededor ---------- */
 let hands=[],panel=null,btns=[];const ray=new T.Raycaster(),rm=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),head=new T.Vector3(),fwd=new T.Vector3(),q1=new T.Quaternion(),Y=new T.Vector3(0,1,0);
 if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='The headset browser does not offer VR right now. Update it and open this page again.'}return}$('vr').hidden=false;$('touch').className='';
- if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent=REINO?'The pink one knocks the castle down. Grab the pieces with the trigger, the grip or a pinch, and put them where it glows. If the green one steals one, point at her and let go of a candy. The left stick moves you, the right one turns you.':BOSQUE?'Feed the giant creature: grab acorns next to a basket with the trigger, and throw them when the mouth opens. On Hard, the green one can catch them. The left stick moves you and the right one turns you. Clear some space around you.':'Walk around the creature. The left stick moves you and the right one turns you. Point and press briefly to say hi, or hold and move your hand to spin it.'}}).catch(()=>{});
+ if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent=REINO?'The pink one knocks the castle down. Grab the pieces with the trigger, the grip or a pinch, and put them where it glows. If the green one steals one, point at her and let go of a candy. The left stick moves you, the right one turns you. Click the right stick to switch between steps, which are easier on your stomach, and smooth moves.':BOSQUE?'Feed the giant creature: grab acorns next to a basket with the trigger, and throw them when the mouth opens. On Hard, the green one can catch them. The left stick moves you and the right one turns you. Click the right stick to switch between steps, which are easier on your stomach, and smooth moves. Clear some space around you.':'Walk around the creature. The left stick moves you and the right one turns you. Click the right stick to switch between steps, which are easier on your stomach, and smooth moves. Point and press briefly to say hi, or hold and move your hand to spin it.'}}).catch(()=>{});
 else if(quest)$('lead').textContent='This browser cannot enter VR. Open the page in the Meta browser.';
+const comodo=Comodo.crear(opt,h=>{keepOpt();buzz(h,.6,60);sonido();suena('boton')});
 const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 const agarra=h=>{if(reino?.on)return;if(!juego?.on)tomar(h);else if(!h.over)juego.tomar(h)?buzz(h,.4,35):buzz(h,.15,90)};
 function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null,mira:false};
@@ -401,11 +403,12 @@ velo.m=new T.Mesh(new T.SphereGeometry(.4,24,16),new T.ShaderMaterial({side:T.Ba
 velo.m.renderOrder=999;velo.m.frustumCulled=false;velo.m.visible=false;C.add(velo.m);
 function velar(dt){velo.k+=(velo.mueve-velo.k)*(1-Math.exp(-dt*14));velo.t=Math.max(0,velo.t-dt/.22);const u=velo.m.material.uniforms;u.k.value=velo.k;u.t.value=velo.t;velo.m.visible=velo.k>.01||velo.t>0;velo.mueve=0}
 const gira=a=>{v1.copy(dolly.position).sub(head).setY(0).applyAxisAngle(Y,a);const y=dolly.position.y;dolly.position.copy(head).add(v1);dolly.position.y=y;dolly.rotateY(a);fwd.applyAxisAngle(Y,a)};
-function vrTick(dt){girar(dt);if(headAt()){
+const paso=new T.Matrix4(),BRINCO=BOSQUE?1.1:.5,enMano=()=>hands.flatMap(h=>h.bell?[h.bell.p]:[]);
+function vrTick(dt){girar(dt);comodo.tick(dt);if(headAt()){
   for(const h of hands){const g=h.src&&!h.src.hand&&h.src.gamepad;if(!g)continue;const ax=g.axes[2]||0,ay=g.axes[3]||0;
    // como en la mayoría de los juegos: la izquierda camina hacia donde miras y la derecha te gira, fluido
-   if(h.side==='left'){const mx=dead(ax),mz=dead(ay);if(mx||mz){velo.mueve=1;v1.copy(fwd).multiplyScalar(-mz);v2.crossVectors(fwd,Y).multiplyScalar(mx);v1.add(v2).clampLength(0,1).multiplyScalar(PASO*dt);dolly.position.add(v1);head.add(v1)}}
-   else{const gx=dead(ax);if(gx){velo.mueve=Math.max(velo.mueve,.7*Math.abs(gx));gira(-gx*GIRO*dt)}}
+   if(h.side==='left'){const mx=dead(ax),mz=dead(ay),d=mx||mz?comodo.avanza(mx,mz,dt,PASO,BRINCO):0;if(d){v1.copy(fwd).multiplyScalar(-mz);v2.crossVectors(fwd,Y).multiplyScalar(mx);v1.add(v2).setLength(d);if(comodo.libre())velo.mueve=1;else velo.t=Comodo.PARPADEO;comodo.lleva(dolly,paso,()=>{dolly.position.add(v1);head.add(v1);solid()},enMano())}}
+   else{comodo.clic(h,g);const gx=dead(ax),a=comodo.gira(h,gx,dt,GIRO);if(a){if(comodo.libre())velo.mueve=Math.max(velo.mueve,.7*Math.abs(gx));comodo.lleva(dolly,paso,()=>gira(-a),enMano())}}
    const b=g.buttons?.[4]?.pressed;if(b&&!h.b&&!BOSQUE){swap();buzz(h,.4,40)}h.b=b}
   velar(dt);solid();dolly.updateMatrixWorld(true);
   // en el cuarto, el panel acompaña al jugador, a su izquierda; en el bosque son letreros fijos

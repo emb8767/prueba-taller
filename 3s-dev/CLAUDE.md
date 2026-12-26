@@ -17,6 +17,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Falta que el usuario pruebe en el Quest. Al volver, pregúntale:**
 - **Tablero (`/3s/roll/`):** ¿divierte?, ¿es cómodo inclinarlo?, ¿gusta su canción?
+- **Pasos contra el mareo** en cuarto, bosque y castillo: ¿se siente bien?, ¿los pasos son muy largos o cortos?, ¿molesta el parpadeo? Que lo pruebe solo cuando ya no esté mareado, y poco rato.
 - **Inicio:** ¿los banners se ven bien?, ¿molesta que Home saque de VR?
 - **Castillo:** ¿Hard ya se puede ganar?, ¿se nota el robo de la verde? **Bosque:** ¿se nota la dorada? **Sonidos y música:** ¿alguno molesta?
 
@@ -133,7 +134,8 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Formas:** tabla `FORMA`, con la boca y las esferas de rebote de cada una. La rosada no tiene cuello: se mueve entera. Su boca se cierra con `cara.cierra` (0 fuera del juego, su sonrisa de siempre).
 - **Mano de la verde:** sube con el aviso de la boca (`J.arriba`, probabilidad `NIVEL.mano`) y solo atrapa si está arriba al llegar la bellota. La boca queda abierta más tiempo para poder esperar a que la baje. `J.suerte` se cambia en las pruebas.
 - **Ganar:** `juego.gana` hace la fiesta y a los 9 s deja el bosque libre para escoger otra vez.
-- **Controles del Quest:** palanca izquierda camina hacia donde miras (`PASO` 2.8 m/s) y la derecha te gira fluido (`GIRO` 1.75 rad/s), como Gorilla Tag. Bordes algo oscuros al moverse (`velo`). El usuario rechazó los giros a saltos y los letreros de girar.
+- **Controles del Quest, contra el mareo (`criaturas/comodo.js`; cuarto, bosque y castillo):** de entrada la imagen nunca se desliza sola. La palanca izquierda avanza por pasos (`BRINCO`: 1.1 m en el bosque, 0.5 m en los otros) con un parpadeo suave, menos de tres por segundo; la derecha gira 30 grados por empujón. **Un clic en la palanca derecha** cambia a fluido (`PASO` 2.8 m/s, `GIRO` 1.75 rad/s, bordes oscuros) y de regreso; se guarda en `opt.libre`. Es lo que recomienda Meta: lo cómodo de entrada y lo continuo opcional. Antes el usuario había rechazado los giros a saltos y los letreros de girar; el 26 de diciembre, tras marearse en la pista, pidió «las mejores prácticas para no marear». Por eso no hay letrero, solo el clic y una línea en la tarjeta. Pregúntale si así le gusta.
+- **Regla para cualquier juego nuevo:** la vista solo cambia cuando la persona mueve la cabeza o el cuerpo, o por pasos tapados que ella pide.
 - **Música:** una canción por tabla (`CANCION` en `criaturas/index.html`): `musica.mp3` (`fuente/musica.py`) y `musica2..4.mp3` (`fuente/musicas.py`). Ninguna nota pasa de 440 Hz y `techo` apaga los agudos de las nuevas hasta parecerse a la primera, que es la aprobada. Solo suena durante el juego (`tocar(n)`). Si cambias tempo o compases, cambia también `CANCION`.
 - **Efectos:** todos en `criaturas/sonidos.js`, uno distinto por acción, para las cuatro tablas. `quest_sonidos.py` comprueba que ninguno sea agudo ni se parezca a otro, y que no haya acciones sin sonido.
 - **Apagar:** «Music» y «Sound» son dos botones separados, siempre a la vista en letreros y celular (lo pidió el usuario). Se guardan en `localStorage.ventana` como `mus` y `snd`.

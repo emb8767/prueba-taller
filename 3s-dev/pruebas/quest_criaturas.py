@@ -18,7 +18,7 @@ async def prueba(g, c, PORT, VW=412, VH=892):
     await stick('left',0,-1,4000); h=await J(H); r=math.hypot(h[0],h[2]); ok('caminar de frente no la atraviesa',.98<r<1.1,(h,round(r,2)))
     await stick('left',0,1,6000); h=await J(H); ok('la pared detiene',abs(h[2]-2.65)<.06,h)
     await stick('left',0,-1,700)
-    a=await J("dbg().fwd.toArray()"); await stick('right',1,0,500); c_=await J("dbg().fwd.toArray()"); ang=math.degrees(math.acos(max(-1,min(1,a[0]*c_[0]+a[2]*c_[2])))); h2=await J(H); ok('la palanca derecha gira fluido',30<ang<75 and c_[0]>a[0],round(ang,1)); await stick('right',-1,0,400)
+    a=await J("dbg().fwd.toArray()"); await stick('right',1,0,500); c_=await J("dbg().fwd.toArray()"); ang=math.degrees(math.acos(max(-1,min(1,a[0]*c_[0]+a[2]*c_[2])))); h2=await J(H); ok('la palanca derecha gira un paso de 30 grados',29<ang<31 and c_[0]>a[0],round(ang,1)); await stick('right',-1,0,400)
     # full lap: strafe while facing the creature
     seen=set(); mn=9
     for k in range(60):

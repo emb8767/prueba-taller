@@ -1,8 +1,9 @@
-"""Quest en el bosque: caminar y girar fluido, canastas y letreros fijos, tomar bellotas solo junto a una canasta, camino libre y dorada."""
+"""Quest en el bosque: avanzar y girar por pasos (sin deslizar la imagen) o fluido, canastas y letreros fijos, tomar bellotas solo junto a una canasta, camino libre y dorada."""
+import math
 from comun import correr, foto, leer
 
 async def prueba(g, c, PORT, VW, VH):
-    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({fwd,velo,stage,bosque,juego,head,dolly,hands,panel,R,crew,now,T:THREE,acto,sale,musica,mira,bosque,turn,ac});", 1)
+    html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({opt,fwd,velo,stage,bosque,juego,head,dolly,hands,panel,R,crew,now,T:THREE,acto,sale,musica,mira,bosque,turn,ac});", 1)
     await g.route('**/3s/criaturas/?bosque', lambda r: r.fulfill(body=html, content_type='text/html'))
     J = g.evaluate; W = g.wait_for_timeout; res = []
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
@@ -18,7 +19,15 @@ async def prueba(g, c, PORT, VW, VH):
     async def ponte(ang, r=9): await J("([a,r])=>{const D=dbg();xrd.position.set(0,1.6,0);D.dolly.position.set(Math.sin(a)*r,0,Math.cos(a)*r);D.dolly.rotation.set(0,a,0)}", [ang, r]); await W(300)
     FIJO = "JSON.stringify([dbg().juego.canastas.map(q=>q.m.position.toArray().map(v=>+v.toFixed(3))),dbg().panel.children.map(g=>[...g.position.toArray(),g.rotation.y].map(v=>+v.toFixed(3)))])"
     ok('tres canastas y tres letreros, sin botones de girar', await J("dbg().juego.canastas.length===3&&dbg().panel.children.length===3&&!dbg().panel.spin&&!dbg().panel.modo")); fijo = await J(FIJO); await g.screenshot(path=foto('cq0.png'))
-    # girar: muchos pasos pequeños y parejos, no saltos
+    # contra el mareo: de entrada la imagen nunca se desliza sola, solo da pasos separados, con un parpadeo al avanzar
+    GRABA = "new Promise(k=>{const L=[];let n=0;xrd.activeSession.requestAnimationFrame(function f(t){const D=dbg(),v=D.fwd,h=D.head;L.push([t,h.x,h.z,Math.atan2(v.x,v.z),D.velo.t,D.velo.k,h.y-D.bosque.alt(h.x,h.z)]);t-L[0][0]<2000?xrd.activeSession.requestAnimationFrame(f):k(L)})})"
+    await ponte(0); await pon('left', 0, 1); G = await J(GRABA); await pon('left', 0, 0); await W(500); d = [math.hypot(q[1] - p[1], q[2] - p[2]) for p, q in zip(G, G[1:])]; s = [i for i, x in enumerate(d) if x > .001]; t = [G[i + 1][0] for i in s]
+    ok('de entrada se avanza por pasos, y entre ellos la imagen queda quieta', 3 <= len(s) <= 6 and all(1 < d[i] < 1.2 for i in s), [round(d[i], 2) for i in s]); ok('menos de tres parpadeos por segundo, y cada paso va tapado', min(b - a for a, b in zip(t, t[1:])) > 380 and all(G[i + 1][4] > .5 for i in s) and all(q[5] < .01 for q in G), [round(b - a) for a, b in zip(t, t[1:])]); ok('el parpadeo se quita', await J("dbg().velo.t") == 0 and not await J("dbg().velo.m.visible"))
+    a = await J(LUGAR); await pon('right', 1, 0); G = await J(GRABA); await pon('right', 0, 0); await W(200); b = await J(LUGAR); x = dif(a[2], b[2]); ok('un empujón gira 30 grados de una vez, aunque lo sostengas, sin moverte', abs(x - math.pi / 6) < .01 and len([1 for p, q in zip(G, G[1:]) if abs(dif(p[3], q[3])) > .001]) <= 1 and math.dist(a[:2], b[:2]) < .01, round(math.degrees(x), 1))
+    await pon('right', -1, 0); await W(200); await pon('right', 0, 0); await W(200); ok('el siguiente empujón, al otro lado, regresa', abs(dif((await J(LUGAR))[2], a[2])) < .01)
+    async def clic(): await J("()=>xrd.controllers.right.updateButtonValue('thumbstick',1)"); await W(250); await J("()=>xrd.controllers.right.updateButtonValue('thumbstick',0)"); await W(150)
+    await clic(); ok('un clic en la palanca derecha pasa a fluido y se recuerda', await J("dbg().opt.libre===true&&JSON.parse(localStorage.ventana).libre===true")); await clic(); ok('otro clic regresa a los pasos', await J("dbg().opt.libre===false")); await clic(); await ponte(0)
+    # fluido: muchos giros pequeños y parejos, no saltos
     a = await J(LUGAR); await pon('right', 1, 0); await W(200); G = await J("new Promise(k=>{const L=[];let n=0;xrd.activeSession.requestAnimationFrame(function f(t){const v=dbg().fwd;L.push([t,Math.atan2(v.x,v.z)]);++n<40?xrd.activeSession.requestAnimationFrame(f):k(L)})})"); await pon('right', 0, 0); await W(200); b = await J(LUGAR)
     pasos = [abs(dif(G[k + 1][1], G[k][1])) for k in range(39)]; vel = sum(pasos) / (G[-1][0] - G[0][0]) * 1000; ok('girar es fluido y parejo', max(pasos) < .1 and 1.5 < vel < 2, (round(max(pasos), 3), round(vel, 2))); ok('al girar no te mueves de lugar', abs(a[0] - b[0]) + abs(a[1] - b[1]) < .05)
     await ponte(0); a = await J(LUGAR); await pon('left', 0, 1); await W(1000); v = await J("dbg().velo.k"); await pon('left', 0, 0); await W(250); b = await J(LUGAR); ok('caminar: hacia donde miras, unos 2.8 metros por segundo', 2.2 < b[1] - a[1] < 3.6 and abs(b[0] - a[0]) < .3, round(b[1] - a[1], 2)); ok('bordes algo oscuros al moverte, y se quitan', v > .9 and await J("dbg().velo.k") < .1)
@@ -32,6 +41,10 @@ async def prueba(g, c, PORT, VW, VH):
         ok(f'canasta {k + 1}: te da una bellota', x)
     await ponte(1.0472); await btn('squeeze', 1, 300); ok('lejos de las canastas no', not await J(TOMA)); await btn('squeeze', 0, 200)
     await ponte(0); await btn('squeeze', 1, 200); await pon('left', 1, 0); await W(1200); await pon('left', 0, 0); ok('puedes caminar con la bellota en la mano', await J(TOMA)); await btn('squeeze', 0, 200); ok('canastas y letreros no se movieron nunca', await J(FIJO) == fijo)
+    # lo que llevas en la mano da el paso y el giro contigo, y no sale disparado
+    await clic(); await ponte(0); await btn('squeeze', 1, 600); CON = "(()=>{const h=dbg().hands.find(h=>h.bell);return h?h.bell.p.distanceTo(h.grip.getWorldPosition(new(dbg().T.Vector3)())):99})()"; a = await J(CON); m = 0
+    for q in (('left', 0, 1), ('right', 1, 0)): await pon(*q); m = max(m, await J("new Promise(k=>{let m=0,n=0;xrd.activeSession.requestAnimationFrame(function f(){m=Math.max(m,%s);++n<25?xrd.activeSession.requestAnimationFrame(f):k(m)})})" % CON)); await pon(q[0], 0, 0); await W(450)
+    ok('la bellota da el paso contigo', m < a + .1, (round(a, 2), round(m, 2))); await btn('squeeze', 0, 200); await clic()
     # dorada
     await ponte(0); await J("()=>{const j=dbg().juego;j.oro={i:0,t:10}}"); await W(700); await g.screenshot(path=foto('cq2.png')); await btn('squeeze', 1, 350); ok('la dorada se toma de su canasta', await J("dbg().hands.some(h=>h.bell?.oro)&&!dbg().juego.oro")); await g.screenshot(path=foto('cq3.png')); await J("()=>{const k=dbg().hands.find(h=>h.bell).bell;k.oroT=.1}"); await W(400); ok('si tardas, se vuelve normal', await J("dbg().hands.some(h=>h.bell&&!h.bell.oro)")); await btn('squeeze', 0, 200)
     await J("()=>{const j=dbg().juego;j.oro={i:1,t:.2}}"); await W(500); ok('en la canasta también se acaba', await J("!dbg().juego.oro&&dbg().juego.tOro>8"))
