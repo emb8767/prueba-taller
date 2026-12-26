@@ -1,6 +1,6 @@
 # Proyecto 3s: ventana 3D, juego de cubos y criaturas
 
-Notas para Claude Code. Estado al 25 de diciembre de 2026.
+Notas para Claude Code. Estado al 26 de diciembre de 2026.
 
 - **Público:** https://emb8767.github.io/prueba-taller/3s/ (juego) y https://emb8767.github.io/prueba-taller/3s/criaturas/ (criaturas).
 - **Código publicado:** `public/3s/`. Vite lo copia tal cual, sin compilar.
@@ -13,11 +13,19 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Última versión (26 de diciembre de 2026):** inicio con banners y tres mini games (Playroom, Acorn Forest, Ice Cream Castle), Easy y Hard sin candados, música y efectos propios. Las 37 pruebas pasan en el simulador antes de publicar.
+**Última versión (26 de diciembre de 2026):** inicio con banners y tres mini games (Playroom, Acorn Forest, Ice Cream Castle), y **dos prototipos con enlace directo**, que no están en el inicio hasta que el usuario los apruebe en el Quest: `/3s/roll/` (tablero que se inclina) y `/3s/race/` (pista en primera persona). Las 45 pruebas pasan en el simulador antes de publicar.
 
-**Falta que el usuario la pruebe. Al volver, pregúntale:**
-- Quest: ¿la velocidad del giro está bien (`GIRO`)? ¿Marea a alguien? ¿Las canastas quedan a buena distancia (`CAMINO`)? ¿Se nota la dorada?
-- Celular: ¿desapareció la línea del cielo? ¿Se entiende cómo tomar la dorada?
+**Falta que el usuario pruebe en el Quest. Al volver, pregúntale:**
+- **Pista (`/3s/race/`):** ¿marea?, ¿el manubrio responde bien?, ¿Easy y Hard van a buena velocidad? Es lo primero: de eso depende seguir con ella.
+- **Tablero (`/3s/roll/`):** ¿divierte?, ¿es cómodo inclinarlo?, ¿lo ponemos en el inicio con su banner y su canción?
+- **Inicio:** ¿los banners se ven bien?, ¿molesta que Home saque de VR?
+- **Castillo:** ¿Hard ya se puede ganar?, ¿se nota el robo de la verde? **Bosque:** ¿se nota la dorada? **Sonidos y música:** ¿alguno molesta?
+
+**Orden aprobado para seguir** (una etapa a la vez, después de sus respuestas):
+1. Si la pista no marea: rivales (la rosada y la verde) y lanzarles bellotas del canasto soltando una mano.
+2. Inicio dentro del visor, para cambiar de juego sin salir de VR.
+3. Práctica en el Playroom: agarrar, lanzar y girar.
+4. Más adelante: dos jugadores (solo cuando lo pida) y app del Quest con su ícono.
 
 **Por dentro, cuatro tablas** (el jugador ve dos juegos con Easy y Hard; ver «Inicio y mini games»): 1 y 2 en el bosque (bellotas); 3 y 4 en el reino de helado. En la 3 la rosada tumba el castillo y el jugador lo repara; en la 4, además, la verde roba piezas y se distrae con golosinas.. El jugador es una tercera criatura de **patitas lilas en las cuatro tablas** (pedido del usuario, para que sea homogéneo). Pregúntale: ¿divierte?, ¿es fácil o difícil?, ¿las patitas se sienten bien?, ¿se nota el robo de la verde?
 **Después, con su visto bueno:** más castillos, niveles dentro del reino y música propia.
@@ -52,6 +60,9 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | Bosque de la criatura gigante (`/3s/criaturas/?bosque`), celular y Quest | Publicado y confirmado por el usuario |
 | **Juego «Dale de comer a la gigante»**, dentro del bosque | Publicado. El usuario probó la versión anterior y pidió estos cambios; **falta que pruebe las canastas fijas, el giro fluido y la dorada** |
 | **Tablas 3 y 4, reino de helado** (`/3s/criaturas/?reino` entra directo) y patitas en las cuatro tablas | Hechas y probadas en el simulador. **Falta que el usuario las pruebe en el Quest** |
+| Inicio con banners, Easy y Hard, botón Home | Publicado. **Falta que lo pruebe en el Quest** |
+| Prototipo: tablero que se inclina (`/3s/roll/`) | Publicado con enlace directo. **Falta que lo pruebe en el Quest** |
+| Prototipo: pista en primera persona (`/3s/race/`) | Publicado con enlace directo. **Falta que lo pruebe en el Quest, sobre todo el mareo** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -141,7 +152,13 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - `MAPA` es el tablero (S salida, N nido, b bellota, c flor, # seto, espacio hueco) y `NIVEL` la dificultad: Easy con baranda, Hard sin ella y más inclinado. Sin vidas: si se cae, vuelve a la última flor.
 - **Control:** tomar el tablero con una o dos manos (gatillo, agarre o pellizco) e inclinarlo; la palanca izquierda también sirve. Con la mano en el tablero no se apunta al letrero, para no apretar botones sin querer.
 - `comun_roll.py` tiene un jugador simulado: gana siempre, en unos 15 s en Easy y 30 s en Hard. Es más hábil que una persona. La canción es prestada del bosque (`musica.mp3`).
-- **Sigue, ya aprobado:** una pista corta en primera persona (carrera en media cáscara de nuez, unos 45 s, sin rivales) para probar el mareo. Manubrio con las dos manos, gatillo derecho acelera (en Easy avanza sola), izquierdo frena. La cáscara queda quieta alrededor del jugador, el horizonte no se inclina, curvas anchas y bordes oscuros.
+
+### Pista en primera persona (`public/3s/race/`)
+- El usuario pidió un juego de canicas «POV parecido a Mario Kart». Personajes, pista y objetos son nuestros. Primera prueba: una pista de unos 250 m, sin rivales. Easy tarda unos 46 s y Hard unos 33 s.
+- `carro` recorre la pista y lleva dentro la cáscara, el manubrio, el letrero y al jugador (`dolly`). La posición es `s` (metros recorridos), `d` (a la derecha del centro) y `f` (desvío del rumbo). El bosque es el mismo, `ESC` = 3 veces más grande; se quita lo sembrado sobre la pista.
+- **Contra el mareo, no lo quites:** la cáscara queda quieta alrededor del jugador, el horizonte no se inclina, curvas de radio mayor de 8 m, bordes oscuros al girar (`borde`) y nunca un giro de golpe, tampoco al rozar la orilla.
+- **Control:** tomar el manubrio con gatillo, agarre o pellizco. Gira como bici (una mano adelante) o como volante (una mano abajo). Jalarlo con las dos manos frena. La palanca izquierda también guía. En Easy avanza sola, el camino te lleva y el gatillo solo agarra; en Hard el derecho acelera y el izquierdo frena. Menu, o A, B, X, Y, hace pausa.
+- `comun_race.py` tiene un conductor simulado. Canción propia: `musica5.mp3` (`python musicas.py 5`).
 
 ### Reino de helado (`public/3s/reino/`)
 - Vive en la página del bosque: `ReinoJuego.crear(host)` (`juego.js`) recibe de `criaturas/index.html` el dibujante, el sonido y los botones, y tiene su propia escena, cámara y manos. `jugar(1..4)` empieza una tabla; `alReino` y `vuelve` cambian de mundo y pasan los controles de un `dolly` al otro. `?reino` entra directo al castillo; `/3s/reino/` solo redirige allí.
@@ -198,7 +215,7 @@ python pruebas/cel_criaturas.py 360 640
 - Las pruebas se escribieron en una máquina sin gráfica, a 5-10 cuadros por segundo. En una rápida, si alguna falla, revisa primero si es la prueba y no la página.
 - Los gestos de las pruebas (deslizar, lanzar) se miden por **tiempo**, nunca por número de cuadros: contando cuadros, en una PC rápida el gesto queda tan corto que el cubo no llega y la prueba falla sin que la página tenga nada malo.
 - `quest_criaturas.py` tarda unos 2 minutos: dale un límite de 200 s o más.
-- Última corrida completa: 18 de 18, con el bosque incluido (25 de diciembre).
+- Última corrida completa: 45 de 45 (26 de diciembre).
 - El Quest se simula con IWER. No comprueba vibración, fluidez real ni comodidad: eso solo lo dice el usuario.
 
 ### Ver la versión local en el Quest o el celular, sin publicar

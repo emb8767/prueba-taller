@@ -1,8 +1,8 @@
-"""Canciones de las tablas 2, 3 y 4, hechas con código: python musicas.py  (pide numpy y ffmpeg). La de la tabla 1 es musica.py.
+"""Canciones de las tablas 2, 3 y 4, y de la pista (5), hechas con código: python musicas.py  (pide numpy y ffmpeg). La de la tabla 1 es musica.py.
 Como aquella, son suaves y graves (nada pasa de La4, 440 Hz) y dan la vuelta sin corte. «techo» es la frecuencia donde se apagan los agudos: está puesto para que ninguna tenga más agudos que musica.mp3, la que ya gustó.
 Cada una tiene su compás, su tempo y sus instrumentos.
 Si cambias el tempo o los compases, cambia CANCION en index.html."""
-import pathlib, subprocess
+import pathlib, subprocess, sys
 import numpy as np
 SR = 44100; BORDE = .5; _ = None; seno = lambda f, t: np.sin(2 * np.pi * f * t)
 nota = lambda n: 440 * 2 ** ((n - 69) / 12)
@@ -68,5 +68,18 @@ def cuatro(pon, azar, pulso):                                    # tabla 4: de p
         if c % 4 == 3: pon(madera(), p + 3, .28); pon(madera(), p + 3.5, .28)
         for k, n in enumerate(m):
             if n: pon(clarinete(n, .5 if k + 1 < 8 and m[k + 1] is _ and k % 4 == 0 else .24), p + k / 2, .23)
+def cinco(pon, azar, pulso):                                    # pista (race/): paseo cuesta abajo, trote alegre
+    F, Bb, C, Dm, Gm, Am = (41, [57, 60, 65]), (46, [58, 62, 65]), (36, [55, 60, 64]), (38, [57, 62, 65]), (43, [55, 58, 62]), (45, [57, 60, 64])
+    ac = [F, F, Bb, C, F, Dm, Gm, C, Bb, Bb, Am, Dm, Gm, C, F, F]
+    mel = [[60, _, 65, _, 65, 67, 69, _], [69, _, 67, 65, 60, _, _, _], [62, _, 65, _, 65, 67, 69, _], [67, _, _, 64, 60, _, _, _], [60, _, 65, _, 65, 67, 69, _], [69, _, 65, _, 62, _, _, _], [58, _, 62, _, 67, _, 65, _], [64, _, 62, _, 60, _, _, _],
+           [65, _, 62, 65, _, 62, 65, _], [67, _, 65, _, 62, _, _, _], [64, _, 60, 64, _, 60, 64, _], [65, _, 62, _, 57, _, _, _], [58, _, 62, 65, 67, _, 65, _], [64, _, 67, _, 60, _, 64, _], [65, _, 69, _, 65, _, 60, _], [65, _, _, _, _, _, _, _]]
+    for c, ((r, tr), m) in enumerate(zip(ac, mel)):
+        p = c * 4
+        for q in (0, 2): pon(bajo(r if q == 0 else (r + 7 if r < 43 else r - 5), .6), p + q, .36); pon(bombo(), p + q, .22)
+        for q in (.5, 1, 1.5, 2.5, 3, 3.5): [pon(pizz(n, .22), p + q, .06 if q % 1 else .09) for n in tr]
+        for q in (1, 3): pon(madera(), p + q, .20)
+        for k, n in enumerate(m):
+            if n: pon(flauta(n, .42 if k + 1 < 8 and m[k + 1] is _ else .22), p + k / 2, .20); pon(kalimba(n, .5), p + k / 2, .16)
 if __name__ == '__main__':
+    if sys.argv[1:] == ['5']: graba('musica5.mp3', 112, 64, cinco, .16, 430); sys.exit()      # solo la de la pista
     graba('musica2.mp3', 96, 64, dos, .16, 520); graba('musica3.mp3', 108, 72, tres, .32, 420); graba('musica4.mp3', 116, 64, cuatro, .12, 430)

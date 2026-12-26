@@ -1,0 +1,8 @@
+"""Lo que comparten las pruebas de la pista (public/3s/race): abrirla con sus variables a la vista, y un conductor simulado."""
+from comun import *
+async def abre(g, PORT):
+    js = leer('3s/race/juego.js'); a = 'let antes=0,'; assert js.count(a) == 1
+    js = js.replace(a, 'window.dbg=()=>({J,S,C,R,T,P,mando,dolly,carro,hands,manubrio,letrero,borde,B,bellotas,publico,NIVEL,LARGO,META,LADO,EJE,PUNO,en,paso,empieza,menu,mus,opt,bosque,mundo,sol,tab});' + a)
+    await g.route('**/race/juego.js', lambda r: r.fulfill(content_type='text/javascript', body=js)); await g.goto(f'http://localhost:{PORT}/3s/race/'); await g.wait_for_function("window.dbg&&dbg().publico.length===2", timeout=20000)
+# Recorre la pista sin esperar al reloj. modo: 'nada' no toca el manubrio; 'torpe' reacciona tarde, sin precisión y corrige hacia el centro.
+BOT = """([nivel,rondas,modo])=>{const D=dbg(),{J,mando}=D,sal=[],N=D.NIVEL[nivel];for(let r=0;r<rondas;r++){D.empieza(nivel);J.st='corre';let t=0,giro=0,r0=null,quieto=0;const cola=[];let ruido=0;while(t<200&&J.st==='corre'){mando.gas=1;mando.freno=0;let x=0;if(modo==='torpe'){const q=D.en(J.s+3);ruido+=(Math.random()-.5)*.06-ruido*.01;const u=(nivel===2?q.k*J.v/N.giro:0)-J.d*.35-J.f*1.6+ruido;cola.push(Math.max(-1,Math.min(1,u)));x=cola.length>36?cola.shift():0}mando.x+=(x-mando.x)*.12;D.paso(1/120);t+=1/120;const k=D.en(J.s).r-J.f;if(r0!==null)giro=Math.max(giro,Math.abs(k-r0)*120);r0=k}sal.push([+t.toFixed(1),J.roces,J.juntas,+giro.toFixed(2),J.st])}D.menu();const m=i=>+(sal.reduce((a,s)=>a+s[i],0)/rondas).toFixed(1);return{llega:sal.every(s=>s[4]==='meta'),seg:m(0),roces:m(1),bellotas:m(2),giroMax:Math.max(...sal.map(s=>s[3]))}}"""
