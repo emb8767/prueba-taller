@@ -124,7 +124,9 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Mano de la verde:** sube con el aviso de la boca (`J.arriba`, probabilidad `NIVEL.mano`) y solo atrapa si está arriba al llegar la bellota. La boca queda abierta más tiempo para poder esperar a que la baje. `J.suerte` se cambia en las pruebas.
 - **Ganar:** `juego.gana` hace la fiesta y pasa de la tabla 1 a la 2; `opt.tabla2` la deja abierta en ese aparato.
 - **Controles del Quest:** palanca izquierda camina hacia donde miras (`PASO` 2.8 m/s) y la derecha te gira fluido (`GIRO` 1.75 rad/s), como Gorilla Tag. Bordes algo oscuros al moverse (`velo`). El usuario rechazó los giros a saltos y los letreros de girar.
-- **Música:** `musica.mp3`, hecha por `fuente/musica.py` (nada pasa de 440 Hz). Solo suena durante el juego (`tocar()`), y «Mute» la apaga. Las constantes de repetición de la página dependen del tempo y los compases del script.
+- **Música:** una canción por tabla (`CANCION` en `criaturas/index.html`): `musica.mp3` (`fuente/musica.py`) y `musica2..4.mp3` (`fuente/musicas.py`). Ninguna nota pasa de 440 Hz y `techo` apaga los agudos de las nuevas hasta parecerse a la primera, que es la aprobada. Solo suena durante el juego (`tocar(n)`). Si cambias tempo o compases, cambia también `CANCION`.
+- **Efectos:** todos en `criaturas/sonidos.js`, uno distinto por acción, para las cuatro tablas. `quest_sonidos.py` comprueba que ninguno sea agudo ni se parezca a otro, y que no haya acciones sin sonido.
+- **Apagar:** «Music» y «Sound» son dos botones separados, siempre a la vista en letreros y celular (lo pidió el usuario). Se guardan en `localStorage.ventana` como `mus` y `snd`.
 - Quest: se toma una bellota apretando a menos de `ALCANCE` (2.6 m) de una canasta; lejos, la más cercana da un brinquito. Al empezar te pone junto a la canasta más cercana. Mientras se juega no se gira ni se saluda con la mano.
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
