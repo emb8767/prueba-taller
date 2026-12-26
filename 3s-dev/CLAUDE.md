@@ -13,16 +13,15 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Última versión (26 de diciembre de 2026):** inicio con banners y cinco mini games: Playroom, Acorn Forest, Ice Cream Castle, Nutshell Run (`/3s/race/`, la pista en primera persona) y Roll to the Nest (`/3s/roll/`, el tablero que se inclina). **El usuario quiere en el inicio todos los mini games que se estén probando**, no solo los aprobados: cada juego nuevo entra con su banner. Las 45 pruebas pasan en el simulador antes de publicar.
+**Última versión (26 de diciembre de 2026):** inicio con banners y cuatro mini games: Playroom, Acorn Forest, Ice Cream Castle y Roll to the Nest (`/3s/roll/`, el tablero que se inclina). **El usuario quiere en el inicio todos los mini games que se estén probando**, no solo los aprobados: cada juego nuevo entra con su banner. Las 45 pruebas pasan en el simulador antes de publicar.
 
 **Falta que el usuario pruebe en el Quest. Al volver, pregúntale:**
-- **Pista (`/3s/race/`):** ¿marea?, ¿el manubrio responde bien?, ¿Easy y Hard van a buena velocidad? Es lo primero: de eso depende seguir con ella.
 - **Tablero (`/3s/roll/`):** ¿divierte?, ¿es cómodo inclinarlo?, ¿gusta su canción?
 - **Inicio:** ¿los banners se ven bien?, ¿molesta que Home saque de VR?
 - **Castillo:** ¿Hard ya se puede ganar?, ¿se nota el robo de la verde? **Bosque:** ¿se nota la dorada? **Sonidos y música:** ¿alguno molesta?
 
 **Orden aprobado para seguir** (una etapa a la vez, después de sus respuestas):
-1. Si la pista no marea: rivales (la rosada y la verde) y lanzarles bellotas del canasto soltando una mano.
+1. ~~Rivales y bellotas en la pista en primera persona~~: descartado, la pista marea. Propuesta sin aprobar: una carrera que corre alrededor del jugador, que se queda en el centro y ayuda con las manos.
 2. Inicio dentro del visor, para cambiar de juego sin salir de VR.
 3. Práctica en el Playroom: agarrar, lanzar y girar.
 4. Más adelante: dos jugadores (solo cuando lo pida) y app del Quest con su ícono.
@@ -62,7 +61,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | **Tablas 3 y 4, reino de helado** (`/3s/criaturas/?reino` entra directo) y patitas en las cuatro tablas | Hechas y probadas en el simulador. **Falta que el usuario las pruebe en el Quest** |
 | Inicio con banners, Easy y Hard, botón Home | Publicado. **Falta que lo pruebe en el Quest** |
 | Roll to the Nest, tablero que se inclina (`/3s/roll/`) | Publicado, con banner en el inicio. **Falta que lo pruebe en el Quest** |
-| Nutshell Run, pista en primera persona (`/3s/race/`) | Publicada, con banner en el inicio. **Falta que lo pruebe en el Quest, sobre todo el mareo** |
+| Nutshell Run, pista en primera persona (`/3s/race/`) | **Descartada:** el usuario la probó en el Quest y se mareó todo el tiempo. Fuera del inicio; el código sigue en su carpeta |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -142,9 +141,9 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
 ### Inicio y mini games
-- **El usuario no quiere tablas secuenciales:** son cinco mini games y cada quien escoge. `/3s/criaturas/` es el inicio con un banner por juego: **Playroom** (`?playroom`, el cuarto, para practicar los controles), **Acorn Forest** (`?bosque`) **Ice Cream Castle** (`?reino`), **Nutshell Run** (`/3s/race/`) y **Roll to the Nest** (`/3s/roll/`); los dos últimos tienen página aparte. Sin nada en la dirección, el script de la página se corta al principio (`break pagina`).
+- **El usuario no quiere tablas secuenciales:** son cuatro mini games y cada quien escoge. `/3s/criaturas/` es el inicio con un banner por juego: **Playroom** (`?playroom`, el cuarto, para practicar los controles), **Acorn Forest** (`?bosque`), **Ice Cream Castle** (`?reino`) y **Roll to the Nest** (`/3s/roll/`), que tiene página aparte. Sin nada en la dirección, el script de la página se corta al principio (`break pagina`).
 - **Easy y Hard, sin candados.** Por dentro siguen siendo `jugar(1..4)`: 1 y 2 en el bosque, 3 y 4 en el castillo (`NOMBRE`). Ganar no lleva a otro juego.
-- **Banners:** los hace `banners.py` desde los propios juegos. Van en una fila en el Quest y de dos en dos en el celular, con el último a lo ancho. Vuelve a correrlo si cambian las criaturas o los mundos.
+- **Banners:** los hace `banners.py` desde los propios juegos. Van en una fila en el Quest y de dos en dos en el celular. Vuelve a correrlo si cambian las criaturas o los mundos.
 - **Etapas aprobadas:** 1, este inicio y el botón Home, que sale de VR y vuelve a la página (hecha). 2, el inicio dentro del visor, para cambiar de juego sin salir de VR. 3, práctica en el Playroom: bellotas, canasta y metas cortas (*grab, throw, turn*).
 
 ### Tablero de la rosada (`public/3s/roll/`)
@@ -153,7 +152,8 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Control:** tomar el tablero con una o dos manos (gatillo, agarre o pellizco) e inclinarlo; la palanca izquierda también sirve. Con la mano en el tablero no se apunta al letrero, para no apretar botones sin querer.
 - `comun_roll.py` tiene un jugador simulado: gana siempre, en unos 15 s en Easy y 30 s en Hard. Es más hábil que una persona. Canción propia: `musica6.mp3` (`python musicas.py 6`).
 
-### Pista en primera persona (`public/3s/race/`)
+### Pista en primera persona (`public/3s/race/`), descartada
+- **Marea demasiado en el Quest, todo el tiempo, aun con todas las medidas de abajo.** El usuario: «No es el formato de juego para vr». No proponer juegos que lleven al jugador en un vehículo ni seguir puliendo esta pista.
 - El usuario pidió un juego de canicas «POV parecido a Mario Kart». Personajes, pista y objetos son nuestros. Primera prueba: una pista de unos 250 m, sin rivales. Easy tarda unos 46 s y Hard unos 33 s.
 - `carro` recorre la pista y lleva dentro la cáscara, el manubrio, el letrero y al jugador (`dolly`). La posición es `s` (metros recorridos), `d` (a la derecha del centro) y `f` (desvío del rumbo). El bosque es el mismo, `ESC` = 3 veces más grande; se quita lo sembrado sobre la pista.
 - **Contra el mareo, no lo quites:** la cáscara queda quieta alrededor del jugador, el horizonte no se inclina, curvas de radio mayor de 8 m, bordes oscuros al girar (`borde`) y nunca un giro de golpe, tampoco al rozar la orilla.

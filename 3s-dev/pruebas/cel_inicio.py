@@ -1,11 +1,11 @@
 """Inicio con los banners: caben, se ven, cada uno lleva a su juego y Home regresa. quest_inicio.py usa la misma primera parte."""
 from comun import *
 DESTINOS = {'?playroom': 'Playroom', '?bosque': 'Acorn Forest', '?reino': 'Ice Cream Castle'}
-OTROS = {'../race/': 'Nutshell Run', '../roll/': 'Roll to the Nest'}      # tienen su propia página
+OTROS = {'../roll/': 'Roll to the Nest'}      # tiene su propia página
 async def portada(g, PORT, ok, n):
     J = g.evaluate; await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_timeout(900); await g.screenshot(path=foto(f'in_{n}.png'))
     r = await J("(()=>{const e=document.getElementById('home'),A=[...document.querySelectorAll('#juegos a')];return{sobra:e.scrollHeight-e.clientHeight,href:A.map(a=>a.getAttribute('href')),fotos:A.every(a=>{const i=a.querySelector('img');return i.naturalWidth>700&&i.getBoundingClientRect().height>80&&i.alt}),toque:A.every(a=>{const r=a.getBoundingClientRect();return a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&r.left>=0&&r.right<=innerWidth}),texto:[...document.querySelectorAll('#juegos b,#juegos small')].every(x=>x.scrollWidth<=x.clientWidth+1),juego:document.getElementById('card').hidden&&document.getElementById('bar').hidden}})()")
-    ok('el inicio cabe sin deslizar', r['sobra'] <= 0, r['sobra']); ok('cinco banners con su foto, y se pueden tocar', r['href'] == [*DESTINOS, *OTROS] and r['fotos'] and r['toque'] and r['texto'], r); ok('sin restos del juego detrás', r['juego'])
+    ok('el inicio cabe sin deslizar', r['sobra'] <= 0, r['sobra']); ok('cuatro banners con su foto, y se pueden tocar', r['href'] == [*DESTINOS, *OTROS] and r['fotos'] and r['toque'] and r['texto'], r); ok('sin restos del juego detrás', r['juego'])
 async def prueba(g, c, PORT, VW, VH):
     res = []; ok = lambda n, v, *x: (res.append(bool(v)), print('OK   ' if v else 'FALLA', n, *x)); J = g.evaluate; n = f'{VW}x{VH}'
     await portada(g, PORT, ok, n)
