@@ -1,0 +1,17 @@
+"""Celular en el reino de helado: vista rápida del prototipo. La tarjeta cabe, se arrastra una pieza a su hueco y se gira la vista."""
+from comun import *
+async def prueba(g, c, PORT, VW, VH):
+    res = []; ok = lambda n, v, *x: (res.append(bool(v)), print('OK   ' if v else 'FALLA', n, *x)); J = g.evaluate; W = g.wait_for_timeout; n = f'{VW}x{VH}'
+    html = leer('3s/reino/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({J,rosa,huecos,piezas,puestas,tumba,orb,C,R,T,S,dedo});", 1)
+    CABE = "['card','bar'].every(i=>{const e=document.getElementById(i);if(e.hidden)return true;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})"
+    await g.route('**/3s/reino/', lambda r: r.fulfill(content_type='text/html', body=html)); await g.goto(f'http://localhost:{PORT}/3s/'); await g.wait_for_timeout(700); await g.click('#reino'); await g.wait_for_function("window.dbg&&!!dbg().rosa.c", timeout=20000); await W(500); ok('se llega desde la entrada y la tarjeta cabe', await J(CABE)); await g.screenshot(path=foto(f'rc0_{n}.png'))
+    await g.click('#touch'); await W(400); await g.click('#play'); await W(300); ok('empieza', await J("dbg().J.st") == 'count' and await J(CABE)); await g.wait_for_function("dbg().J.st==='run'", timeout=6000); await J("()=>{const D=dbg();D.orb.yaw=.1;D.orb.vy=0;D.J.prox=999;D.J.suerte=()=>.99}"); await W(150); await J("()=>{dbg().tumba()}"); await W(2600)
+    P = "(e)=>{const D=dbg(),p=(e==='k'?D.piezas.find(k=>k.st==='suelo').p:D.huecos.find(h=>!h.k).p).clone().project(D.C);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]}"
+    a = await J(P, 'k'); b = await J(P, 'h'); m = g.mouse; await m.move(*a); await m.down(); await W(120); ok('se toma con el dedo', await J("!!dbg().dedo.k"), [round(v) for v in a])
+    for i in range(1, 9): await m.move(a[0] + (b[0] - a[0]) * i / 8, a[1] + (b[1] - a[1]) * i / 8); await W(30)
+    await W(250); await g.screenshot(path=foto(f'rc1_{n}.png')); await m.up(); await W(600); ok('y encaja en su hueco', await J("dbg().puestas()") == 14)
+    r = await J("(()=>{const D=dbg(),T=D.T,r=new T.Raycaster(),H=Math.hypot(D.C.position.x,D.C.position.z),y=D.C.position.y;let m=9;D.R.shadowMap;const S=D.S;for(let i=0;i<72;i++){const a=i/36*Math.PI,o=new T.Vector3(Math.sin(a)*H,y,Math.cos(a)*H);r.set(o,o.clone().negate().normalize());for(const x of[0,.5,-.5]){r.ray.direction.set(-Math.sin(a+x),-.3,-Math.cos(a+x)).normalize();const q=r.intersectObjects(S.children.filter(c=>c.type==='Group'&&c.visible&&!c.children.includes(D.C)),true)[0];if(q)m=Math.min(m,q.distance)}}return m})()"); ok('nada tapa la cámara en la vuelta completa', r > .9, round(r, 2))
+    y = await J("dbg().orb.yaw"); await m.move(VW * .2, VH * .3); await m.down(); await m.move(VW * .6, VH * .3, steps=6); await m.up(); await W(200); ok('arrastrar el fondo rodea el castillo', abs(await J("dbg().orb.yaw") - y) > .3)
+    await J("()=>{const D=dbg();D.J.prox=0;D.J.t=30}"); await W(5200); await g.screenshot(path=foto(f'rc2_{n}.png')); await J("()=>{dbg().tumba();dbg().J.t=.1}"); await W(500); ok('termina y lo dice', 'So close' in await J("document.getElementById('stat').textContent")); await g.click('#stop'); await W(300); ok('Exit vuelve a la tarjeta', await J("!document.getElementById('card').hidden"))
+    print('TOTAL', sum(res), 'de', len(res)); return all(res)
+if __name__ == '__main__': correr(prueba, 'cel')

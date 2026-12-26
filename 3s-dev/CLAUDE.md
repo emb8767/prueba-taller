@@ -19,13 +19,17 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 - Quest: ¿la velocidad del giro está bien (`GIRO`)? ¿Marea a alguien? ¿Las canastas quedan a buena distancia (`CAMINO`)? ¿Se nota la dorada?
 - Celular: ¿desapareció la línea del cielo? ¿Se entiende cómo tomar la dorada?
 
-**Decisión pendiente del usuario** (ideas de una investigación sobre juegos de criaturas gigantes; nada de nombres ni arte ajenos): agregar al bosque una comida con truco, un gran final y un periódico del bosque, o hacer un juego nuevo donde el jugador es la criatura gigante. No empezar sin su respuesta. **También, solo si lo pide:** brincos, engaños y ronda de 60 s.
+**Juego nuevo: «Ice Cream Kingdom»** (`/3s/reino/`, idea del usuario): las criaturas destruyen un reino de helado y el jugador, una tercera criatura de patitas lilas, lo repara. Tierno, para el Quest. **Etapa 1 hecha:** un castillo de 14 piezas, solo la rosada, ronda de 90 s. Pregúntale si divierte, si es fácil o difícil, y si las patitas se sienten bien.
+**Después, con su visto bueno:** etapa 2, la verde roba piezas y se las come, y golosinas para distraerlas; etapa 3, más castillos, niveles y música.
+
+**Solo si lo pide:** en el bosque, comida con truco, gran final y periódico; brincos, engaños y ronda de 60 s.
 
 **Antes de publicar:** todas las pruebas en BIEN y su visto bueno. `todo.py` tarda más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
 
 ## Cómo trabajar con el usuario
 
 - Habla español. Prueba en un teléfono Android con Chrome y en un Meta Quest 3S. Escribe mensajes cortos.
+- **Los juegos son para el Quest.** El celular es solo para que él vea rápido el prototipo sin ponerse el visor (lo dijo el 25 de diciembre de 2026). Diseña y ajusta para el Quest.
 - Avanza **una etapa a la vez** y espera su resultado antes de la siguiente. En cosas grandes, primero el plan.
 - **Haz tú las simulaciones y pruebas** antes de entregar (`3s-dev/pruebas/todo.py`). Pidió esto de forma expresa.
 - Explica qué probar en cada aparato, en palabras sencillas, y di con claridad qué no pudiste comprobar.
@@ -47,6 +51,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 | Video de 5 s de la criatura gigante en el bosque | Hecho. Corregido el 25 de diciembre: cuernos y orejas completos, nariz ovalada. Código en `3s-dev/video/` |
 | Bosque de la criatura gigante (`/3s/criaturas/?bosque`), celular y Quest | Publicado y confirmado por el usuario |
 | **Juego «Dale de comer a la gigante»**, dentro del bosque | Publicado. El usuario probó la versión anterior y pidió estos cambios; **falta que pruebe las canastas fijas, el giro fluido y la dorada** |
+| **Reino de helado** (`/3s/reino/`), etapa 1 | Hecha y probada en el simulador. **Falta que el usuario la pruebe en el Quest** |
 | Dos jugadores, celular contra Quest | Anotado. **No empezar hasta que lo pida** |
 | Fotos y video en capas con Replicate | Plan en `fotos-y-video-en-capas.md`, sin empezar. Solo si lo pide |
 
@@ -122,6 +127,15 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Música:** `musica.mp3`, hecha por `fuente/musica.py` (nada pasa de 440 Hz). Solo suena durante el juego (`tocar()`), y «Mute» la apaga. Las constantes de repetición de la página dependen del tempo y los compases del script.
 - Quest: se toma una bellota apretando a menos de `ALCANCE` (2.6 m) de una canasta; lejos, la más cercana da un brinquito. Al empezar te pone junto a la canasta más cercana. Mientras se juega no se gira ni se saluda con la mano.
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
+
+### Reino de helado (`public/3s/reino/`)
+- `reino.js` arma el mundo, el castillo y las piezas; `index.html` tiene el juego. Usa a la rosada con `../criaturas/`. `lote()` une lo quieto en una malla por material: no agregues mallas sueltas.
+- **Piezas** (`piezas`, `huecos`): 14. `st` pasa por `puesta`, `cae`, `suelo`, `mano`, `vuela`. `base` dice qué pieza la sostiene: solo se cae lo de arriba y se pone lo de abajo primero. Física propia, sin `cannon-es`.
+- **Dificultad: `RITMO`, `RONDA` y `CANSA`** en `index.html`. En los últimos 18 s ella se cansa y no salta más. Si faltan 3 piezas o más, tumba una sola y tarda más. Medido con rondas simuladas: caen unas 13 y se gana hasta a 6 s por pieza; la primera versión tumbaba 26 y nadie ganaba.
+- **La rosada** (`rosa.fase`): `anda`, `avisa`, `salta`, `rie`, `cansada`, `fiesta`. Nunca salta cerca de ti (`lejosDeTi`). El temblor va en las piezas, nunca en la cámara.
+- **Quest:** gatillo, agarre o pellizco toman la pieza, de cerca o señalando. Al soltar encaja si está cerca del hueco o si lo apuntas (`elige`). Mismas palancas que el bosque; el castillo y el borde detienen a la palanca.
+- **Celular:** solo vista rápida. Sin letrero (tapaba la cámara) y las piezas caen al centro.
+- `3s-dev/reino/` es la escena de la imagen de concepto, no el juego.
 
 ### Tono de los sonidos
 El usuario pidió quitar los sonidos agudos porque molestan. Los de las criaturas se bajaron de tono sin cambiar su duración (`rubberband` de ffmpeg: verde y saludo .66, rosada .58, fanfarria .72, y menos brillo sobre 2200 Hz); los originales siguen en `referencias/audio/`. En el juego, `beep()` baja a .6 los tonos de más de 300 Hz. Los sonidos nuevos, también graves y suaves.

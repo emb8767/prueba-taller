@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ice Cream Kingdom</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#5a2b4a;--paper:#fff7ea;--hot:#ffc531}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:18px/1.4 Outfit,system-ui,sans-serif;color:var(--ink);background:#ffd0de}
+button,.btn{display:block;width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14px;background:#fff;color:var(--ink);font:600 17px/1.2 Outfit,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.btn{display:grid;place-items:center}.go{background:var(--hot)}[hidden]{display:none!important}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#card{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;padding:16px;border-radius:18px;background:var(--paper);display:grid;gap:10px}
+h1{font-size:28px;line-height:1.05;margin:0}p{margin:0}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;display:grid;gap:8px}
+#stat{justify-self:center;text-align:center;background:var(--ink);color:#fff;padding:6px 14px;border-radius:18px;font-size:16px}
+#row{display:flex;gap:6px}
+@media (orientation:landscape) and (max-height:520px){#card{left:auto;margin:0;width:44vw;gap:8px;padding:12px}#card p{font-size:15px;line-height:1.3}button,.btn{min-height:44px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+</head><body>
+<canvas id="c" aria-label="An ice cream castle and a playful pink creature"></canvas>
+<section id="card">
+<h1>Ice Cream Kingdom</h1>
+<p id="lead">The pink one jumps and the castle falls apart. Put every piece back before time runs out. Made for the Quest; this is a quick preview.</p>
+<button class="go" id="vr" hidden>Enter VR</button>
+<button class="go" id="touch">Try with your finger</button>
+<a class="btn" href="../criaturas/?bosque">Go to the forest</a>
+<p id="msg" role="status">Loading…</p>
+</section>
+<div id="bar" hidden><div id="stat" role="status"></div><div id="row"><button class="go" id="play">Play</button><button id="snd">Mute</button><button id="stop">Exit</button></div></div>
+<script src="../three.min.js"></script><script src="../criaturas/criaturas.js"></script><script src="../criaturas/actuar.js"></script><script src="reino.js"></script>
+<script>
+{
+const T=THREE,$=i=>document.getElementById(i),quest=/OculusBrowser|Quest/i.test(navigator.userAgent),V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),azar=(a,b)=>a+Math.random()*(b-a),giroA=x=>Math.atan2(Math.sin(x),Math.cos(x));
+let opt={};try{opt=JSON.parse(localStorage.reino||'{}')||{}}catch{}
+const guarda=()=>{try{localStorage.reino=JSON.stringify(opt)}catch{}},say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
+let mode='demo',VR=false;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+const S=new T.Scene(),C=new T.PerspectiveCamera(56,1,.05,200),dolly=new T.Group();dolly.add(C);S.add(dolly);
+const reino=Reino.crear(S),{huecos,piezas}=reino,N=huecos.length,Y=V(0,1,0),v1=V(),v2=V(),v3=V(),ojo=V(0,1.5,1.3),fwd=V(0,0,-1);
+
+/* ---------- sonidos, graves y suaves ---------- */
+let ac=null,sale=null,voz=null;
+function sonido(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();sale=ac.createGain();sale.connect(ac.destination);fetch('../criaturas/rosada.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>voz=b).catch(()=>{})}if(ac.state==='suspended')ac.resume().catch(()=>{});volumen()}catch{}}
+function volumen(){const no=opt.snd===false;if(sale)sale.gain.value=no?0:.9;$('snd').textContent=no?'Unmute':'Mute'}
+const mudo=()=>{opt.snd=opt.snd===false;guarda();sonido()};
+function tono(f,f2=f,d=.15,w=0,vol=.16,tipo='triangle',p=null){if(!ac||ac.state!=='running'||opt.snd===false)return;const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain(),n=ac.createStereoPanner();o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ if(p){v3.copy(p).sub(ojo);const L=Math.max(.4,Math.hypot(v3.x,v3.z));n.pan.value=cl((v3.x*-fwd.z+v3.z*fwd.x)/L,-1,1)*.8}o.connect(g).connect(n).connect(sale);o.start(t);o.stop(t+d+.03)}
+const SON={toma:p=>tono(220,300,.1,0,.13,'triangle',p),encaja:p=>[262,330].forEach((f,i)=>tono(f,f,.2,i*.08,.16,'triangle',p)),cae:p=>tono(150,75,.12,0,.14,'sine',p),avisa:p=>[196,233,277].forEach((f,i)=>tono(f,f*1.06,.16,i*.17,.17,'triangle',p)),piso:p=>tono(95,42,.4,0,.5,'sine',p),
+ gana:()=>[196,262,330,392].forEach((f,i)=>tono(f,f,.42,i*.15,.17)),pierde:()=>[262,220,196].forEach((f,i)=>tono(f,f,.34,i*.2,.14)),cuenta:()=>tono(262,262,.12,0,.13)};
+function canta(){if(!voz||opt.snd===false)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=voz;g.gain.value=.45;s.connect(g).connect(sale);s.start()}
+
+/* ---------- el juego ----------
+   Dificultad: RITMO. Desde el segundo `desde`, tumba `n` piezas en cada salto y espera `cada` segundos.
+   Si ya faltan 3 o más, tumba solo una y tarda más: así quien va despacio también puede ganar. */
+const RONDA=90,CANSA=18,RITMO=[{desde:0,n:[1,1],cada:8.5},{desde:35,n:[1,2],cada:8.5},{desde:62,n:[2,2],cada:8.5}],ANILLO=1.55;
+const J={st:'idle',t:0,prox:0,RONDA,suerte:Math.random};       // idle | count | run | win | lose
+const puestas=()=>huecos.reduce((n,h)=>n+!!h.k,0),jugando=()=>J.st==='count'||J.st==='run';
+function pon(k,h){k.st='puesta';k.h=h;k.v.set(0,0,0);k.p.copy(h.p);k.m.quaternion.identity();k.t=0;h.k=k}
+function reinicia(){for(const h of huecos)h.k=null;for(const q of hands)q.tiene=null;dedo.k=null;for(const k of piezas)pon(k,huecos[k.i])}
+function empieza(){sonido();reinicia();Object.assign(J,{st:'count',t:3,prox:.6});rosa.fase='anda';rosa.u=0;SON.cuenta();pinta()}
+function termina(){reinicia();J.st='idle';rosa.fase='anda';rosa.u=0;pinta()}
+function acaba(){const ok=puestas()===N;J.st=ok?'win':'lose';J.fin=0;J.logro=puestas();for(const q of hands)q.tiene&&suelta(q,true);if(dedo.k){dedo.k.st='cae';dedo.k=null}rosa.pasa('fiesta');if(ok){SON.gana();canta()}else SON.pierde();pinta()}
+// tumba una pieza que no sostenga a otra, de las más cercanas a la criatura; cae del lado del jugador para que se vea
+function tumba(){const L=huecos.filter(h=>h.k&&!huecos.some(o=>o.base===h&&o.k));if(!L.length)return null;const d=h=>Math.hypot(h.p.x-rosa.p.x,h.p.z-rosa.p.z);L.sort((a,b)=>d(a)-d(b));const h=L[Math.floor(J.suerte()*Math.min(5,L.length))],k=h.k;h.k=null;k.h=null;k.st='cae';k.rebota=0;
+ const mia=Math.atan2(ojo.x,ojo.z);let mejor=-1,x=0,z=0;for(let i=0;i<14;i++){const a=mia+(VR?azar(-1.25,1.25):azar(-.48,.48)),r=VR?azar(1.08,1.5):azar(1.02,1.25),X=Math.sin(a)*r,Z=Math.cos(a)*r;let l=Math.min(1,Math.hypot(X-ojo.x,Z-ojo.z)*1.1);for(const o of piezas)if(o!==k&&o.st!=='puesta'){const e=o.st==='cae'&&o.va?o.va:o.p;l=Math.min(l,Math.hypot(e.x-X,e.z-Z))}if(l>mejor){mejor=l;x=X;z=Z}}
+ k.va={x,z};const vy=azar(1.6,2.2),t=(vy+Math.sqrt(vy*vy+2*G*(h.p.y-k.r)))/G;k.v.set((x-h.p.x)/t,vy,(z-h.p.z)/t);k.w.set(azar(-4,4),0,azar(-4,4));return k}
+const G=5;for(const k of piezas){k.w=V();k.escala=1}
+function sirve(k){return huecos.filter(h=>!h.k&&h.tipo===k.tipo&&(!h.base||h.base.k)&&!piezas.some(o=>o!==k&&o.st==='vuela'&&o.h===h))}
+// el hueco que le toca: el más cercano a la pieza o, si no, el que se apunta
+function elige(k,ray,tol=.2,lejos=2.8){let m=null,b=.3;for(const h of sirve(k)){const d=h.p.distanceTo(k.p);if(d<b){b=d;m=h}}if(m||!ray)return m;b=tol;for(const h of sirve(k)){if(h.p.distanceTo(ray.origin)>lejos)continue;const d=ray.distanceToPoint(h.p);if(d<b){b=d;m=h}}return m}
+function vuela(k,h){k.st='vuela';k.h=h;k.t=0;k.de=k.p.clone();k.dq=k.m.quaternion.clone()}
+function encaja(k){const h=k.h;pon(k,h);k.t=.001;SON.encaja(h.p);if(k.mano)buzz(k.mano,.7,60);k.mano=null;pinta();if(J.st==='run'&&J.t<=CANSA&&puestas()===N)acaba()}
+const Q0=new T.Quaternion(),q1=new T.Quaternion();
+function fisica(dt){for(const k of piezas){
+  if(k.st==='vuela'){k.t+=dt/.26;const u=Math.min(1,k.t),e=u*u*(3-2*u);if(k.h.k||k.h.base&&!k.h.base.k){k.st='cae';k.h=null;k.rebota=0;k.va=null;continue}k.p.lerpVectors(k.de,k.h.p,e);k.p.y+=Math.sin(u*PI)*.12;k.m.quaternion.slerpQuaternions(k.dq,Q0,e);if(u>=1)encaja(k)}
+  else if(k.st==='cae'){k.v.y-=G*dt;k.p.addScaledVector(k.v,dt);const s=k.w.length();if(s>.01)k.m.quaternion.premultiply(q1.setFromAxisAngle(v1.copy(k.w).divideScalar(s),s*dt));
+   if(k.lanza){k.lanza-=dt;const h=k.lanza>0&&elige(k);if(h){vuela(k,h);continue}}
+   const d=Math.hypot(k.p.x,k.p.z),m=Reino.RP+k.r*.8;if(k.p.y<Reino.PLATO+.75&&d<m&&(k.lanza||k.rebota>0)){const f=m/Math.max(.01,d);k.p.x*=f;k.p.z*=f;const n=(k.v.x*k.p.x+k.v.z*k.p.z)/(m*m);if(n<0){k.v.x-=1.4*n*k.p.x;k.v.z-=1.4*n*k.p.z}}
+   const y=k.r*.86+reino.alt(k.p.x,k.p.z);if(k.p.y<y){k.p.y=y;if(k.v.y<-.5)SON.cae(k.p);k.rebota++;k.v.y=k.v.y<-.7?-k.v.y*.34:0;k.v.x*=.45;k.v.z*=.45;k.w.multiplyScalar(.4);if(!k.v.y&&Math.hypot(k.v.x,k.v.z)<.08){k.st='suelo';k.lanza=0}}
+   if(d>3.4&&k.p.y<.6){k.v.x*=.8;k.v.z*=.8;const f=3/d;k.p.x+=(k.p.x*f-k.p.x)*.1;k.p.z+=(k.p.z*f-k.p.z)*.1}}
+  else if(k.st==='suelo'){k.m.quaternion.slerp(Q0,1-Math.exp(-dt*8));k.p.y+=(k.r*.86+reino.alt(k.p.x,k.p.z)-k.p.y)*(1-Math.exp(-dt*8))}
+  else if(k.st==='mano')k.m.quaternion.slerp(Q0,1-Math.exp(-dt*9));
+  // al encajar hace un saltito de tamaño; si la miras o apuntas, crece un poco
+  let e=1;if(k.st==='puesta'&&k.t>0){k.t+=dt*3;e=1+.16*Math.sin(Math.min(1,k.t)*PI);if(k.t>1)k.t=0}k.escala+=((k.mira?1.1:1)-k.escala)*(1-Math.exp(-dt*16));k.m.scale.setScalar(e*k.escala)}}
+function reloj(dt,t){J.fin=(J.fin||0)+dt;if(!jugando())return;const a=Math.ceil(J.t);J.t-=dt;const b=Math.ceil(J.t);if(b!==a){if(J.st==='count'&&b>0||J.st==='run'&&b<=5&&b>0)SON.cuenta();pinta()}
+ if(J.t<=0){if(J.st==='count'){J.st='run';J.t=RONDA;J.prox=.4;pinta()}else{acaba();return}}
+ if(J.st==='run')J.prox-=dt}
+
+/* ---------- la rosada: anda a brincos, avisa, salta y se ríe ---------- */
+const rosa={g:new T.Group(),p:V(0,0,-ANILLO),a:PI,meta:PI,dir:PI,fase:'anda',u:0,alto:0,aplasta:0,c:null,de:null,k:1};S.add(rosa.g);rosa.g.scale.setScalar(.85);rosa.p=rosa.g.position;rosa.p.set(0,0,-ANILLO);
+rosa.pasa=f=>{rosa.fase=f;rosa.u=0;if(rosa.c){rosa.de=Actuar.foto(rosa.c);rosa.k=0}};
+const lejosDeTi=a=>Math.abs(giroA(a-Math.atan2(ojo.x,ojo.z)))>.95;
+function vive(t,dt){const r=rosa,c=r.c;if(!c)return;r.u+=dt;let alto=0,ap=0,u=null,feliz=false,mirar=Math.atan2(ojo.x-r.p.x,ojo.z-r.p.z);
+ const adentro=Math.atan2(-r.p.x,-r.p.z),cansada=J.st==='run'&&J.t<=CANSA;
+ if(r.fase==='anda'){if(cansada)r.pasa('cansada');else{const f=r.u%.62/.62;if(r.u===dt||f<r.f){const d=giroA(r.meta-r.a);r.desde=r.a;if(Math.abs(d)<.12){r.paso=0;let m=r.a;for(let i=0;i<12;i++){m=r.a+azar(.5,2.4)*(Math.random()<.5?-1:1);if(lejosDeTi(m))break}r.meta=m}else{let p=cl(d,-.34,.34);const s=giroA(r.a+p-Math.atan2(ojo.x,ojo.z));if(Math.abs(s)<.8&&Math.abs(s)<Math.abs(giroA(r.a-Math.atan2(ojo.x,ojo.z)))){r.meta=r.a-Math.sign(p)*1.5;p=0}r.paso=p}
+    if(J.st==='run'&&J.prox<=0&&lejosDeTi(r.a)){r.pasa('avisa');SON.avisa(r.p)}}r.f=f;
+   if(r.fase==='anda'){const k=cl((f-.15)/.6,0,1);r.a=r.desde+(r.paso||0)*k;alto=(r.paso?.17:.05)*4*k*(1-k);ap=f<.15?-.07*Math.sin(f/.15*PI):f>.75?-.09*Math.sin((f-.75)/.25*PI):.04;if(r.paso)mirar=r.a+Math.sign(r.paso)*1.2}}}
+ if(r.fase==='avisa'){mirar=adentro;ap=-.13*Math.min(1,r.u/.25)+.025*Math.sin(r.u*26);if(r.u>1.15)r.pasa('salta')}
+ if(r.fase==='salta'){mirar=adentro;const k=cl(r.u/.72,0,1);alto=.62*4*k*(1-k);ap=.08*Math.sin(k*PI);u=3.05+.5*k;if(k>=1){SON.piso(r.p);polvo.nace(r.p);tiembla=1;const w=RONDA-J.t,q=RITMO.findLast(x=>w>=x.desde),n=Math.round(q.n[0]+J.suerte()*(q.n[1]-q.n[0])+(J.suerte===Math.random?azar(-.2,.2):0));const lleno=N-puestas()>=3;if(J.st==='run')for(let i=0;i<(lleno?1:cl(n,q.n[0],q.n[1]));i++)tumba();J.prox=q.cada-3+(lleno?4:0);r.pasa('rie');pinta()}}
+ if(r.fase==='rie'){feliz=true;ap=-.14*Math.exp(-r.u*7)+.035*Math.sin(r.u*22)*Math.exp(-r.u*1.4);if(r.u>1.2)r.pasa(cansada?'cansada':'anda')}
+ if(r.fase==='cansada'){feliz=true;ap=-.10+.03*Math.sin(r.u*2.6);if(J.st!=='run'&&J.st!=='win'&&J.st!=='lose')r.pasa('anda')}
+ if(r.fase==='fiesta'){if(J.st==='win'){u=2.86+r.u%2.6;estrellas.position.copy(r.p);estrellas.pon(r.u%2.6-.14)}else feliz=r.u<2;if(r.u>7.6){estrellas.pon(null);r.pasa('anda')}}else if(estrellas.visible)estrellas.pon(null);
+ Actuar.pose(c,t,u,false,null,null);if(r.fase==='fiesta'||r.fase==='salta')c.rotation.y=0;if(r.fase==='salta')c.position.y=0;if(feliz){c.userData.cara.feliz.value=1;for(const o of['ojo_i','ojo_d'])c.userData.partes[o].scale.y=1}c.userData.cara.cierra.value=r.fase==='cansada'?1:0;
+ if(r.de){r.k+=dt/.16;if(r.k>=1)r.de=null;else Actuar.mezcla(c,r.de,r.k)}
+ r.p.set(Math.sin(r.a)*ANILLO,alto,Math.cos(r.a)*ANILLO);r.dir+=giroA(mirar-r.dir)*(1-Math.exp(-dt*9));r.g.rotation.y=r.dir;r.aplasta+=(ap-r.aplasta)*(1-Math.exp(-dt*30));r.g.scale.set(.85*(1-r.aplasta*.5),.85*(1+r.aplasta),.85*(1-r.aplasta*.5))}
+const estrellas=Actuar.estrellas();S.add(estrellas);
+// nubecita al caer; el temblor se ve en las piezas, nunca en la cámara
+let tiembla=0;const polvo={m:new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshLambertMaterial({color:'#fff7fb',emissive:'#ffd3e4',emissiveIntensity:.5}),14),t:9,c:V()};polvo.m.frustumCulled=false;polvo.m.visible=false;S.add(polvo.m);polvo.nace=p=>{polvo.t=0;polvo.c.copy(p)};
+{const o=new T.Object3D();polvo.tick=dt=>{polvo.t+=dt/.7;polvo.m.visible=polvo.t<1;if(!polvo.m.visible)return;const u=polvo.t;for(let i=0;i<14;i++){const a=i/14*PI*2,r=.25+.5*Math.sqrt(u);o.position.set(polvo.c.x+Math.sin(a)*r,.05+.1*u,polvo.c.z+Math.cos(a)*r);o.scale.setScalar(Math.max(.001,(.05+.04*(i%3))*Math.sin(Math.min(1,u*1.05+.12)*PI)));o.updateMatrix();polvo.m.setMatrixAt(i,o.matrix)}polvo.m.instanceMatrix.needsUpdate=true}}
+function tembleque(t,dt){tiembla=Math.max(0,tiembla-dt/.6);for(const k of piezas)if(k.st==='puesta'){const a=tiembla*.012;k.p.copy(k.h.p);if(a){k.p.x+=a*Math.sin(t*50+k.i*2);k.p.z+=a*Math.cos(t*46+k.i)}}}
+
+/* ---------- letrero fijo ---------- */
+const btns=[],letrero=new T.Group();{const a=-1.13,r=2.15;letrero.position.set(Math.sin(a)*r,0,Math.cos(a)*r);letrero.rotation.y=Math.atan2(0-letrero.position.x,1.3-letrero.position.z);S.add(letrero)}
+{const mat=c=>new T.MeshLambertMaterial({color:c}),pega=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);letrero.add(o);return o};pega(new T.BoxGeometry(1.06,1.52,.06),mat('#ff9dbb'),0,1.2,0).castShadow=true;for(const x of[-.44,.44])pega(new T.CylinderGeometry(.045,.045,2.05,10),mat('#fff7ea'),x,1.02,-.055);for(const x of[-.44,.44])pega(new T.SphereGeometry(.09,16,12),mat('#ff4d6d'),x,2.08,-.055);
+ const c=document.createElement('canvas');c.width=512;c.height=384;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;pega(new T.PlaneGeometry(.94,.705),new T.MeshBasicMaterial({map:t}),0,1.565,.032);letrero.g=c.getContext('2d');letrero.t=t;
+ [['play','Play','#ffc531','#5a2b4a',()=>jugando()?termina():empieza()],['snd','Mute','#fff7ea','#5a2b4a',mudo],['out','Exit','#8f7bea','#ffffff',()=>R.xr.getSession()?.end()]].forEach(([n,s,bg,fg,act],i)=>{const k=document.createElement('canvas');k.width=760;k.height=150;const x=new T.CanvasTexture(k);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;const m=pega(new T.PlaneGeometry(.94,.186),new T.MeshBasicMaterial({map:x}),0,1.09-i*.205,.033);m.userData.act=act;let was;
+  m.label=s=>{if(was===s)return;was=s;const g=k.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,760,150);g.strokeStyle='#5a2b4a';g.lineWidth=10;g.strokeRect(5,5,750,140);g.fillStyle=fg;g.font='600 82px Outfit,sans-serif';g.textAlign='center';g.fillText(s,380,103);x.needsUpdate=true};m.label(s);letrero[n]=m;btns.push(m)})}
+const mm=()=>{const s=Math.max(0,Math.ceil(J.t));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let clave='';function pinta(){const n=puestas(),k=[J.st,Math.ceil(J.t),n,opt.snd].join();if(k===clave)return;clave=k;const g=letrero.g,w=(s,y,px,c='#5a2b4a',p=600)=>{g.fillStyle=c;g.font=`${p} ${px}px Outfit,sans-serif`;g.fillText(s,256,y,470)};g.fillStyle='#fff7ea';g.fillRect(0,0,512,384);g.strokeStyle='#5a2b4a';g.lineWidth=14;g.strokeRect(7,7,498,370);g.textAlign='center';
+ if(J.st==='idle'){w('Fix the castle!',92,64);w('She jumps, pieces fall.',168,40,'#5a2b4a',400);w('Grab them and put them',222,40,'#5a2b4a',400);w('where it glows.',274,40,'#5a2b4a',400);w('Press Play',338,42,'#d9405f')}
+ else if(J.st==='count'){w(Math.max(1,Math.ceil(J.t)),240,220,'#d9405f');w('Get ready',328,52)}
+ else if(J.st==='run'){w(mm(),150,140,J.t<=CANSA?'#d9405f':'#5a2b4a');w(`${n} of ${N} pieces`,232,58,'#5a2b4a');w(J.t<=CANSA?(n===N?'Perfect!':'She is tired. Finish it!'):n===N?'All fixed. Get ready!':'Put them where it glows',318,40,'#d9405f')}
+ else if(J.st==='win'){w('You did it!',150,86,'#d9405f');w('The castle is complete',232,44);w('Press Play for another',318,38,'#5a2b4a',400)}
+ else{w('So close!',150,86,'#d9405f');w(`${J.logro} of ${N} pieces`,232,54);w('Press Play to try again',318,38,'#5a2b4a',400)}
+ letrero.t.needsUpdate=true;
+ $('stat').textContent=J.st==='idle'?'Drag to look around. Press Play':J.st==='count'?`Get ready… ${Math.max(1,Math.ceil(J.t))}`:J.st==='run'?`${mm()} · ${n} of ${N} · ${n===N?'All fixed!':'Drag pieces to the glow'}`:J.st==='win'?'You did it! The castle is complete':`So close! ${J.logro} of ${N} pieces`;
+ const b=jugando()?'End game':J.st==='idle'?'Play':'Again';$('play').textContent=b;letrero.play.label(b);letrero.snd.label(opt.snd===false?'Unmute':'Mute')}
+
+/* ---------- huecos que brillan ---------- */
+function brillan(t){const L=[...hands.map(h=>h.tiene),dedo.k].filter(Boolean),A=[...hands.map(h=>h.hueco),dedo.hueco];for(const h of huecos){const v=!h.k&&(!h.base||h.base.k)&&!piezas.some(k=>k.st==='vuela'&&k.h===h);h.f.visible=v;if(!v)continue;const m=L.some(k=>k.tipo===h.tipo),e=A.includes(h)?1.12+.03*Math.sin(t*14):m?1+.05*Math.sin(t*7):.94;h.f.scale.setScalar(e)}reino.oro.opacity=.55+.2*Math.sin(t*4)}
+
+/* ---------- celular y computadora: vista rápida ---------- */
+const orb={yaw:.25,pit:.36,vy:0},dedo={k:null,id:null,hueco:null,x:0,y:0,r:new T.Raycaster()};let drag=null;
+function size(){if(VR)return;R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?64:50;C.updateProjectionMatrix()}
+function enPantalla(dt){if(mode==='demo')orb.yaw+=dt*.12;else if(!drag){orb.yaw+=orb.vy*dt;orb.vy*=Math.exp(-dt*4)}const d=C.aspect<1?4.3:4,y=C.aspect<1?(mode==='demo'?.25:.6):-.12;C.position.set(Math.sin(orb.yaw)*Math.cos(orb.pit)*d,y+Math.sin(orb.pit)*d,Math.cos(orb.yaw)*Math.cos(orb.pit)*d);C.lookAt(0,y,0);C.updateMatrixWorld();ojo.copy(C.position).setLength(1.6);C.getWorldDirection(fwd)}
+const rayo=()=>dedo.r.setFromCamera({x:dedo.x/innerWidth*2-1,y:1-dedo.y/innerHeight*2},C),plano=new T.Plane();
+function cercaRayo(r,tol,lejos){let m=null,b=1;for(const k of piezas){if(k.st!=='suelo'&&k.st!=='cae')continue;const d=v1.copy(k.p).sub(r.origin).dot(r.direction);if(d<0||d>lejos)continue;const e=r.distanceToPoint(k.p)/(k.r+tol);if(e<b){b=e;m=k}}return m}
+$('c').onpointerdown=e=>{if(mode!=='touch'||dedo.k||drag)return;sonido();dedo.x=e.clientX;dedo.y=e.clientY;rayo();const k=cercaRayo(dedo.r.ray,.09,9);$('c').setPointerCapture(e.pointerId);if(k){dedo.k=k;dedo.id=e.pointerId;k.st='mano';SON.toma(k.p)}else drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:orb.yaw,pit:orb.pit,t:e.timeStamp}};
+$('c').onpointermove=e=>{if(dedo.k&&e.pointerId===dedo.id){dedo.x=e.clientX;dedo.y=e.clientY}else if(drag&&e.pointerId===drag.id){const y=drag.yaw-(e.clientX-drag.x)*.008,d=Math.max(8,e.timeStamp-drag.t);orb.vy=cl((y-orb.yaw)/d*1000,-5,5);orb.yaw=y;orb.pit=cl(drag.pit+(e.clientY-drag.y)*.005,.12,1);drag.t=e.timeStamp}};
+$('c').onpointerup=$('c').onpointercancel=e=>{if(dedo.k&&e.pointerId===dedo.id){const k=dedo.k,h=dedo.hueco;dedo.k=dedo.hueco=null;if(h)vuela(k,h);else{k.st='cae';k.rebota=1;k.lanza=0;k.va=null;k.v.set(0,0,0);k.w.set(0,0,0)}}else drag=null};
+function conDedo(dt){const k=dedo.k;if(!k)return;rayo();dedo.hueco=elige(k,dedo.r.ray,.26,9);C.getWorldDirection(v2);v1.set(0,.6,0).addScaledVector(v2,-.95);plano.setFromNormalAndCoplanarPoint(v2,v1);if(dedo.r.ray.intersectPlane(plano,v1)){v1.y=Math.max(k.r,v1.y);k.p.lerp(v1,1-Math.exp(-dt*22))}}
+$('touch').onclick=()=>{mode='touch';$('card').hidden=true;$('bar').hidden=false;orb.vy=0;sonido();clave='';pinta()};$('play').onclick=()=>jugando()?termina():empieza();$('snd').onclick=()=>{mudo();clave='';pinta()};$('stop').onclick=casa;
+function casa(){termina();mode='demo';$('card').hidden=false;$('bar').hidden=true}
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(size,100)});
+
+/* ---------- Quest ---------- */
+let hands=[];const ray=new T.Raycaster(),rm=new T.Matrix4(),head=V(0,1.6,1.3),PASO=1.5,GIRO=1.75,INICIO=1.3,dead=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85,velo={k:0,mueve:0};
+velo.m=new T.Mesh(new T.SphereGeometry(.4,24,16),new T.ShaderMaterial({side:T.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{k:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform float k;void main(){float a=degrees(acos(clamp(-normalize(d).z,-1.,1.)));gl_FragColor=vec4(.10,.04,.09,.5*k*smoothstep(36.,54.,a));}'}));velo.m.renderOrder=999;velo.m.frustumCulled=false;velo.m.visible=false;C.add(velo.m);
+const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
+function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null,tiene:null,mira:null,hueco:null,path:[],ray:new T.Ray(),pos:V(),q:new T.Quaternion(),pata:new T.Group()};S.add(h.pata);h.pata.visible=false;
+ h.line=new T.Mesh(new T.CylinderGeometry(.0018,.0018,1,6).translate(0,.5,0).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff'}));aim.add(h.line);h.dot=new T.Mesh(new T.SphereGeometry(.014,12,8),new T.MeshBasicMaterial({color:'#ffffff'}));h.dot.visible=false;S.add(h.dot);
+ aim.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;h.pata.clear();h.pata.add(reino.pata(h.side==='left'?-1:1))});aim.addEventListener('disconnected',()=>{if(h.tiene)suelta(h,true);h.src=h.side=h.over=h.mira=null;h.pata.visible=h.dot.visible=h.line.visible=false});
+ aim.addEventListener('selectstart',()=>{sonido();if(h.over&&!h.tiene){buzz(h,.7,60);h.over.userData.act();return}toma(h)});aim.addEventListener('selectend',()=>suelta(h));grip.addEventListener('squeezestart',()=>toma(h));grip.addEventListener('squeezeend',()=>suelta(h));dolly.add(aim,grip);return h}
+function toma(h){if(h.tiene||!h.mira)return;const k=h.mira;for(const o of hands)if(o.tiene===k)o.tiene=null;h.tiene=k;k.st='mano';k.lanza=0;k.mira=false;h.path=[];buzz(h,.5,40);SON.toma(k.p)}
+function suelta(h,sin=false){const k=h.tiene;if(!k)return;h.tiene=null;const a=h.path[0],z=h.path.at(-1),d=a&&z?z.t-a.t:0;k.v.set(0,0,0);if(d>.01&&!sin)k.v.copy(z.p).sub(a.p).divideScalar(d).clampLength(0,7);k.w.set(0,0,0);k.rebota=1;k.va=null;k.mano=h;
+ const e=sin?null:elige(k,k.v.length()<1.4?h.ray:null);h.hueco=null;if(e){vuela(k,e);return}k.st='cae';k.lanza=sin?0:1.5}
+function cabeza(){const p=R.xr.getFrame?.()?.getViewerPose(R.xr.getReferenceSpace());if(!p)return false;const o=p.transform;dolly.updateMatrixWorld(true);head.set(o.position.x,o.position.y,o.position.z).applyMatrix4(dolly.matrixWorld);fwd.set(0,0,-1).applyQuaternion(q1.set(o.orientation.x,o.orientation.y,o.orientation.z,o.orientation.w)).applyQuaternion(dolly.quaternion).setY(0);if(fwd.lengthSq()<1e-6)fwd.set(0,0,-1);fwd.normalize();return true}
+function gira(a){dolly.position.sub(head).applyAxisAngle(Y,a).add(head);dolly.rotateY(a);fwd.applyAxisAngle(Y,a)}
+function enVR(t,dt){if(!cabeza())return;const dy=dolly.position.y;
+ for(const h of hands){const g=h.src&&!h.src.hand&&h.src.gamepad;if(!g)continue;const x=dead(g.axes[2]||0),z=dead(g.axes[3]||0);if(h.side==='left'){if(x||z){velo.mueve=1;v1.copy(fwd).multiplyScalar(-z);v2.crossVectors(fwd,Y).multiplyScalar(x);v1.add(v2).clampLength(0,1).multiplyScalar(PASO*dt);
+    // el castillo y el borde detienen a la palanca, no a tus pasos
+    v2.copy(head).add(v1);const r=Math.hypot(v2.x,v2.z),r0=Math.hypot(head.x,head.z);if(r<1.02&&r<r0){const f=Math.max(r0,.01)/r;v2.x*=f;v2.z*=f}if(r>3.1&&r>r0){v2.x*=3.1/r;v2.z*=3.1/r}v1.copy(v2).sub(head);v1.y=0;dolly.position.add(v1);head.add(v1)}}else if(x){velo.mueve=Math.max(velo.mueve,.7*Math.abs(x));gira(-x*GIRO*dt)}}
+ dolly.position.y=dy;ojo.copy(head);velo.k+=(velo.mueve-velo.k)*(1-Math.exp(-dt*14));velo.m.material.uniforms.k.value=velo.k;velo.m.visible=velo.k>.01;velo.mueve=0;dolly.updateMatrixWorld(true);
+ for(const h of hands){h.over=h.mira=null;if(!h.src){h.pata.visible=false;continue}h.pata.visible=true;h.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);h.ray.direction.set(0,0,-1).applyMatrix4(rm.extractRotation(h.aim.matrixWorld));h.aim.getWorldQuaternion(h.q);if(h.grip.visible)h.grip.getWorldPosition(h.pos);else h.pos.copy(h.ray.origin);h.pata.position.copy(h.pos);h.pata.quaternion.copy(h.q);const s=h.tiene?.93:1;h.pata.scale.set(s,s,s);
+  const k=h.tiene;if(k){v1.copy(h.pos).addScaledVector(h.ray.direction,.09+k.r).add(v2.set(0,.04,0));k.p.lerp(v1,1-Math.exp(-dt*26));h.path.push({t,p:v1.clone()});while(h.path.length>2&&t-h.path[1].t>.07)h.path.shift();const e=elige(k,h.ray);if(e&&e!==h.hueco)buzz(h,.25,25);h.hueco=e;h.dot.visible=h.line.visible=false;continue}
+  h.hueco=null;ray.ray.copy(h.ray);ray.far=6;const q=ray.intersectObjects(btns,false)[0];if(q)h.over=q.object;else{let b=.3;for(const o of piezas)if(o.st==='suelo'||o.st==='cae'){const d=Math.max(0,o.p.distanceTo(h.pos)-o.r);if(d<b*.5){b=d*2;h.mira=o}}h.mira??=cercaRayo(h.ray,.1,3.4)}
+  h.line.visible=true;h.line.scale.z=q?q.distance:h.mira?Math.max(.1,h.mira.p.distanceTo(h.ray.origin)-h.mira.r):1;h.dot.visible=!!q;if(q)h.dot.position.copy(q.point)}
+ for(const k of piezas)k.mira=false;for(const h of hands)if(h.mira){if(h.mira!==h.antes)buzz(h,.15,15);h.mira.mira=true}for(const h of hands)h.antes=h.mira;for(const b of btns)b.material.color.set(hands.some(h=>h.over===b)?'#ffffff':'#e6dfe2')}
+async function enterVR(){const b=$('vr');sonido();b.disabled=true;say('');
+ try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});termina();VR=true;C.position.set(0,0,0);C.quaternion.identity();dolly.position.set(0,0,INICIO);dolly.quaternion.identity();if(!hands.length)hands=[0,1].map(makeHand);for(const h of hands)h.aim.visible=true;
+  s.addEventListener('end',()=>{termina();VR=velo.m.visible=false;velo.k=0;for(const h of hands){h.pata.visible=h.dot.visible=h.aim.visible=false;h.src=null}dolly.position.set(0,0,0);dolly.quaternion.identity();setTimeout(()=>{size();casa()},50)});
+  R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);R.xr.setFoveation(1)
+ }catch(e){console.warn(e);VR=false;dolly.position.set(0,0,0);size();say('Could not enter VR. Details: '+String(e.message||e).slice(0,140))}
+ b.disabled=false}
+$('vr').onclick=enterVR;
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;$('vr').hidden=false;$('touch').className='';if(quest){$('touch').hidden=true;$('lead').textContent='The pink one jumps and the castle falls apart. Grab the pieces with the trigger, the grip or a pinch, and put them where it glows. Left stick moves you, right stick turns you. Clear some space around you.'}}).catch(()=>{});
+
+let ta=0,par=0;function frame(ms){const t=ms/1000,dt=cl(t-ta,.001,.05);ta=t;letrero.visible=VR;if(VR)enVR(t,dt);else{enPantalla(dt);conDedo(dt)}reloj(dt,t);vive(t,dt);fisica(dt);tembleque(t,dt);polvo.tick(dt);brillan(t);if(!VR||++par%2)R.shadowMap.needsUpdate=true;R.render(S,C)}
+reinicia();size();pinta();
+Criaturas.cargar(new URL('../criaturas/',document.baseURI)).then(k=>{const c=k.crear('rosada',.0075);c.traverse(o=>{if(o.isMesh)o.receiveShadow=false});rosa.c=c;rosa.g.add(c);say('')}).catch(e=>{console.warn(e);say('Could not load the creature. Check your connection and reload the page.')});
+document.fonts?.load?.('600 40px Outfit').then(()=>{clave='';pinta()}).catch(()=>{});
+R.setAnimationLoop(frame);
+}
+</script></body></html>
