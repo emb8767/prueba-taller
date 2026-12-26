@@ -13,7 +13,7 @@ El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bo
 
 **Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
-**Hecho y probado en el simulador:** las dos tablas, la mano, la música y los controles cómodos del Quest. Falta que el usuario pruebe: dificultad, si se entiende la mano, y si rodearla marea. **Después, si lo pide:** brincos, engaños, bellota dorada y ronda de 60 s.
+**Hecho y probado en el simulador:** las dos tablas, la mano, la música y los controles cómodos del Quest. Falta que el usuario pruebe: dificultad, si se entiende la mano, y si rodearla marea. **Después, si lo pide:** brincos, engaños y ronda de 60 s.
 
 **Antes de publicar:** todas las pruebas en BIEN y su visto bueno. `todo.py` tarda más de 10 minutos; repartidas en 4 grupos a la vez, bastante menos. No corras a la vez dos veces la misma prueba: comparten nombres de captura.
 
@@ -53,7 +53,7 @@ Quita en este orden: contornos de arbustos y hongos (`linea`), pasto (`P.length<
 En el claro del bosque, lanzarle bellotas a la boca a la criatura gigante. Botones «Tabla 1» y «Tabla 2» en pantalla y en el panel de VR; la 2 se abre al pasar la 1.
 
 1. **Hecho:** lanzar, comer, niveles 1 a 3, música, dos tablas y controles del Quest (ver «Retomar aquí»).
-2. **Después, si lo pide:** brincos, engaños, bellota dorada y ronda de 60 s con récord.
+2. **Después, si lo pide:** brincos, engaños y ronda de 60 s con récord.
 
 ### Otras ideas con código (sin empezar)
 Un video de la criatura rosada con su propio escenario, y un video más largo con las dos y sonido.
@@ -97,6 +97,7 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 
 - **Nada de `fract(sin(...))` en los shaders:** cada gráfica lo redondea distinto. En el celular del usuario salía una línea vertical en el cielo que esta PC no mostraba. El azar de las nubes y del suelo va en una tabla (`tz`).
 
+- **Todos los textos de `/3s/` van en inglés** (pedido del usuario): tarjetas, botones, mensajes, letreros en VR. Tabla = Stage, nivel = Level. Con el usuario se habla en español.
 - **El bosque va primero** en las tarjetas de entrada (`/3s/` y `/3s/criaturas/`): primer botón y único amarillo. Pedido del usuario.
 
 ### Bellotas (`criaturas/bellotas.js`)
@@ -105,13 +106,15 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - **Dificultad: tabla `NIVEL`**, arriba del archivo: tiempos de boca, ayuda, tamaño de la boca y cuánto mueve la cabeza.
 - **Boca:** cerrada, aviso (se saborea, .75 s) y abierta. Solo come si la boca *dibujada* está abierta (`J.abierta`); si no, rebota y dice que no con la cabeza.
 - **Ayuda al tiro** (`lanza`): si estás frente a la boca y el tiro va casi bien, se corrige hacia donde estaba la boca al lanzar. En el celular se compara el dedo con el lugar de la boca en la pantalla.
-- **Nivel 3** (`J.gira`): te da el costado o la espalda; cambia de rumbo al comer o a los 14 s. El tronco reaparece a tu lado si te alejas, en un lugar sin matas (`bosque.hueco`).
+- **Nivel 3** (`J.gira`): mira hacia otra de las tres canastas; cambia de rumbo al comer o a los 14 s.
+- **Tres canastas y tres letreros fijos** (`bosque.sitios`, `CAMINO`=9 m, cada 120°), unidos por un camino libre. No se mueven nunca: el usuario rechazó la canasta que reaparecía y el panel que lo seguía. **No hay viaje apuntando a una canasta** (lo rechazó).
+- **Dorada** (`J.oro`, `tickOro`): vale 2, dura 10 s en la canasta y 10 s en la mano. En el celular se toma poniéndose frente a esa canasta.
 - **Formas:** tabla `FORMA`, con la boca y las esferas de rebote de cada una. La rosada no tiene cuello: se mueve entera. Su boca se cierra con `cara.cierra` (0 fuera del juego, su sonrisa de siempre).
 - **Mano de la verde:** sube con el aviso de la boca (`J.arriba`, probabilidad `NIVEL.mano`) y solo atrapa si está arriba al llegar la bellota. La boca queda abierta más tiempo para poder esperar a que la baje. `J.suerte` se cambia en las pruebas.
 - **Ganar:** `juego.gana` hace la fiesta y pasa de la tabla 1 a la 2; `opt.tabla2` la deja abierta en ese aparato.
-- **Controles del Quest en el bosque** (guías de comodidad de Meta): velocidad fija de 1.4 o 2.8 m/s, bordes oscuros al moverse (`velo`), giros de 30° a saltos con parpadeo, y giro suave como opción (`opt.suave`). Jugando, la palanca izquierda a los lados camina en círculo y la derecha salta alrededor de ella (`rodea`). «Rodear» en el panel es para jugar con las manos.
+- **Controles del Quest:** palanca izquierda camina hacia donde miras (`PASO` 2.8 m/s) y la derecha te gira fluido (`GIRO` 1.75 rad/s), como Gorilla Tag. Bordes algo oscuros al moverse (`velo`). El usuario rechazó los giros a saltos y los letreros de girar.
 - **Música:** `musica.mp3`, hecha por `fuente/musica.py` (nada pasa de 440 Hz). Solo suena durante el juego (`tocar()`), y «Silenciar» la apaga. Las constantes de repetición de la página dependen del tempo y los compases del script.
-- Quest: apretar en cualquier parte, menos en el panel, trae una bellota a la mano; al empezar te acerca a 9 m y pone el tronco a tu derecha. Mientras se juega no se gira ni se saluda con la mano.
+- Quest: se toma una bellota apretando a menos de `ALCANCE` (2.6 m) de una canasta; lejos, la más cercana da un brinquito. Al empezar te pone junto a la canasta más cercana. Mientras se juega no se gira ni se saluda con la mano.
 - Celular: la bellota espera abajo y se desliza hacia arriba; arrastrar en otra parte rodea a la criatura, que se voltea sola hacia ti.
 
 ### Tono de los sonidos

@@ -14,7 +14,7 @@ async def prueba(g, c, PORT, VW, VH):
         await J("""([x,z,m])=>{const D=dbg();xrd.position.set(0,1.6,0);xrd.quaternion.set(0,0,0,1);D.dolly.position.set(x,0,z);D.dolly.rotation.set(0,m?Math.atan2(x,z):0,0);xrd.controllers.left.position.set(-.25,1.1,-.3);xrd.controllers.right.position.set(.2,1.2,-.25);D.panel.fresh=true}""", [x, z, mira]); await W(500)
     H = "()=>{const D=dbg(),h=D.head;return[Math.hypot(h.x,h.z),h.y-D.bosque.alt(h.x,h.z),h.x,h.z]}"
     await J("()=>{xrd.position.set(0,1.6,0);xrd.quaternion.set(.14,0,0,.99);xrd.controllers.left.position.set(-.25,1.1,-.3);xrd.controllers.right.position.set(.25,1.1,-.3)}"); await W(1200); h = await J(H); await g.screenshot(path=foto('bq1.png'))
-    ok('empieza de pie frente a ella', 12 < h[0] < 13 and abs(h[1] - 1.6) < .05, [round(v, 2) for v in h])
+    ok('empieza de pie frente a ella', 10.5 < h[0] < 11.5 and abs(h[1] - 1.6) < .05, [round(v, 2) for v in h])
     alto = await J("()=>{const b=new(dbg().T.Box3)().setFromObject(dbg().crew.verde);return b.max.y}"); ok('mide unos 10 metros', 9.5 < alto < 13, round(alto, 1))
     async def palanca(x, y, ms): await J(f"()=>xrd.controllers.left.updateAxes('thumbstick',{x},{y})"); await W(ms); await J("()=>xrd.controllers.left.updateAxes('thumbstick',0,0)"); await W(250)
     await lugar(0, 12.5); await palanca(0, -1, 3500); h = await J(H); ok('de frente no la atraviesa', 4.95 < h[0] < 5.3, round(h[0], 2)); await J("()=>{xrd.quaternion.set(.33,0,0,.944)}"); await W(1200); await g.screenshot(path=foto('bq2.png')); m = await J("dbg().mira.pit"); ok('baja la mirada para verte', m < -.4, round(m, 2))

@@ -37,7 +37,7 @@ async def prueba(g, c, PORT, VW, VH):
     await J("()=>dbg().parar()"); await g.touchscreen.tap(8, 8); await g.wait_for_timeout(200); ok('tocar el cielo no', await J("dbg().acto.t0==null"))
     f = await J("new Promise(k=>{const i=dbg().R.info.render,a=i.frame,t=performance.now();setTimeout(()=>k((i.frame-a)/(performance.now()-t)*1000),1500)})"); tri = await J("dbg().R.info.render.triangles"); ok('peso razonable', tri < 420000, (tri, f'{f:.0f} cuadros por segundo'))
     await g.click('#stop'); await g.wait_for_timeout(300); ok('Salir vuelve a la portada', not await J("document.getElementById('card').hidden"))
-    await g.click('#lugar'); await g.wait_for_timeout(700); ok('y de ahí se vuelve al cuarto', await J("document.querySelector('h1').textContent") == 'Criaturas 3D')
+    await g.click('#lugar'); await g.wait_for_timeout(700); ok('y de ahí se vuelve al cuarto', await J("document.querySelector('h1').textContent") == '3D Creatures')
     ok('ningún dibujo usa azar con sin(), que en el celular corta el cielo y el suelo', 'fract(sin(' not in leer('3s/criaturas/bosque.js') + leer('3s/criaturas/index.html') + leer('3s/criaturas/criaturas.js'))
     n = f'{VW}x{VH}'; CABE = "(()=>{const r=document.getElementById('card').getBoundingClientRect(),c=document.getElementById('card');return r.top>=0&&r.bottom<=innerHeight&&c.scrollHeight<=c.clientHeight+1})()"
     await g.goto(f'http://localhost:{PORT}/3s/'); await g.wait_for_timeout(1500); ok('en la entrada, el bosque es el primer botón y el único amarillo', await J(PRIMERO)); ok('la tarjeta de entrada cabe', await J(CABE)); await g.screenshot(path=foto(f'e1_{n}.png'))

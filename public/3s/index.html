@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Ventana 3D</title>
+<html lang="en"><head><meta charset="utf-8"><title>3D Window</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -23,15 +23,15 @@ h1{font-size:32px;line-height:1.05;margin:0}p{margin:0}
 #card button{width:100%}#msg{font-size:15px}
 @media (orientation:landscape) and (max-height:520px){#card{gap:8px;padding:12px 16px;bottom:10px}#card h1{font-size:24px}#card p{font-size:15px;line-height:1.3}}
 </style>
-<canvas id="c" aria-label="Cuarto en 3D visto a través de la pantalla"></canvas>
+<canvas id="c" aria-label="3D room seen through the screen"></canvas>
 <section id="card">
-<h1>Ventana 3D</h1>
-<p id="lead">Mueve la cabeza y el cuarto se verá desde otro ángulo. Toca los cubos para agarrarlos y lanzarlos. La imagen de tu cámara se procesa aquí y no se envía a ningún lado.</p>
-<a class="btn go" id="bosque" href="criaturas/?bosque">Entrar al bosque</a>
-<button id="vr" hidden>Jugar con los cubos en VR</button>
-<button id="cam">Cubos: usar la cámara</button>
-<button id="touch">Cubos: mover con el dedo</button>
-<a class="btn" href="criaturas/">Ver criaturas</a>
+<h1>3D Window</h1>
+<p id="lead">Move your head to see the room from another angle. Touch the cubes to grab and throw them. Your camera image is processed here and never sent anywhere.</p>
+<a class="btn go" id="bosque" href="criaturas/?bosque">Enter the forest</a>
+<button id="vr" hidden>Play with the cubes in VR</button>
+<button id="cam">Cubes: use the camera</button>
+<button id="touch">Cubes: use your finger</button>
+<a class="btn" href="criaturas/">See the creatures</a>
 <p id="msg" role="status" hidden></p>
 </section>
 <style>
@@ -41,11 +41,11 @@ h1{font-size:32px;line-height:1.05;margin:0}p{margin:0}
 #see{font-weight:600;min-height:3em}#tech{font-size:14px}#check button:disabled{opacity:.45;cursor:default}
 </style>
 <section id="check" hidden aria-labelledby="ct">
-<h2 id="ct">Prueba de cámara</h2>
-<canvas id="pv" width="480" height="640" aria-label="Vista de tu cámara"></canvas>
+<h2 id="ct">Camera check</h2>
+<canvas id="pv" width="480" height="640" aria-label="Your camera view"></canvas>
 <p id="see" role="status"></p>
-<button class="go" id="enter" disabled>Entrar a la ventana</button>
-<button id="quit">Cancelar</button>
+<button class="go" id="enter" disabled>Enter the window</button>
+<button id="quit">Cancel</button>
 <p id="tech"></p>
 </section>
 <style>
@@ -61,16 +61,16 @@ h1{font-size:32px;line-height:1.05;margin:0}p{margin:0}
 </style>
 <div id="hud" hidden>
 <div role="status"><strong id="hudt"></strong><span id="huds"></span></div>
-<b id="clock"></b><button class="go" id="playb">Jugar</button>
+<b id="clock"></b><button class="go" id="playb">Play</button>
 </div>
 <div id="bar" hidden>
 <div id="stat" role="status"></div>
 <div id="set" hidden>
-<label for="gain"><span>Intensidad: <b id="gainv"></b></span><input id="gain" type="range" min="0.5" max="3" step="0.1"></label>
-<label for="inch"><span>Tamaño real de la pantalla: <b id="inchv"></b></span><input id="inch" type="range" min="4" max="50" step="0.1"></label>
-<label class="ck" for="snd"><input id="snd" type="checkbox">Sonido</label>
+<label for="gain"><span>Strength: <b id="gainv"></b></span><input id="gain" type="range" min="0.5" max="3" step="0.1"></label>
+<label for="inch"><span>Actual screen size: <b id="inchv"></b></span><input id="inch" type="range" min="4" max="50" step="0.1"></label>
+<label class="ck" for="snd"><input id="snd" type="checkbox">Sound</label>
 </div>
-<div id="row"><button id="again" hidden>Revisar cámara</button><button id="tidy">Ordenar</button><button id="center">Centrar</button><button id="tune" aria-expanded="false">Ajustes</button><button id="full">Ampliar</button><button id="stop">Salir</button></div>
+<div id="row"><button id="again" hidden>Check camera</button><button id="tidy">Tidy up</button><button id="center">Center</button><button id="tune" aria-expanded="false">Settings</button><button id="full">Full screen</button><button id="stop">Exit</button></div>
 </div>
 <script src="three.min.js"></script>
 <script>
@@ -166,7 +166,7 @@ function frame(ms){const t=ms/1000,dt=Math.min(.1,t-last);last=t;
 /* ---------- cámara y seguimiento de cara ---------- */
 let seen=0,stream=null,video=null,run=0,fps=0,bias=null,pool=[],good=0,light=0,since=0;
 let lib=null,finder=null,engine=0,tried=0,stamp=0;                  // engine: 0 procesador, 1 GPU
-const ENG=['CPU','GPU'],ENAME=['procesador','GPU'];
+const ENG=['CPU','GPU'],ENAME=['CPU','GPU'];
 const euro=(min,beta)=>{let x,dx=0,t0;const al=(c,dt)=>1/(1+1/(2*Math.PI*c*dt));return(v,t)=>{if(!Number.isFinite(x+dx)||t-t0>.7){x=v;dx=0;t0=t;return v}
  const dt=Math.max(.001,t-t0);t0=t;dx+=((v-x)/dt-dx)*al(1,dt);x+=(v-x)*al(min+beta*Math.abs(dx),dt);return x}};
 const fx=euro(1.1,.09),fy=euro(1.1,.09),fz=euro(.6,.03);
@@ -203,30 +203,30 @@ const say=t=>{$('msg').hidden=!t;$('msg').textContent=t||''};
 let zlast=0;
 function report(){
  const wait=(performance.now()-since)/1000,ok=good>=6;$('enter').disabled=!ok;$('pv').classList.toggle('ok',ok);
- $('see').textContent=ok?`Te veo bien, a unos ${Math.round(zlast)} cm.`
-  :light<8?'La imagen llega negra. Revisa que la cámara no esté tapada.'
-  :light<45?'Hay poca luz. Ponte de frente a una lámpara o ventana.'
-  :wait<4?'Buscando tu cara…'
-  :tried>2?'El detector no encuentra una cara. Si te ves bien en la imagen, mándame una captura de esta pantalla.'
-  :'No encuentro tu cara. Acércate y mira de frente, sin nada que la tape.';
- $('tech').textContent=`${video?.videoWidth||0}×${video?.videoHeight||0} · luz ${light} · ${ENAME[engine]} · ${fps} fps`}
+ $('see').textContent=ok?`I can see you, about ${Math.round(zlast)} cm away.`
+  :light<8?'The image is black. Make sure the camera is not covered.'
+  :light<45?'It is too dark. Face a lamp or a window.'
+  :wait<4?'Looking for your face…'
+  :tried>2?'The detector cannot find a face. If you look fine in the image, take a screenshot of this page.'
+  :'I cannot find your face. Come closer and look straight ahead, with nothing covering it.';
+ $('tech').textContent=`${video?.videoWidth||0}×${video?.videoHeight||0} · light ${light} · ${ENAME[engine]} · ${fps} fps`}
 
 async function startCam(){
- $('cam').disabled=true;say('Pidiendo permiso para la cámara…');const id=++run;let step='cam';
+ $('cam').disabled=true;say('Asking for camera permission…');const id=++run;let step='cam';
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new DOMException('','NotAllowedError');
   const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}});
   if(id!==run){st.getTracks().forEach(t=>t.stop());return}
   stream=st;video=document.createElement('video');video.playsInline=video.muted=true;video.srcObject=st;await video.play();
-  say('');openCheck();$('see').textContent='Cámara lista. Cargando el detector, unos 10 MB la primera vez…';$('tech').textContent='';
+  say('');openCheck();$('see').textContent='Camera ready. Loading the detector, about 10 MB the first time…';$('tech').textContent='';
   const live=()=>{if(id===run&&!finder&&mode==='check'){preview();requestAnimationFrame(live)}};if(!finder)live();
   step='lib';if(!finder)await load(0).catch(e=>{console.warn(e);return load(1)});
   if(id===run){since=performance.now();track(id)}
  }catch(e){console.warn(e);if(id===run){home();
-  say(step==='lib'?'No pude cargar el detector de caras. Revisa tu conexión y vuelve a intentar. Detalle: '+String(e.message||e).slice(0,140)
-   :e.name==='NotAllowedError'?'La cámara no está disponible aquí. Si acabas de dar permiso, toca el botón otra vez. Si sigue igual, revisa el permiso de cámara de esta página en Chrome.'
-   :e.name==='NotFoundError'?'No encontré ninguna cámara. Puedes mover la vista con el dedo.'
-   :'Otra app está usando la cámara. Ciérrala y vuelve a intentar.')}}
+  say(step==='lib'?'Could not load the face detector. Check your connection and try again. Details: '+String(e.message||e).slice(0,140)
+   :e.name==='NotAllowedError'?'The camera is not available here. If you just gave permission, tap the button again. If it still fails, check the camera permission for this page in Chrome.'
+   :e.name==='NotFoundError'?'No camera found. You can move the view with your finger.'
+   :'Another app is using the camera. Close it and try again.')}}
  $('cam').disabled=false}
 async function track(id){let n=0,t0=performance.now(),tl=0,vt=-1,err=0;
  while(id===run){
@@ -236,7 +236,7 @@ async function track(id){let n=0,t0=performance.now(),tl=0,vt=-1,err=0;
   if(r)zlast=r.z;n++;const t=performance.now();
   if(mode==='check'){preview(r);if(t-tl>250){tl=t;light=brightness();report()}
    // si hay luz y no aparece la cara en 6 s, prueba el otro método de cálculo
-   if((err>3||(!good&&light>=45&&t-since>6000))&&tried<4){tried++;err=0;$('see').textContent='Probando otro método de detección…';
+   if((err>3||(!good&&light>=45&&t-since>6000))&&tried<4){tried++;err=0;$('see').textContent='Trying another detection method…';
     const k=1-engine;try{await load(k)}catch(e){console.warn(e);await load(1-k).catch(console.warn)}if(!finder)break}}
   if(t-t0>1000){fps=Math.round(n*1000/(t-t0));n=0;t0=t;if(mode==='cam')status()}
   await new Promise(r=>setTimeout(r))}}
@@ -246,7 +246,7 @@ function home(){stopCam();touchDrop();stopGame();$('hud').hidden=true;mode='demo
 
 /* ---------- controles ---------- */
 function status(){const ok=performance.now()/1000-seen<1.2;
- $('stat').textContent=mode==='cam'?(ok?`Cámara activa · ${Math.round(goal.z)} cm · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Desliza un cubo hacia arriba para lanzarlo. Arrastra el fondo para mirar';
+ $('stat').textContent=mode==='cam'?(ok?`Camera on · ${Math.round(goal.z)} cm · ${fps} fps`:'I lost your face. Get in front of the camera'):'Swipe a cube up to throw it. Drag the background to look around';
  $('again').hidden=mode!=='cam'||ok;if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
 function enter(m){mode=m;$('hud').hidden=false;stopGame();goal.x=goal.y=0;goal.z=restZ;$('card').hidden=true;$('bar').hidden=false;say('');status();show()}
@@ -256,9 +256,9 @@ $('enter').onclick=()=>{bias=null;pool=[];$('check').hidden=true;enter('cam')};
 $('tidy').onclick=()=>{if(world)tidy();show()};
 $('center').onclick=()=>{bias=null;pool=[];if(mode==='touch')goal.x=goal.y=0;show()};
 $('tune').onclick=()=>{$('set').hidden=!$('set').hidden;$('tune').setAttribute('aria-expanded',!$('set').hidden);show()};
-$('full').onclick=()=>{const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?.())?.catch(()=>{$('stat').textContent='Pantalla completa no disponible aquí'})};
+$('full').onclick=()=>{const e=document.documentElement;(document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?.())?.catch(()=>{$('stat').textContent='Full screen is not available here'})};
 if(!document.fullscreenEnabled)$('full').hidden=true;
-const label=()=>{$('gainv').textContent=opt.gain.toFixed(1)+'×';$('inchv').textContent=opt.inch.toFixed(1)+' pulgadas'};
+const label=()=>{$('gainv').textContent=opt.gain.toFixed(1)+'×';$('inchv').textContent=opt.inch.toFixed(1)+' inches'};
 for(const k of['gain','inch']){$(k).value=opt[k];$(k).oninput=e=>{opt[k]=+e.target.value;label();if(k==='inch')size();try{localStorage.ventana=JSON.stringify(opt)}catch{}show()}}label();
 $('playb').onclick=()=>{sound();busy()?stopGame():startGame();if(busy()){$('set').hidden=true;$('bar').classList.add('off')}};
 $('snd').checked=opt.snd!==false;$('snd').onchange=e=>{opt.snd=e.target.checked;try{localStorage.ventana=JSON.stringify(opt)}catch{}show()};
@@ -274,29 +274,29 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size()
 /* ---------- VR: entrar al cuarto ---------- */
 const quest=/OculusBrowser|Quest/i.test(navigator.userAgent);
 let hands=[],board=null,panel=null,btns=[];const ray=new T.Raycaster(),rm=new T.Matrix4();
-if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='El navegador del visor no ofrece VR ahora. Actualízalo y vuelve a abrir esta página.'}return}$('vr').hidden=false;$('cam').className='';
- if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent='Entra al cuarto y mete los cubos por el arco. Despeja un poco el espacio a tu alrededor.'}}).catch(()=>{});
-else if(quest){$('lead').textContent='Este navegador no permite entrar en VR. Actualiza el visor y abre la página en el navegador de Meta.'}
+if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='The headset browser does not offer VR right now. Update it and open this page again.'}return}$('vr').hidden=false;$('cam').className='';
+ if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent='Enter the room and throw the cubes through the hoop. Clear some space around you.'}}).catch(()=>{});
+else if(quest){$('lead').textContent='This browser cannot enter VR. Update the headset and open the page in the Meta browser.'}
 
 function makeBoard(){const c=document.createElement('canvas');c.width=1024;c.height=700;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
  const m=new T.Mesh(new T.PlaneGeometry(1.05,1.05*700/1024),new T.MeshBasicMaterial({map:t}));m.position.set(.72,1.3,-1.1);m.lookAt(0,1.6,0);S.add(m);return{c,t,m,g:c.getContext('2d')}}
 function drawBoard(){const G=game,free=hands.length&&hands.every(h=>!h.src||bare(h)),key=[G.st,G.pts,Math.ceil(G.left),G.best,G.rec,free].join();if(key===board.key)return;board.key=key;
  const{g,t}=board,say=(x,y,px,w=400,c='#0b3440',al='left')=>{g.font=`${w} ${px}px Outfit,sans-serif`;g.fillStyle=c;g.textAlign=al;return m=>g.fillText(m,x,y)};
  g.fillStyle='#fff6e6';g.fillRect(0,0,1024,700);
- if(G.st==='idle'){say(50,110,64,600)('Mete los cubos por el arco');say(50,180,44)(`${ROUND} segundos. Récord: ${G.best}`);
+ if(G.st==='idle'){say(50,110,64,600)('Throw the cubes in the hoop');say(50,180,44)(`${ROUND} seconds. Best: ${G.best}`);
   g.fillStyle='#ffc531';g.fillRect(50,226,924,6);
-  (free?['Junta los dedos sobre un cubo para agarrarlo.','Sepáralos para lanzarlo.','','Para empezar, apunta a «Jugar», a tu izquierda,','y junta los dedos.']
-   :['Agarre: toma un cubo, de cerca o apuntándole.','Suéltalo para lanzarlo. A o X: ordena los cubos.','','Para empezar, apunta a «Jugar», a tu izquierda,','y aprieta el gatillo.']).forEach((l,i)=>say(50,312+i*62,42)(l))}
- else if(G.st==='count'){say(512,470,380,600,'#d9573f','center')(Math.ceil(G.left));say(512,620,56,400,'#0b3440','center')('Prepárate')}
- else if(G.st==='end'){say(512,170,64,400,'#0b3440','center')('Terminó');say(512,440,230,600,'#d9573f','center')(G.pts);say(512,540,56,600,'#0b3440','center')(G.pts===1?'punto':'puntos');say(512,640,48,G.rec?600:400,G.rec?'#1f8f5f':'#0b3440','center')(G.rec?'¡Nuevo récord!':`Récord: ${G.best}`)}
- else{say(270,110,52,400,'#0b3440','center')('Puntos');say(270,430,300,600,'#d9573f','center')(G.pts);say(754,110,52,400,'#0b3440','center')('Tiempo');say(754,400,200,600,G.left<=10?'#d9573f':'#0b3440','center')(Math.ceil(G.left));say(512,630,48,400,'#0b3440','center')(`Récord: ${G.best}`)}
+  (free?['Pinch a cube to grab it.','Open your fingers to throw it.','','To start, point at “Play”, on your left,','and pinch.']
+   :['Grip: grab a cube, up close or by pointing.','Let go to throw it. A or X: tidy the cubes.','','To start, point at “Play”, on your left,','and pull the trigger.']).forEach((l,i)=>say(50,312+i*62,42)(l))}
+ else if(G.st==='count'){say(512,470,380,600,'#d9573f','center')(Math.ceil(G.left));say(512,620,56,400,'#0b3440','center')('Get ready')}
+ else if(G.st==='end'){say(512,170,64,400,'#0b3440','center')('Time is up');say(512,440,230,600,'#d9573f','center')(G.pts);say(512,540,56,600,'#0b3440','center')(G.pts===1?'point':'points');say(512,640,48,G.rec?600:400,G.rec?'#1f8f5f':'#0b3440','center')(G.rec?'New record!':`Best: ${G.best}`)}
+ else{say(270,110,52,400,'#0b3440','center')('Points');say(270,430,300,600,'#d9573f','center')(G.pts);say(754,110,52,400,'#0b3440','center')('Time');say(754,400,200,600,G.left<=10?'#d9573f':'#0b3440','center')(Math.ceil(G.left));say(512,630,48,400,'#0b3440','center')(`Best: ${G.best}`)}
  g.textAlign='left';t.needsUpdate=true}
 
 function makePanel(){const p=new T.Group();p.position.set(-.82,1.2,-.72);p.lookAt(0,1.55,0);S.add(p);
  const mk=(y,act)=>{const c=document.createElement('canvas');c.width=460;c.height=170;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.Mesh(new T.PlaneGeometry(.46,.17),mat('#ffffff',{map:t}));m.position.set(0,y,.021);const bk=new T.Mesh(new T.BoxGeometry(.48,.19,.04),mat('#0b3440'));bk.position.y=y;bk.castShadow=true;p.add(bk,m);
   m.userData.act=act;m.label=(txt,bg,fg)=>{if(m.was===txt)return;m.was=txt;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,460,170);g.fillStyle=fg;g.font='600 82px Outfit,sans-serif';g.textAlign='center';g.fillText(txt,230,114);t.needsUpdate=true};btns.push(m);return m};
- p.go=mk(.12,()=>busy()?stopGame():startGame());p.out=mk(-.12,()=>R.xr.getSession()?.end());p.out.label('Salir','#d9573f','#ffffff');return p}
+ p.go=mk(.12,()=>busy()?stopGame():startGame());p.out=mk(-.12,()=>R.xr.getSession()?.end());p.out.label('Exit','#d9573f','#ffffff');return p}
 
 const bare=h=>!!h.src&&(!!h.src.hand||!h.src.gamepad?.buttons?.[1]);      // mano sin control
 function makeHand(i){const aim=R.xr.getController(i),grip=R.xr.getControllerGrip(i),h={aim,grip,src:null,side:null,over:null};
@@ -403,9 +403,9 @@ function gameTick(dt){const G=game;if(!busy())return;const a=Math.ceil(G.left);G
  if(G.st==='last'&&G.left<-1.5){G.st='end';G.left=0;G.rec=G.pts>G.best;if(G.rec){G.best=G.pts;try{localStorage.ventanaRecord=G.pts}catch{}}(G.rec?[523,659,784,1047]:[523,440,392]).forEach((f,i)=>beep(f,.28,i*.15))}
  hud()}
 function goalIn(c){const G=game,ok=G.st==='run'||G.st==='last'&&c.live;c.live=false;c.done=true;pop(c,ok);[784,1047,1319].forEach((f,i)=>beep(f,.16,i*.07,.22));for(const h of hands)if(VR&&h.last===c)buzz(h,.9,120);if(!VR)navigator.vibrate?.(30);if(ok){G.pts++;hud()}}
-let hudKey='';function hud(){const G=game,s=Math.max(0,Math.ceil(G.left)),key=[G.st,G.pts,s,G.best].join();if(key===hudKey)return;hudKey=key;const pt=n=>n+(n===1?' punto':' puntos');
- const[a,b]={idle:['Mete los cubos por el arco',`${ROUND} segundos · Récord: ${G.best}`],count:['Prepárate','Desliza los cubos hacia arriba'],end:[G.pts?`¡${pt(G.pts)}!`:'Sin puntos esta vez',G.rec?'Nuevo récord':`Récord: ${G.best}`]}[G.st]||[pt(G.pts),`Récord: ${G.best}`];
- $('hudt').textContent=a;$('huds').textContent=b;$('clock').textContent=G.st==='count'?s:busy()?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';$('playb').textContent=busy()?'Terminar':G.st==='end'?'Otra vez':'Jugar'}
+let hudKey='';function hud(){const G=game,s=Math.max(0,Math.ceil(G.left)),key=[G.st,G.pts,s,G.best].join();if(key===hudKey)return;hudKey=key;const pt=n=>n+(n===1?' point':' points');
+ const[a,b]={idle:['Throw the cubes in the hoop',`${ROUND} seconds · Best: ${G.best}`],count:['Get ready','Swipe the cubes up'],end:[G.pts?`${pt(G.pts)}!`:'No points this time',G.rec?'New record':`Best: ${G.best}`]}[G.st]||[pt(G.pts),`Best: ${G.best}`];
+ $('hudt').textContent=a;$('huds').textContent=b;$('clock').textContent=G.st==='count'?s:busy()?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';$('playb').textContent=busy()?'End game':G.st==='end'?'Again':'Play'}
 
 /* «+1» que sube desde el arco */
 let pops=[];function pop(c,ok){if(!pops.length)for(let i=0;i<4;i++){const e=document.createElement('canvas');e.width=e.height=128;const g=e.getContext('2d');g.fillStyle='#d9573f';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.fillStyle='#fff6e6';g.font='600 62px Outfit,sans-serif';g.textAlign='center';g.fillText('+1',62,86);
@@ -424,7 +424,7 @@ const v1b=new T.Vector3(),camInv=new T.Matrix4();
 
 function vrTick(t){playTick(t);
  for(const o of hits)o.material.emissive.set('#000000');for(const o of btns)o.material.emissive.set('#000000');
- panel.go.label(busy()?'Terminar':game.st==='end'?'Otra vez':'Jugar','#ffc531','#0b3440');
+ panel.go.label(busy()?'End game':game.st==='end'?'Again':'Play','#ffc531','#0b3440');
  for(const h of hands){h.over=null;if(!h.src)continue;rm.extractRotation(h.aim.matrixWorld);ray.ray.origin.setFromMatrixPosition(h.aim.matrixWorld);ray.ray.direction.set(0,0,-1).applyMatrix4(rm);
   const q=ray.intersectObjects(hits.concat(btns),false)[0];h.line.scale.z=q?q.distance:3;h.dot.visible=!!q;if(q){h.dot.position.copy(q.point);h.over=q.object;q.object.material.emissive.set('#3a3020')}
   h.line.visible=!h.held;if(h.held)h.dot.visible=false;else if(world)near(h)?.m.material.emissive.set('#3a3020')}
@@ -436,7 +436,7 @@ async function enterVR(){const b=$('vr');b.disabled=true;say('');
   if(!hands.length){hands=[0,1].map(makeHand);board=makeBoard();panel=makePanel()}for(const h of hands)h.aim.visible=h.grip.visible=true;board.m.visible=panel.visible=true;stopGame();sound();
   s.addEventListener('end',()=>{VR=false;for(const h of hands){drop(h);h.dot.visible=h.aim.visible=h.grip.visible=false}board.m.visible=panel.visible=false;setTimeout(()=>{size();home()},50)});
   R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);startPlay().catch(e=>console.warn('física',e))
- }catch(e){console.warn(e);VR=false;size();say('No pude entrar en VR. Detalle: '+String(e.message||e).slice(0,140))}
+ }catch(e){console.warn(e);VR=false;size();say('Could not enter VR. Details: '+String(e.message||e).slice(0,140))}
  b.disabled=false}
 $('vr').onclick=enterVR;
 size();R.setAnimationLoop(frame);

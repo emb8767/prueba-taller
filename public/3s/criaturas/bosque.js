@@ -1,7 +1,7 @@
 /* El bosque del video (3s-dev/video/escena.js) aligerado para correr en vivo en el Quest y el celular.
    Uso: const b=Bosque.crear(escena); b.alt(x,z): altura del suelo; b.tick(t,dt,alto): mueve hojas, polen y pájaros; b.brillo(criatura): luz dorada en el contorno.
    1 unidad = 1 metro. La criatura mide unos 10 m y va en el centro. Entre CLARO y BORDE no hay árboles grandes, para rodearla sin que tapen. */
-const Bosque=(()=>{const T=THREE,ESC=9,CLARO=5,BORDE=18.8,RAD=Math.PI/180;
+const Bosque=(()=>{const T=THREE,ESC=9,CLARO=5,BORDE=18.8,CAMINO=9,SITIOS=[0,1,2].map(i=>i*Math.PI*2/3),RAD=Math.PI/180;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -85,7 +85,8 @@ function crear(S){
   m.onBeforeCompile=s=>{s.vertexShader='varying vec2 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position.xz;');
    s.uniforms.tz={value:tz};s.fragmentShader='varying vec2 vP;uniform highp sampler2D tz;\nfloat hh(ivec2 p){return texelFetch(tz,p&63,0).r;}float nn(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+ivec2(1,0)),f.x),mix(hh(i+ivec2(0,1)),hh(i+ivec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   {float r=length(vP),n1=nn(vP*1.7),w=clamp(fwidth(vP.x)+fwidth(vP.y),0.,1.);diffuseColor.rgb*=mix(1.,.86+.28*smoothstep(.40,.60,n1),1.-w);
-   float claro=1.-smoothstep(4.5,8.5,r+2.*(n1-.5));diffuseColor.rgb=mix(diffuseColor.rgb,mix(${glc('#a9a35a')},${glc('#c9b975')},smoothstep(.35,.65,n1)),claro*.62);float e=r/3.;diffuseColor.rgb*=1.-.42*exp(-e*e*e*e*.9);}`)};
+   float claro=1.-smoothstep(4.5,8.5,r+2.*(n1-.5));diffuseColor.rgb=mix(diffuseColor.rgb,mix(${glc('#a9a35a')},${glc('#c9b975')},smoothstep(.35,.65,n1)),claro*.62);
+   float cam=1.-smoothstep(.75,1.25,abs(r-${CAMINO.toFixed(1)}+.5*(n1-.5))+.5*(nn(vP*.9+9.)-.5));diffuseColor.rgb=mix(diffuseColor.rgb,mix(${glc('#b08f5c')},${glc('#d8bd86')},smoothstep(.3,.7,n1)),cam*.85);float e=r/3.;diffuseColor.rgb*=1.-.42*exp(-e*e*e*e*.9);}`)};
   const o=new T.Mesh(g,m);o.receiveShadow=true;S.add(o)}
  // siluetas lejanas
  {const P=[],K=[],I=[],b=new T.Color(),n=720;for(const[r,base,amp,c1,sd,ar]of[[72,7.5,2.6,'#3f7f68',3,1],[96,12.5,5,'#4f9384',11,1],[130,21,10,'#6fae9f',23,.7]]){const a0=col(c1),v0=P.length/3;
@@ -93,20 +94,22 @@ function crear(S){
    P.push(Math.sin(a)*r,-3,Math.cos(a)*r,Math.sin(a)*r,y,Math.cos(a)*r);b.copy(a0).multiplyScalar(.95);K.push(b.r,b.g,b.b,a0.r,a0.g,a0.b);if(j<n){const p=v0+j*2;I.push(p,p+2,p+1,p+1,p+2,p+3)}}}
   S.add(new T.Mesh(geo(P,null,K,I),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))}
  // siembra
+ // tres sitios fijos alrededor de la criatura, unidos por un camino en círculo que se deja libre
+ const enCamino=(r,m=0)=>Math.abs(r-CAMINO)<1.55+m;
  const arboles=[],matas=[];function siembra(L,g,m,out,cast=false){if(!L.length)return;const I=new T.InstancedMesh(g,m,L.length),O=out&&new T.InstancedMesh(g,out,L.length);
   L.forEach((t,i)=>{const e=M4(t.x,alt(t.x,t.z)-(t.h||0),t.z,0,t.ry,0,t.s);I.setMatrixAt(i,e);if(O)O.setMatrixAt(i,e);if(t.c)I.setColorAt(i,t.c)});I.castShadow=cast;I.receiveShadow=true;for(const o of[I,O])if(o){o.frustumCulled=false;S.add(o)}}
  const pal=['#5fae6e','#7fc262','#a9cf5a','#4f9d7c','#6fb35a','#c9cf55','#3f9080','#8fc970','#e6c255'].map(col);
  {const r=rng(20261),tipos=[[1,4,.27],[3,3,.3],[4,'redondo',.38],[5,'ancho',.4],[6,'alto',.19]],hacer=(t,lejos)=>typeof t[1]==='number'?pino(t[0],lejos?3:t[1],t[2],lejos?7:10):copa(t[0],t[1],lejos?6:8,lejos?4:6),A=tipos.map(()=>[]),F=tipos.map(()=>[]);
   const pon=(x,z,k,s)=>{arboles.push({x,z,r:tipos[k][2]*s});A[k].push({x,z,s,ry:r()*6.28,h:.05,c:pal[Math.floor(r()*pal.length)].clone().lerp(col('#ffffff'),r()*.12)})};
-  for(const[x,z,k,s]of[[6.6,3.6,0,1.5],[7.4,1.4,2,1.25],[-7.2,3.2,1,1.6],[-8.3,.9,3,1.2],[7.2,-4.2,3,1.6],[2.6,-8.4,0,1.45],[-2.2,-8.8,2,1.35],[8.6,-1.9,4,1.5],[-8.2,-4.6,0,1.7],[-11.5,8,1,1.9],[12.5,7,0,2],[-13.5,-7,3,1.8],[10.5,-11,2,1.9]])pon(x,z,k,s);   // arbolitos: dan la escala
+  for(const[x,z,k,s]of[[11.6,5.2,0,1.5],[13.2,1.2,2,1.25],[-12.3,2.2,1,1.6],[11.4,-5.6,3,1.6],[3.6,-12.6,0,1.45],[-3.4,-13,2,1.35],[-10.8,-6.6,0,1.7],[-11.5,8,1,1.9],[12.5,7,0,2],[-13.5,-7,3,1.8],[10.5,-11,2,1.9]])pon(x,z,k,s);   // arbolitos: dan la escala
   for(let g=0;arboles.length<95&&g<6000;g++){const a=r()*6.283,rr=arboles.length<50?22+r()*7:27+r()*13,x=Math.sin(a)*rr,z=Math.cos(a)*rr,k=Math.floor(r()*5),s=(rr<27?4+r()*2.4:5.6+r()*3.6)*(k===4?1.15:1),rad=tipos[k][2]*s;if(rr-rad<BORDE+1.2||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<(t.r+rad)*.85))continue;pon(x,z,k,s)}
   for(let i=0;i<170;i++){const a=r()*6.283,rr=44+r()*22;F[Math.floor(r()*5)].push({x:Math.sin(a)*rr,z:Math.cos(a)*rr,s:6.5+r()*4.5,ry:r()*6.28,h:.3,c:pal[Math.floor(r()*pal.length)]})}
   tipos.forEach((t,i)=>{siembra(A[i],hacer(t),toon(.012),linea(.012,.0085),true);siembra(F[i],hacer(t,true),toon(0))})}
- {const r=rng(77),V=['#7fc262','#a9cf5a','#5fae6e','#4f9d7c','#c9cf55'],gen=(n,r0,r1,smin,smax,rad,cs,den=0,h=0)=>{const L=[];for(let g=0;L.length<n&&g<n*40;g++){const a=r()*6.283,rr=r0+(r1-r0)*Math.pow(r(),.7),x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=smin+(smax-smin)*r();if(den&&vn(x*.35+den,z*.35)<.48||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<t.r*.5+rad*s*.6))continue;if(rad>.4)matas.push({x,z,r:rad*s});L.push({x,z,s,ry:r()*6.28,h:h*s,c:cs?col(cs[Math.floor(r()*cs.length)]):null})}return L};
+ {const r=rng(77),V=['#7fc262','#a9cf5a','#5fae6e','#4f9d7c','#c9cf55'],gen=(n,r0,r1,smin,smax,rad,cs,den=0,h=0)=>{const L=[];for(let g=0;L.length<n&&g<n*40;g++){const a=r()*6.283,rr=r0+(r1-r0)*Math.pow(r(),.7),x=Math.sin(a)*rr,z=Math.cos(a)*rr,s=smin+(smax-smin)*r();if(enCamino(rr,rad*s*.5)||den&&vn(x*.35+den,z*.35)<.48||arboles.some(t=>Math.hypot(t.x-x,t.z-z)<t.r*.5+rad*s*.6))continue;if(rad>.4)matas.push({x,z,r:rad*s});L.push({x,z,s,ry:r()*6.28,h:h*s,c:cs?col(cs[Math.floor(r()*cs.length)]):null})}return L};
   siembra(gen(52,20,42,.7,1.5,.9,V),arbusto(1),toon(.004),linea(.004,.016));siembra(gen(16,8,18,.35,.6,.9,V),arbusto(2),toon(.004),linea(.004,.02));siembra(gen(90,7.5,32,.6,1.1,1,['#9fd06a','#6fbf6a','#c4d85f']),helecho(3),toon(.02,{side:T.DoubleSide}));
   siembra(gen(34,8,36,.25,1.1,1),roca(1),toon(0),linea(0,.02));siembra(gen(45,6,28,.3,.75,.46,null,3),hongo('#f0603f'),toon(0),linea(0,.03));siembra(gen(35,6,28,.25,.6,.46,null,15),hongo('#f2a33a'),toon(0),linea(0,.03));
   siembra([...gen(100,5.5,28,.4,.65,.2,['#fff4dd'],22),...gen(85,5.5,28,.4,.65,.2,['#ff9d86'],41),...gen(70,5.5,28,.4,.7,.2,['#b9a2ee'],60)],flor(),toon(.05));
-  const P=[],c=new T.Color(),bl=col('#fff3a0');for(let g=0;P.length<1700&&g<30000;g++){const a=r()*6.283,rr=4.4+28*Math.pow(r(),.75),x=Math.sin(a)*rr,z=Math.cos(a)*rr;if(rr<8&&r()>ss(4,9,rr)*.8||vn(x*.42+2,z*.42+5)<.3)continue;P.push({x,z,s:.26+.36*r(),ry:r()*6.28,c:suelo(x,z,c).clone().multiplyScalar(1.55).lerp(bl,.12*r())})}
+  const P=[],c=new T.Color(),bl=col('#fff3a0');for(let g=0;P.length<1700&&g<30000;g++){const a=r()*6.283,rr=4.4+28*Math.pow(r(),.75),x=Math.sin(a)*rr,z=Math.cos(a)*rr;if(enCamino(rr,-.35)||rr<8&&r()>ss(4,9,rr)*.8||vn(x*.42+2,z*.42+5)<.3)continue;P.push({x,z,s:.26+.36*r(),ry:r()*6.28,c:suelo(x,z,c).clone().multiplyScalar(1.55).lerp(bl,.12*r())})}
   siembra(P,mata(5),toon(.12,{side:T.DoubleSide}))}
  // haces de luz
  {const r=rng(5),P=[],A=[],I=[];for(let i=0;i<11;i++){const a=r()*6.283,rr=20+r()*17,w=.7+1.5*r(),k=.5+.5*r();for(let j=0;j<4;j++){P.push(Math.sin(a)*rr,0,Math.cos(a)*rr);A.push(j%2*2-1,j>1?1:0,w,k)}const b=i*4;I.push(b,b+1,b+2,b+1,b+3,b+2)}
@@ -127,11 +130,16 @@ function crear(S){
  // contorno dorado del lado del sol, como en el video
  const brillo=c=>c.traverse(o=>{if(!o.isMesh||!o.material.isMeshToonMaterial)return;const f=o.material.onBeforeCompile;o.material.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 nn=normalize(vNormal);float fr=1.-abs(dot(nn,normalize(vViewPosition)));vec3 l=normalize(mat3(viewMatrix)*${SUNV}),up=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));
  float bl=smoothstep(-.15,.7,dot(nn,l))*smoothstep(.2,-.6,l.z),b2=smoothstep(.0,.8,dot(nn,up))*.35;outgoingLight+=${glc('#ffdf95')}*(diffuseColor.rgb*.75+.25)*(smoothstep(.45,.85,fr)*bl*1.7+smoothstep(.55,.9,fr)*b2);}\n#include <opaque_fragment>`)}});
- // metros libres alrededor de un punto, contando árboles, arbustos, piedras y hongos
- const hueco=(x,z)=>{let m=9;for(const L of[chicos,matas])for(const t of L)m=Math.min(m,Math.hypot(t.x-x,t.z-z)-t.r);return m};
  // piezas para el juego de las bellotas
  const conBorde=(g,l)=>{const o=new T.Group(),m=new T.Mesh(g,new T.MeshToonMaterial({vertexColors:true,gradientMap:tonos}));m.castShadow=true;o.add(m,new T.Mesh(g,linea(0,l)));return o};let gb;
  const bellota=r=>{gb??=une([{g:torno([[.001,-1.15],[.12,-1],[.5,-.72],[.72,-.25],[.74,.12],[0,.2]],14),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.08],[.86,.34],[.55,.62],[.12,.74],[.1,1.02],[0,1.04]],14),a:'#5f2f26',b:'#9a583c'}].map(l=>({...l,m:M4(0,0,0,0,0,0,r)})));return conBorde(gb,r*.07)};
- const tronco=()=>{const L=[{g:new T.CylinderGeometry(.33,.42,.8,14).translate(0,.4,0),a:'#5b3a2c',b:'#9a6a45'},{g:new T.CylinderGeometry(.29,.29,.02,14).translate(0,.81,0),a:'#e8c993'}],s=.105;for(const[x,z,y]of[[-.13,.06,0],[.11,.1,0],[.0,-.12,0],[.2,-.08,0],[-.2,-.1,0],[0,.02,.13]])for(const l of[{g:torno([[.001,-1.1],[.5,-.7],[.72,-.2],[.72,.1],[0,.2]],8),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.1],[.6,.6],[0,.75]],8),a:'#5f2f26',b:'#9a583c'}])L.push({...l,m:M4(x,.9+y,z,-1.2+x*3,x*9,z*4,s)});return conBorde(une(L),.012)};
- return{alt,tick,libre,brillo,sun,arboles,hueco,bellota,tronco}}
-return{crear,ESC,CLARO,BORDE}})();
+ // la dorada usa la misma forma con otros colores
+ const dorar=(o,si,r)=>{gd??=une([{g:torno([[.001,-1.15],[.12,-1],[.5,-.72],[.72,-.25],[.74,.12],[0,.2]],14),a:'#fff0a0',b:'#ffc21a'},{g:torno([[.6,.0],[.88,.08],[.86,.34],[.55,.62],[.12,.74],[.1,1.02],[0,1.04]],14),a:'#d98a00',b:'#ffb300'}].map(l=>({...l,m:M4(0,0,0,0,0,0,r)})));for(const m of o.children)m.geometry=si?gd:gb;o.children[0].material.emissive.set(si?'#9a5a00':'#000000')};let gd;
+ // canasta de mimbre llena de bellotas, sobre un tocón
+ const canasta=()=>{const L=[{g:new T.CylinderGeometry(.40,.50,.5,14).translate(0,.25,0),a:'#5b3a2c',b:'#9a6a45'},{g:new T.CylinderGeometry(.36,.36,.02,14).translate(0,.51,0),a:'#e8c993'}],s=.125;
+  for(let i=0;i<4;i++)L.push({g:new T.TorusGeometry(.33+.035*i,.05,6,18).rotateX(Math.PI/2).translate(0,.57+.085*i,0),a:i%2?'#b9833f':'#d9a95c'});L.push({g:new T.CylinderGeometry(.42,.32,.32,16).translate(0,.69,0),a:'#a87434'},{g:new T.TorusGeometry(.45,.055,7,20).rotateX(Math.PI/2).translate(0,.88,0),a:'#e6bd72'},{g:new T.TorusGeometry(.43,.035,6,16,Math.PI).translate(0,.88,0),a:'#c8934a'});
+  for(const[x,z,y]of[[-.2,.12,0],[.18,.15,0],[0,-.2,0],[.26,-.1,0],[-.26,-.12,0],[0,.02,.12],[.02,.27,0]])for(const l of[{g:torno([[.001,-1.1],[.5,-.7],[.72,-.2],[.72,.1],[0,.2]],8),a:'#edb163',b:'#cf8a3d'},{g:torno([[.6,.0],[.88,.1],[.6,.6],[0,.75]],8),a:'#5f2f26',b:'#9a583c'}])L.push({...l,m:M4(x,.95+y,z,-1.2+x*3,x*9,z*4,s)});return conBorde(une(L),.013)};
+ // lugar de cada sitio: dónde te paras (p), la canasta a tu derecha (c) y el letrero a tu izquierda (l)
+ const sitios=SITIOS.map(a=>{const s=Math.sin(a),k=Math.cos(a),en=(f,d)=>({x:s*(CAMINO-f)+k*d,z:k*(CAMINO-f)-s*d});return{a,p:en(0,0),c:en(.75,1.1),l:en(1.5,-1.5)}});for(const q of sitios)chicos.push({...q.c,r:.35},{...q.l,r:.25});
+ return{alt,tick,libre,brillo,sun,arboles,bellota,dorar,canasta,sitios}}
+return{crear,ESC,CLARO,BORDE,CAMINO,SITIOS}})();
