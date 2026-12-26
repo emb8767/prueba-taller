@@ -54,8 +54,8 @@ function crear({S,bosque,suena,aviso}){
  function come(k){quita(k);J.comidas++;J.seguidas++;J.mastica=1;J.dicho='';tm=0;migas.visible=true;for(const m of M){m.p.copy(boca);m.v.set((Math.random()-.5)*3,Math.random()*2.2,(Math.random()-.5)*3).addScaledVector(a.copy(boca).setY(0).normalize(),1.2)}suena('come',J.seguidas);fase('cerrada',NIVEL[J.nivel].cerrada+.6);J.tr=Math.max(J.tr,ESPERA-1.6);
   const n=J.nivel<3&&J.comidas>=NIVEL[J.nivel+1].desde;if(n){J.nivel++;J.rumbo=null;suena('nivel')}
   if(J.comidas>=META){J.fin=true;J.arriba=0;if(J.lista)quita(J.lista);suena('nivel');cuenta();J.gana?.(J.tabla);return}cuenta();if(n||J.seguidas%3===0&&J.comidas-J.ultima>1){J.ultima=J.comidas;J.fiesta?.()}}
- // la verde la atrapa: se pierde la bellota, un punto y la racha; el nivel no baja
- function atrapa(k){k.st='presa';k.t=0;k.guia=false;k.fallo=true;J.presa=null;J.guarda=1.5;J.arriba=0;J.seguidas=0;J.comidas=Math.max(0,J.comidas-1);J.dicho='atrapada';suena('atrapa');fase('cerrada',2.1);cuenta()}
+ // la verde la atrapa: se pierde la bellota y la racha, sin quitar puntos
+ function atrapa(k){k.st='presa';k.t=0;k.guia=false;k.fallo=true;J.presa=null;J.guarda=1.5;J.arriba=0;J.seguidas=0;J.dicho='atrapada';suena('atrapa');fase('cerrada',2.1);cuenta()}
  // con la boca cerrada rebota en la cara, y ella dice que no
  function cerrada(k){falla(k);k.guia=false;J.niega=1;a.copy(frente).setY(0).normalize();k.v.addScaledVector(a,-1.4*Math.min(0,k.v.dot(a))).multiplyScalar(.6);k.v.y=Math.max(k.v.y,1);suena('no')}
  const falla=k=>{if(!k.fallo){k.fallo=true;J.seguidas=0}};

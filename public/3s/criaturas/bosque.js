@@ -68,9 +68,11 @@ const roca=sd=>une([{g:bolita(1,12,8,.09,sd),m:M4(0,.32,0,0,sd,0,1,.68,.85),a:'#
 function crear(S){
  {const d=new Uint8Array([108,114,142,194,236,255,255,255]);tonos=new T.DataTexture(d,8,1,T.RedFormat);tonos.minFilter=tonos.magFilter=T.LinearFilter;tonos.needsUpdate=true}
  niebla();S.background=null;S.fog=new T.Fog('#ffffff',20,.0150);
- {const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=vec4(p.xy,p.w*.99999,p.w);}',
-  fragmentShader:'varying vec3 d;'+CIELO+`
- float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ // el azar de las nubes y del suelo va en una tabla: calculado con sin() cada gráfica lo redondea distinto, y en el celular salían cortes rectos
+ const az=new Uint8Array(4096),ra=rng(21);for(let i=0;i<4096;i++)az[i]=ra()*256;const tz=new T.DataTexture(az,64,64,T.RedFormat);tz.needsUpdate=true;
+ {const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{tz:{value:tz}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=vec4(p.xy,p.w*.99999,p.w);}',
+  fragmentShader:'varying vec3 d;uniform highp sampler2D tz;'+CIELO+`
+ float h(ivec2 p){return texelFetch(tz,p&63,0).r;}float n(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+ivec2(1,0)),f.x),mix(h(i+ivec2(0,1)),h(i+ivec2(1,1)),f.x),f.y);}
  void main(){vec3 v=normalize(d);vec3 c=cielo(v);if(v.y>.06){vec2 p=v.xz/(v.y+.22)*2.6;float k=n(p)*.6+n(p*2.3+7.)*.4;k=smoothstep(.50,.66,k)*smoothstep(.06,.25,v.y)*(1.-.8*smoothstep(.45,.85,v.y));c=mix(c,mix(${glc('#ffeec6')},${glc('#fff8e6')},k),k*.62);}
   c+=${glc('#fff0b8')}*smoothstep(.9975,.9990,dot(v,SOL))*1.6;gl_FragColor=vec4(min(c,1.),1.);\n#include <colorspace_fragment>\n}`});
   const o=new T.Mesh(new T.SphereGeometry(1,32,16),m);o.frustumCulled=false;o.renderOrder=3;S.add(o)}
@@ -81,7 +83,7 @@ function crear(S){
  {const nr=72,na=120,P=[],K=[],I=[],c=new T.Color();for(let i=0;i<=nr;i++){const r=150*(i/nr)**1.9;for(let j=0;j<na;j++){const a=j/na*Math.PI*2,x=Math.sin(a)*r,z=Math.cos(a)*r;P.push(x,alt(x,z),z);K.push(...suelo(x,z,c).toArray());if(i<nr){const p=i*na+j,s=i*na+(j+1)%na;I.push(p,p+na,s,s,p+na,s+na)}}}
   const g=geo(P,null,K,I);g.computeVertexNormals();const m=new T.MeshToonMaterial({vertexColors:true,gradientMap:tonos});m.customProgramCacheKey=()=>'suelo';
   m.onBeforeCompile=s=>{s.vertexShader='varying vec2 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position.xz;');
-   s.fragmentShader='varying vec2 vP;\nfloat hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.uniforms.tz={value:tz};s.fragmentShader='varying vec2 vP;uniform highp sampler2D tz;\nfloat hh(ivec2 p){return texelFetch(tz,p&63,0).r;}float nn(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+ivec2(1,0)),f.x),mix(hh(i+ivec2(0,1)),hh(i+ivec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   {float r=length(vP),n1=nn(vP*1.7),w=clamp(fwidth(vP.x)+fwidth(vP.y),0.,1.);diffuseColor.rgb*=mix(1.,.86+.28*smoothstep(.40,.60,n1),1.-w);
    float claro=1.-smoothstep(4.5,8.5,r+2.*(n1-.5));diffuseColor.rgb=mix(diffuseColor.rgb,mix(${glc('#a9a35a')},${glc('#c9b975')},smoothstep(.35,.65,n1)),claro*.62);float e=r/3.;diffuseColor.rgb*=1.-.42*exp(-e*e*e*e*.9);}`)};
   const o=new T.Mesh(g,m);o.receiveShadow=true;S.add(o)}

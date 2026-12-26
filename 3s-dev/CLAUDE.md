@@ -11,7 +11,7 @@ Notas para Claude Code. Estado al 25 de diciembre de 2026.
 
 El usuario **aprobó todas las demos** (cubos, criaturas con saludo y mirada, bosque, sonidos graves) y pidió seguir con el juego «Dale de comer a la gigante».
 
-**Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (resta 1 punto y corta la racha, sin bajar de nivel). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
+**Dos tablas de 15 puntos** (plan aprobado): tabla 1 con la rosada; tabla 2 con la verde, igual pero además atrapa la bellota con la mano (se pierde esa bellota y la racha; **no quita puntos**: el usuario probó quitarlos y era muy agresivo). Niveles por puntos: 1 (0 a 4) abre y cierra la boca; 2 (5 a 9) se mueve; 3 (10 a 14) se voltea y hay que rodearla. En el bosque no hay «Cambiar» ni «Actuar»; en la página del cuarto sí queda «Cambiar».
 
 **Hecho y probado en el simulador:** las dos tablas, la mano, la música y los controles cómodos del Quest. Falta que el usuario pruebe: dificultad, si se entiende la mano, y si rodearla marea. **Después, si lo pide:** brincos, engaños, bellota dorada y ronda de 60 s.
 
@@ -94,6 +94,10 @@ Un solo archivo con todo. Three.js 0.160 (`three.min.js`), física `cannon-es.js
 - Entre `CLARO` (5 m) y `BORDE` (18.8 m) solo hay arbolitos bajos, para rodearla sin que nada la tape. `libre()` detiene al jugador y `alt()` da la altura del suelo.
 - En pantalla usa su propia cámara (`enBosque`), baja y dentro del claro; no la ventana del cuarto.
 - En VR la sombra se rehace un cuadro sí y otro no.
+
+- **Nada de `fract(sin(...))` en los shaders:** cada gráfica lo redondea distinto. En el celular del usuario salía una línea vertical en el cielo que esta PC no mostraba. El azar de las nubes y del suelo va en una tabla (`tz`).
+
+- **El bosque va primero** en las tarjetas de entrada (`/3s/` y `/3s/criaturas/`): primer botón y único amarillo. Pedido del usuario.
 
 ### Bellotas (`criaturas/bellotas.js`)
 - Modo dentro del bosque; `jugar(1|2)` empieza una tabla y `jugar(0)` termina.

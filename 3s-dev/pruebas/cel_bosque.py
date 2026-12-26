@@ -1,6 +1,8 @@
 """Bosque de la criatura gigante en el celular: se ve completa, rodearla, tocarla, cámara dentro del claro."""
 from comun import correr, foto, leer
 
+PRIMERO = "(()=>{const L=[...document.querySelectorAll('#card button,#card a')].filter(b=>!b.hidden);return L[0].getAttribute('href')?.endsWith('?bosque')&&L.filter(b=>b.classList.contains('go')).length===1})()"
+
 async def prueba(g, c, PORT, VW, VH):
     await c.add_init_script("localStorage.ventana||=JSON.stringify({tabla2:true})")
     html = leer('3s/criaturas/index.html').replace("$('vr').onclick=enterVR;", "$('vr').onclick=enterVR;window.dbg=()=>({swap,crew,R,S,C,orb,acto,sonando,bosque,parar,now,mira,sobre,T:THREE,LENTO,mode});", 1)
@@ -8,6 +10,7 @@ async def prueba(g, c, PORT, VW, VH):
     J = g.evaluate; res = []; n = f'{VW}x{VH}'
     def ok(t, v, x=''): res.append(bool(v)); print('OK ' if v else 'FALLA', t, x)
     await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_timeout(700)
+    ok('en el cuarto, entrar al bosque es el primer botón y el único amarillo', await J(PRIMERO))
     ok('desde el cuarto hay un enlace al bosque', await J("document.getElementById('lugar').getAttribute('href')") == '?bosque')
     await g.click('#lugar'); await g.wait_for_function("window.dbg&&!!dbg().crew.rosada", timeout=20000); await g.wait_for_timeout(900); await g.screenshot(path=foto(f'b0_{n}.png'))
     ok('la portada cabe en la pantalla', await J("(()=>{const r=document.getElementById('card').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"))
@@ -35,6 +38,11 @@ async def prueba(g, c, PORT, VW, VH):
     f = await J("new Promise(k=>{const i=dbg().R.info.render,a=i.frame,t=performance.now();setTimeout(()=>k((i.frame-a)/(performance.now()-t)*1000),1500)})"); tri = await J("dbg().R.info.render.triangles"); ok('peso razonable', tri < 420000, (tri, f'{f:.0f} cuadros por segundo'))
     await g.click('#stop'); await g.wait_for_timeout(300); ok('Salir vuelve a la portada', not await J("document.getElementById('card').hidden"))
     await g.click('#lugar'); await g.wait_for_timeout(700); ok('y de ahí se vuelve al cuarto', await J("document.querySelector('h1').textContent") == 'Criaturas 3D')
+    ok('ningún dibujo usa azar con sin(), que en el celular corta el cielo y el suelo', 'fract(sin(' not in leer('3s/criaturas/bosque.js') + leer('3s/criaturas/index.html') + leer('3s/criaturas/criaturas.js'))
+    n = f'{VW}x{VH}'; CABE = "(()=>{const r=document.getElementById('card').getBoundingClientRect(),c=document.getElementById('card');return r.top>=0&&r.bottom<=innerHeight&&c.scrollHeight<=c.clientHeight+1})()"
+    await g.goto(f'http://localhost:{PORT}/3s/'); await g.wait_for_timeout(1500); ok('en la entrada, el bosque es el primer botón y el único amarillo', await J(PRIMERO)); ok('la tarjeta de entrada cabe', await J(CABE)); await g.screenshot(path=foto(f'e1_{n}.png'))
+    await g.goto(f'http://localhost:{PORT}/3s/criaturas/'); await g.wait_for_timeout(1500); ok('la del cuarto cabe', await J(CABE)); await g.screenshot(path=foto(f'e2_{n}.png'))
+    await g.goto(f'http://localhost:{PORT}/3s/'); await g.click('#bosque'); await g.wait_for_timeout(2500); ok('el botón lleva al bosque', g.url.endswith('/3s/criaturas/?bosque') and await J("document.getElementById('touch').className") == 'go'); ok('la del bosque cabe', await J(CABE)); await g.screenshot(path=foto(f'e3_{n}.png'))
     print('TOTAL', sum(res), 'de', len(res)); return all(res)
 
 if __name__ == '__main__': correr(prueba, 'cel')

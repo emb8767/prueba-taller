@@ -11,7 +11,7 @@ body{background:#d9573f;color:var(--ink);font:16px/1.45 "Outfit",system-ui,sans-
 #card,#check,#bar{z-index:2}
 button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
-button.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go,.btn.go{background:var(--hot)}button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #card{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;padding:16px;border-radius:18px;background:var(--paper);display:grid;gap:10px}
@@ -35,10 +35,10 @@ h1{font-size:30px;line-height:1.05;margin:0}p{margin:0}#card button{width:100%}#
 <section id="card">
 <h1>Criaturas 3D</h1>
 <p id="lead">Dale la vuelta a la criatura y mírala desde todos lados. La imagen de tu cámara no se envía a ningún lado.</p>
-<button class="go" id="vr" hidden>Entrar en VR</button>
-<button class="go" id="touch">Ver con el dedo</button>
+<a class="btn go" id="lugar" href="?bosque">Entrar al bosque</a>
+<button id="vr" hidden>Entrar en VR</button>
+<button id="touch">Ver con el dedo</button>
 <button id="cam">Usar la cámara</button>
-<a class="btn" id="lugar" href="?bosque">Ir al bosque de la criatura gigante</a>
 <a class="btn" href="../">Ir al juego de los cubos</a>
 <p id="msg" role="status">Cargando las criaturas…</p>
 </section>
@@ -73,7 +73,7 @@ const keepOpt=()=>{try{localStorage.ventana=JSON.stringify(opt)}catch{}};
 const restZ=phone?32:60;                              // distancia supuesta del ojo a la pantalla, en cm
 // dos lugares con los mismos controles: el cuarto y, con ?bosque, el claro del bosque, donde la criatura es K veces más grande y va más despacio (LENTO)
 const BOSQUE=new URLSearchParams(location.search).has('bosque'),K=BOSQUE?Bosque.ESC:1,LENTO=BOSQUE?.72:1;
-if(BOSQUE){document.title='El bosque de la criatura gigante';document.querySelector('h1').textContent='Criatura gigante';$('lead').textContent='Rodea a la criatura gigante en su bosque y tócala para que te salude. La imagen de tu cámara no se envía a ningún lado.';$('lugar').href='./';$('lugar').textContent='Volver al cuarto';$('enter').textContent='Entrar al bosque'}
+if(BOSQUE){document.title='El bosque de la criatura gigante';document.querySelector('h1').textContent='Criatura gigante';$('lead').textContent='Lánzale bellotas a la criatura gigante cuando abra la boca. Arrastra para rodearla. La imagen de tu cámara no se envía a ningún lado.';$('lugar').href='./';$('lugar').className='btn';$('cam').after($('lugar'));$('vr').className=$('touch').className='go';$('touch').textContent='Entrar al bosque';$('lugar').textContent='Volver al cuarto';$('enter').textContent='Entrar al bosque'}
 let mode='demo',VR=false,W=7,H=14;                     // demo | touch | check | cam · W,H: pantalla en cm
 const eye={x:0,y:0,z:restZ},goal={x:0,y:0,z:restZ};
 
@@ -283,7 +283,7 @@ function home(){stopCam();jugar(0);parar();mode='demo';goal.z=restZ;$('bar').hid
 
 /* ---------- controles ---------- */
 function status(){const ok=performance.now()/1000-seen<1.2;
- $('stat').textContent=performance.now()<cerrado?'Primero pasa la Tabla 1: 15 puntos con la rosada':juego?.on&&(mode==='touch'||ok)?(juego.fin?(juego.tabla===1?'¡Pasaste la Tabla 1! Ahí viene la verde':'¡Ganaste! Pasaste las dos tablas'):juego.dicho?`¡La atrapó! Pierdes 1 punto: ${juego.comidas} de ${juego.META}. Espera a que baje la mano`:juego.comidas?`Tabla ${juego.tabla} · Nivel ${juego.nivel} · ${juego.comidas} de ${juego.META}. ${juego.tabla===2&&juego.nivel===1?'Si levanta la mano, espera':['','Lánzala cuando abra la boca','Fíjate hacia dónde mueve la boca','Arrastra y ponte frente a su boca'][juego.nivel]}`:juego.tabla===2?'Tabla 2: si levanta la mano, espera a que la baje':'Desliza la bellota hacia su boca cuando la abra'):mode==='cam'?(ok?`Mueve la cabeza o arrastra. Tócala para saludarla · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Tócala para saludarla. Arrastra para rodearla, pellizca para acercarte';
+ $('stat').textContent=performance.now()<cerrado?'Primero pasa la Tabla 1: 15 puntos con la rosada':juego?.on&&(mode==='touch'||ok)?(juego.fin?(juego.tabla===1?'¡Pasaste la Tabla 1! Ahí viene la verde':'¡Ganaste! Pasaste las dos tablas'):juego.dicho?`¡La atrapó! Llevas ${juego.comidas} de ${juego.META}. Espera a que baje la mano`:juego.comidas?`Tabla ${juego.tabla} · Nivel ${juego.nivel} · ${juego.comidas} de ${juego.META}. ${juego.tabla===2&&juego.nivel===1?'Si levanta la mano, espera':['','Lánzala cuando abra la boca','Fíjate hacia dónde mueve la boca','Arrastra y ponte frente a su boca'][juego.nivel]}`:juego.tabla===2?'Tabla 2: si levanta la mano, espera a que la baje':'Desliza la bellota hacia su boca cuando la abra'):mode==='cam'?(ok?`Mueve la cabeza o arrastra. Tócala para saludarla · ${fps} fps`:'Perdí tu cara. Ponte frente a la cámara'):'Tócala para saludarla. Arrastra para rodearla, pellizca para acercarte';
  $('again').hidden=mode!=='cam'||ok;$('center').hidden=mode!=='cam';if(mode==='cam'&&!ok)show()}
 let hide;function show(){$('bar').classList.remove('off');clearTimeout(hide);hide=setTimeout(()=>{if($('set').hidden&&!juego?.on&&!$('bar').contains(document.activeElement?.matches(':focus-visible')?document.activeElement:null))$('bar').classList.add('off')},4500)}
 function enter(m){mode=m;goal.x=goal.y=0;goal.z=restZ;Object.assign(orb,{yaw:0,pitch:.08,zoom:1,vy:0,vp:0});$('card').hidden=true;$('bar').hidden=false;say('');status();show();sonido();actuar(.6)}
@@ -314,7 +314,7 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{size()
 /* ---------- VR: caminar alrededor ---------- */
 let hands=[],panel=null,btns=[],snap=false;const ray=new T.Raycaster(),rm=new T.Matrix4(),v1=new T.Vector3(),v2=new T.Vector3(),head=new T.Vector3(),fwd=new T.Vector3(),q1=new T.Quaternion(),Y=new T.Vector3(0,1,0);
 if(navigator.xr&&(quest||!phone))navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){if(quest){$('cam').hidden=true;$('lead').textContent='El navegador del visor no ofrece VR ahora. Actualízalo y vuelve a abrir esta página.'}return}$('vr').hidden=false;$('touch').className='';
- if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent='Camina alrededor de la criatura. La palanca izquierda te mueve y la derecha te gira. Apúntale y aprieta un instante para saludarla, o mantén apretado y mueve la mano para girarla.'}}).catch(()=>{});
+ if(quest){$('cam').hidden=$('touch').hidden=true;$('lead').textContent=BOSQUE?'Dale de comer a la criatura gigante: toma una bellota con el gatillo y lánzala cuando abra la boca. La palanca derecha salta alrededor de ella y la izquierda te mueve. Despeja un poco el espacio.':'Camina alrededor de la criatura. La palanca izquierda te mueve y la derecha te gira. Apúntale y aprieta un instante para saludarla, o mantén apretado y mueve la mano para girarla.'}}).catch(()=>{});
 else if(quest)$('lead').textContent='Este navegador no permite entrar en VR. Abre la página en el navegador de Meta.';
 const buzz=(h,f,ms)=>h.src?.gamepad?.hapticActuators?.[0]?.pulse?.(f,ms)?.catch?.(()=>{});
 const agarra=h=>{if(!juego?.on)tomar(h);else if(!h.over){juego.tomar(h);buzz(h,.4,35)}};
